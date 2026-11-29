@@ -18,9 +18,11 @@ def backtest(data, bars, config, out, feed=None) -> str:
     broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
     bars_1h = load(bars).to_df() if bars else None
     out = Path(out)
-    with JsonlJournal(out / "journal.jsonl") as journal:
-        run(feed if feed is not None else HistoricalFeed(data), Engine(cfg, broker, journal, bars_1h))
-    write_trades_csv(broker.closed, out / "trades.csv")
+    try:
+        with JsonlJournal(out / "journal.jsonl") as journal:
+            run(feed if feed is not None else HistoricalFeed(data), Engine(cfg, broker, journal, bars_1h))
+    finally:  # keep the trades closed before a mid-run feed error
+        write_trades_csv(broker.closed, out / "trades.csv")
     return format_summary(summarize(broker.closed))
 
 

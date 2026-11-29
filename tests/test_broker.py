@@ -27,9 +27,17 @@ def test_long_target():
 def test_long_stop_slips():
     b = es()
     b.submit(Order("long", 1, 99, 102), tr(100))
-    c = b.on_trade(tr(98.5))
-    assert (c.reason, c.exit_price) == ("stop", 98.75)
-    assert c.pnl == pytest.approx(-1.5 * 50 - 5)
+    c = b.on_trade(tr(98.5))  # gapped through the stop: fills at the print minus slippage
+    assert (c.reason, c.exit_price) == ("stop", 98.25)
+    assert c.pnl == pytest.approx(-2 * 50 - 5)
+    b.submit(Order("long", 1, 99, 102), tr(100))
+    assert b.on_trade(tr(99)).exit_price == 98.75  # touch exactly: stop minus slippage
+
+
+def test_short_stop_gap_fills_at_market():
+    b = es()
+    b.submit(Order("short", 1, 101, 98), tr(100))
+    assert b.on_trade(tr(101.5)).exit_price == 101.75
 
 
 def test_short_mirrors():

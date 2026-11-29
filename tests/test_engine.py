@@ -5,6 +5,7 @@ from datetime import datetime
 import pandas as pd
 
 from levels_bot import engine as engine_mod
+from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
 from levels_bot.engine import Engine, run
 from levels_bot.sessions import ET
@@ -95,7 +96,7 @@ def test_long_entry_stop_target_qty(tmp_path):
     _, broker, j = start(tmp_path, long_trades())
     (o,) = broker.orders
     assert (o.side, o.stop, o.target) == ("long", 99.5, 103.0)
-    assert o.qty == 13  # 500 // (0.75 pt * $50)
+    assert o.qty == 7  # 500 // ((0.75 + 2 slips of 0.25) pt * $50 + $5 commission)
     (sig,) = j.of("signal")
     assert sig["taken"] and sig["level"] == "swing" and sig["level_price"] == 100.0
     assert (sig["buy_volume"], sig["sell_volume"], sig["delta"]) == (10, 0, 10)
@@ -106,7 +107,7 @@ def test_short_entry_mirror(tmp_path):
     trades = setup(SHORT) + [Trade(at(10, 0, 20), 99.75, 10, "A")]
     _, broker, j = start(tmp_path, trades)
     (o,) = broker.orders
-    assert (o.side, o.stop, o.target, o.qty) == ("short", 100.5, 97.0, 13)
+    assert (o.side, o.stop, o.target, o.qty) == ("short", 100.5, 97.0, 7)
     assert j.of("signal")[0]["delta"] == -10
 
 
@@ -229,3 +230,58 @@ def test_run_flattens_open_position_at_feed_end(tmp_path):
     b, j = FakeBroker(), FakeJournal()
     run(ListFeed(long_trades()), Engine(cfg(tmp_path), b, j))
     assert b.flattens == 1 and j.of("exit")[-1]["reason"] == "flatten"
+
+
+class _Levels(Engine):  # hand-built, not market data: fixed levels instead of swings
+    def _levels(self, trade, day):
+        return [("resist", 100.5), ("support", 100.0), ("far", 103.0)]
+
+
+def test_long_ignores_resistance_above_price(tmp_path):
+    j = FakeJournal()
+    _Levels(cfg(tmp_path), FakeBroker(), j).on_trade(Trade(at(10, 0, 20), 100.25, 10, "B"))
+    assert j.of("signal")[0]["level"] == "support"
+
+
+def test_short_ignores_support_below_price(tmp_path):
+    class Mirror(Engine):
+        def _levels(self, trade, day):
+            return [("support", 99.75), ("resist", 100.0), ("far", 97.0)]
+    j = FakeJournal()
+    Mirror(cfg(tmp_path), FakeBroker(), j).on_trade(Trade(at(10, 0, 20), 99.75 + 0.0, 10, "A"))
+    assert j.of("signal")[0]["level"] == "support"  # level == px counts for both sides
+
+
+def _sized_after_loss(tmp_path, day_pnl):
+    b, j = FakeBroker(), FakeJournal()
+    eng = Engine(cfg(tmp_path), b, j)
+    feed(eng, setup(LONG))
+    eng.day_pnl = day_pnl
+    eng.on_trade(Trade(at(10, 0, 20), 100.25, 10, "B"))
+    return b, j
+
+
+def test_size_capped_by_remaining_daily_loss(tmp_path):
+    b, _ = _sized_after_loss(tmp_path, -865.0)  # $135 left, $67.50 per contract
+    assert b.orders[0].qty == 2
+
+
+def test_no_entry_when_remaining_daily_loss_below_one_contract(tmp_path):
+    b, j = _sized_after_loss(tmp_path, -950.0)
+    assert not b.orders and j.of("signal")[0]["reason"] == "risk_too_wide"
+
+
+def test_sim_broker_stop_out_within_max_loss(tmp_path):
+    # hand-built: real SimBroker (slippage + commission) through the engine, then a print at the stop (a true gap can exceed the cap)
+    c = cfg(tmp_path)
+    broker = SimBroker(c.instrument.tick_size, c.instrument.point_value, c.slippage_ticks,
+                       c.instrument.commission_per_side)
+    run(ListFeed(long_trades() + [Trade(at(10, 0, 30), 99.5, 1, "N")]), Engine(c, broker, FakeJournal()))
+    (ct,) = broker.closed
+    assert ct.reason == "stop" and -c.risk.max_loss_per_trade <= ct.pnl < 0
+
+
+def test_finish_flattens_and_journals(tmp_path):
+    eng, b, j = start(tmp_path, long_trades())
+    eng.finish(Trade(at(10, 0, 30), 100.0, 1, "N"))
+    assert b.flattens == 1 and j.of("exit")[0]["reason"] == "flatten"

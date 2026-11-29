@@ -6,14 +6,14 @@ from pathlib import Path
 
 from levels_bot.types import Trade
 
-_PRICE_SCALE = 1e-9  # Databento fixed-point: 1 unit = 1e-9
+_PRICE_SCALE = 1e9  # Databento fixed-point: 1 unit = 1e-9; divide, since *1e-9 is inexact
 
 
 def record_to_trade(ts_event: int, price_raw: int, size: int, side: str) -> Trade:
     side = getattr(side, "value", side)  # tolerate an enum
     if isinstance(side, int):  # DBN stores the ASCII code
         side = chr(side)
-    return Trade(ts_event, price_raw * _PRICE_SCALE, size, side if side in ("A", "B") else "N")
+    return Trade(ts_event, price_raw / _PRICE_SCALE, size, side if side in ("A", "B") else "N")
 
 
 class HistoricalFeed:

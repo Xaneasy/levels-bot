@@ -28,7 +28,8 @@ class SimBroker:
         sign = 1 if o.side == "long" else -1
         # stop first: if both could hit, assume the worse outcome
         if (trade.price - o.stop) * sign <= 0:
-            return self._close(trade, o.stop - sign * self._slip, "stop")
+            # a gap through the stop fills at the market, not at the stop
+            return self._close(trade, (min if sign == 1 else max)(trade.price, o.stop) - sign * self._slip, "stop")
         if (trade.price - o.target) * sign >= 0:
             return self._close(trade, o.target, "target")  # resting limit, no slippage
         return None

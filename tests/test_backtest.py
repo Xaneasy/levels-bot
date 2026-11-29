@@ -3,6 +3,8 @@
 import csv
 import json
 
+import pytest
+
 from levels_bot import backtest, main
 from levels_bot.types import ListFeed, Trade
 
@@ -20,6 +22,19 @@ def test_backtest_writes_journal_csv_and_summary(tmp_path):
     events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
     assert [e["type"] for e in events if e["type"] != "signal"] == ["entry", "exit"]
     assert summary
+
+
+def test_backtest_writes_csv_when_feed_raises(tmp_path):
+    cfg = tmp_path / "c.toml"
+    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+
+    def broken():  # hand-built: one completed trade, then the feed dies
+        yield from long_trades() + [Trade(at(10, 0, 30), 103.0, 1, "B")]
+        raise RuntimeError("feed died")
+
+    with pytest.raises(RuntimeError):
+        backtest(None, None, cfg, tmp_path / "out", feed=broken())
+    assert len(list(csv.DictReader(open(tmp_path / "out" / "trades.csv")))) == 1
 
 
 def test_backtest_help(capsys):

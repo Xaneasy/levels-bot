@@ -10,6 +10,10 @@ def test_record_to_trade_scales_price():
     assert (t.ts_ns, t.price, t.size, t.side) == (5, 5000.25, 3, "B")
 
 
+def test_quarter_tick_price_is_exact():
+    assert record_to_trade(0, 4500250000000, 1, "B").price == 4500.25  # hand-built, not market data
+
+
 @pytest.mark.parametrize("side,want", [("A", "A"), ("B", "B"), ("N", "N"), ("x", "N"), (ord("A"), "A"), (0, "N")])
 def test_side_normalised(side, want):
     assert record_to_trade(0, 1, 1, side).side == want

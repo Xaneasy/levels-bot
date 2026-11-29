@@ -61,6 +61,10 @@ class Engine:
         self.day_pnl += closed.pnl
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
 
+    def finish(self, trade: Trade) -> None:
+        """Flatten any open position at `trade` and journal it (end of feed)."""
+        self._exit(self.broker.flatten(trade))
+
     def _levels(self, trade: Trade, day) -> list[tuple[str, float]]:
         h = trade.ts_ns // _HOUR_NS
         if h != self._hour:  # prior_levels regroups all history, so once per clock hour
@@ -81,11 +85,13 @@ class Engine:
         tick, px = self.inst.tick_size, trade.price
         band = self.cfg.at_level_ticks * tick
         levels = self._levels(trade, day)
-        near = [(abs(px - p), n, p) for n, p in levels if abs(px - p) <= band + 1e-9]
+        sign = 1 if side == "long" else -1
+        # Longs bounce off support (level <= px), shorts off resistance: a level on the wrong
+        # side would give a 1-tick stop and a huge size.
+        near = [(n, p) for n, p in levels if 0 <= sign * (px - p) <= band + 1e-9]
         if not near:
             return
-        _, name, lvl = min(near)
-        sign = 1 if side == "long" else -1
+        name, lvl = min(near, key=lambda np: abs(px - np[1]))
         stop = lvl - sign * self.cfg.stop_ticks * tick
         beyond = [p for _, p in levels if sign * (p - px) > band + 1e-9]
         target = min(beyond, key=lambda p: abs(p - px)) if beyond else None
@@ -100,7 +106,11 @@ class Engine:
         elif sign * (px - stop) <= 0:
             reason = "bad_stop"
         else:
-            qty = int(risk.max_loss_per_trade // (abs(px - stop) * self.inst.point_value))
+            # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
+            per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
+                            + 2 * self.inst.commission_per_side)
+            allowed = min(risk.max_loss_per_trade, risk.max_daily_loss + self.day_pnl)
+            qty = int(allowed // per_contract)
             if qty == 0:
                 reason = "risk_too_wide"
 
@@ -127,4 +137,4 @@ def run(feed: Iterable[Trade], engine: Engine) -> None:
         engine.on_trade(trade)
     # A position still open when the data ends would silently vanish from the report.
     if trade is not None:
-        engine._exit(engine.broker.flatten(trade))
+        engine.finish(trade)

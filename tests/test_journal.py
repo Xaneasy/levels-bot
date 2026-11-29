@@ -15,10 +15,10 @@ def test_writes_jsonl_and_creates_dirs(tmp_path):
     assert lines == [{"type": "entry", "price": 100.25, "qty": 1, "note": None}, {"type": "exit", "pnl": -3.5}]
 
 
-def test_context_manager_appends(tmp_path):
+def test_reopen_truncates(tmp_path):
     p = tmp_path / "j.jsonl"
     with JsonlJournal(p) as j:
         j.record({"n": 1})
     with JsonlJournal(p) as j:
         j.record({"n": 2})
-    assert [json.loads(x)["n"] for x in p.read_text().splitlines()] == [1, 2]
+    assert [json.loads(x)["n"] for x in p.read_text().splitlines()] == [2]
