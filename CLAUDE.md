@@ -1,0 +1,29 @@
+# levels-bot
+
+A rule-based CME futures bot (levels + trade delta + checklist), with a backtester and a replay paper trader. Built by two students: one programmer, one day trader.
+
+## Stack
+- Language / runtime: Python 3.12, managed with uv
+- Key libraries: pytest (more get added per milestone with approval, see PLAN.md)
+- Data: Databento historical CME (GLBX.MDP3) `trades` schema, cached locally
+
+## Commands
+- Install: `uv sync`
+- Run: `uv run levels-bot`
+- Test: `uv run pytest -q`
+
+## Layout
+- `src/levels_bot/`: the engine
+- `tests/`: pytest
+
+## Conventions in this repo
+- One engine code path: backtest, replay paper trading and any future live feed all feed the same engine. Never fork strategy logic per mode.
+- Strategy parameters (influx %, window, ticks, risk limits) live in config, never hard-coded, because the trader tunes them.
+- Tests run on small slices of real data, not invented prices.
+- Never spend Databento credit without checking the cost first (`metadata.get_cost`).
+
+## Gotchas
+- ~/Desktop syncs to iCloud. Keep heavy dirs out of it: `.venv` → `.venv.nosync`, and the data cache goes in `~/.cache/levels-bot` (`LEVELS_BOT_DATA_DIR`).
+
+## Current focus
+- See PLAN.md → Status.
