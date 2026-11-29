@@ -1,15 +1,19 @@
 import argparse
 import sys
+import time
 from pathlib import Path
 
 
-def backtest(data, bars, config, out, feed=None) -> str:
-    """Wire feed -> engine -> sim broker -> journal/report; returns the summary text."""
+def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -> str:
+    """Wire feed -> engine -> sim broker -> journal/report; returns the summary text.
+
+    `speed` set = replay paper trading: same path, trades paced as if live.
+    """
     from levels_bot.broker import SimBroker
     from levels_bot.config import load_config
     from levels_bot.data import load
     from levels_bot.engine import Engine, run
-    from levels_bot.feed import HistoricalFeed
+    from levels_bot.feed import HistoricalFeed, paced
     from levels_bot.journal import JsonlJournal
     from levels_bot.report import format_summary, summarize, write_trades_csv
 
@@ -20,7 +24,10 @@ def backtest(data, bars, config, out, feed=None) -> str:
     out = Path(out)
     try:
         with JsonlJournal(out / "journal.jsonl") as journal:
-            run(feed if feed is not None else HistoricalFeed(data), Engine(cfg, broker, journal, bars_1h))
+            trades = feed if feed is not None else HistoricalFeed(data)
+            if speed is not None:
+                trades = paced(trades, speed, sleep)
+            run(trades, Engine(cfg, broker, journal, bars_1h))
     finally:  # keep the trades closed before a mid-run feed error
         write_trades_csv(broker.closed, out / "trades.csv")
     return format_summary(summarize(broker.closed))
@@ -38,15 +45,18 @@ def main(argv=None) -> int:
     f.add_argument("--stype-in", default="continuous")
     f.add_argument("--yes", action="store_true", help="skip the cost prompt (cap still applies)")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
-    b.add_argument("--data", required=True, help="cached trades .dbn.zst")
-    b.add_argument("--bars", help="cached ohlcv-1h .dbn.zst for M/W/D/4H/1H levels")
-    b.add_argument("--config", help="TOML overriding config.default.toml")
-    b.add_argument("--out", default="out", help="dir for journal.jsonl and trades.csv")
+    r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")
+    r.add_argument("--speed", type=float, default=1.0, help="replay speed multiple (60 = 1 min/sec)")
+    for x in (b, r):  # same options: both modes run one code path
+        x.add_argument("--data", required=True, help="cached trades .dbn.zst")
+        x.add_argument("--bars", help="cached ohlcv-1h .dbn.zst for M/W/D/4H/1H levels")
+        x.add_argument("--config", help="TOML overriding config.default.toml")
+        x.add_argument("--out", default="out", help="dir for journal.jsonl and trades.csv")
     args = p.parse_args(argv)
 
-    if args.cmd == "backtest":
+    if args.cmd in ("backtest", "replay"):
         try:
-            print(backtest(args.data, args.bars, args.config, args.out))
+            print(backtest(args.data, args.bars, args.config, args.out, speed=getattr(args, "speed", None)))
         except Exception as e:  # CLI boundary: show a message, not a traceback
             print(f"error: {e}", file=sys.stderr)
             return 1

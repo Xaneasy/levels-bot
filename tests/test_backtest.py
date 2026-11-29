@@ -43,3 +43,27 @@ def test_backtest_help(capsys):
     except SystemExit as e:
         assert e.code == 0
     assert "--data" in capsys.readouterr().out
+
+
+def test_replay_paces_listfeed_and_journals(tmp_path):
+    cfg = tmp_path / "c.toml"
+    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    trades = long_trades() + [Trade(at(10, 0, 30), 103.0, 1, "B")]  # hand-built session, not market data
+    slept = []
+    summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades), speed=60, sleep=slept.append)
+    gaps = [(b.ts_ns - a.ts_ns) / 1e9 / 60 for a, b in zip(trades, trades[1:]) if b.ts_ns > a.ts_ns]
+    assert slept == pytest.approx(gaps) and slept
+    events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
+    assert [e["type"] for e in events if e["type"] != "signal"] == ["entry", "exit"]
+    # same engine path: replay and unpaced backtest give the same result
+    assert summary == backtest(None, None, cfg, tmp_path / "out2", feed=ListFeed(trades))
+
+
+def test_replay_rejects_bad_speed(tmp_path):
+    with pytest.raises(ValueError):
+        backtest(None, None, None, tmp_path, feed=ListFeed([Trade(0, 1.0, 1, "B")]), speed=0)
+
+
+def test_replay_cli_missing_file_is_an_error(tmp_path, capsys):
+    assert main(["replay", "--data", str(tmp_path / "nope.dbn.zst"), "--speed", "60", "--out", str(tmp_path)]) == 1
+    assert "error:" in capsys.readouterr().err

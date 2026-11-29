@@ -42,3 +42,12 @@ def test_pacing_scaled_by_speed():
 def test_no_pacing_by_default():
     slept = []
     assert len(list(Fake("x", sleep=slept.append))) == 4 and slept == []
+
+
+def test_paced_works_on_any_trade_iterable():  # hand-built trades, not market data
+    from levels_bot.feed import paced
+    from levels_bot.types import ListFeed, Trade
+
+    slept = []
+    ts = [Trade(0, 1.0, 1, "B"), Trade(3 * S, 1.0, 1, "A")]
+    assert list(paced(ListFeed(ts), 3, slept.append)) == ts and slept == [1.0]
