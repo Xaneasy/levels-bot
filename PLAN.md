@@ -2,8 +2,8 @@
 
 ## Status
 Mode: unattended
-Phase: finish
-Current milestone: finish (M1–M4)
+Phase: done
+Current milestone: M5 — real data (interactive, with the user)
 Branch: feat/engine
 Last updated: 2026-11-30
 
@@ -72,6 +72,9 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - Entry ignores in-band resistance ahead of a long (it's neither entry nor target) — strategy question for the trader (M5)
 - Replay pacing drifts slow on busy sessions (per-trade sleeps) — `shortcut:` in feed.py; wall-clock anchor if timing matters (M5)
 - `replay` and `backtest` share `--out out`, so one overwrites the other — use `--out` per run, or default per mode
+- Config cross-checks: `flatten` must precede last RTH trade (16:00 flatten never fires on RTH-only data); `slippage_ticks > at_level_ticks` lets a target fill at/below entry — validate in `load_config` (M5, ask trader)
+- Ctrl-C between `broker.submit` and the entry journal line leaves an exit with no entry — journal fill+entry atomically
+- `prior_levels` regroups all bars hourly (~0.12s/call, ~30-60s on 3 months) — resample once and slice if M5 backtest is slow
 - Graph refresh: `graphify update .` needs permission in unattended runs — allow it or run by hand
 
 ## Log
@@ -82,3 +85,4 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 M2 done: sessions/bars/levels, swings, delta; review no Crit/High, fixed param validation, swing dedupe, naive-ts guard (44 tests); graphify update skipped (permission)
 - 2026-11-30 M3 done: engine/broker/feed/journal/report + backtest CLI; review caught sizing ignoring slippage/commission, wrong-side entry levels, optimistic gap fills; all fixed (99 tests)
 - 2026-11-30 M4 done: replay through the backtest path with paced(); review no Crit/High, fixed Ctrl-C losing open position, lazy/NaN speed check (106 tests)
+- 2026-11-30 Finish M1–M4: 107 tests green, final review no Crit/High; fixed skip-dedupe hiding a new skip reason. M5 waits for the user

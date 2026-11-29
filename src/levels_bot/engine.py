@@ -119,8 +119,9 @@ class Engine:
                  "buy_volume": self.delta.buy_volume, "sell_volume": self.delta.sell_volume,
                  "delta": self.delta.delta, "taken": reason is None, "reason": reason}
         if reason is not None:
-            if self._last_skip != (side, name, lvl):  # don't repeat the same skipped signal
-                self._last_skip = (side, name, lvl)
+            # don't repeat the same skipped signal, but a new reason is news
+            if self._last_skip != (side, name, lvl, reason):
+                self._last_skip = (side, name, lvl, reason)
                 self.journal.record(event)
             return
         self._last_skip = None

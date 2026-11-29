@@ -131,6 +131,14 @@ def test_no_target_skips_and_journals_once(tmp_path):
     assert not sig["taken"] and sig["reason"] == "no_target"
 
 
+def test_same_setup_skipped_for_new_reason_is_journalled(tmp_path):
+    trades = setup([100, 101, 102, 100.25]) + [Trade(at(10, 0, 20), 100.25, 10, "B")]
+    eng, _, j = start(tmp_path, trades)
+    eng.trades_today = eng.cfg.risk.max_trades_per_day  # later the same day the trade cap is hit
+    eng.on_trade(Trade(at(10, 0, 21), 100.25, 10, "B"))
+    assert [s["reason"] for s in j.of("signal")] == ["no_target", "max_trades"]
+
+
 def test_risk_too_wide_skips(tmp_path):
     _, broker, j = start(tmp_path, long_trades(), risk={"max_loss_per_trade": 30})
     assert not broker.orders and j.of("signal")[0]["reason"] == "risk_too_wide"
