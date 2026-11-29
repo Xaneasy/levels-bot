@@ -18,7 +18,7 @@ def main(argv=None) -> int:
     from levels_bot.data import fetch
 
     try:
-        path = fetch(args.dataset, args.symbols.split(","), args.schema,
+        path = fetch(args.dataset, [s.strip() for s in args.symbols.split(",")], args.schema,
                      args.start, args.end, args.stype_in, yes=args.yes)
     except Exception as e:  # CLI boundary: show a message, not a traceback
         print(f"error: {e}", file=sys.stderr)

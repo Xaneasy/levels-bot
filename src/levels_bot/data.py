@@ -21,7 +21,8 @@ def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
     Raises RuntimeError if the cost is over LEVELS_BOT_MAX_SPEND (even with
     yes=True) or if the user declines the prompt.
     """
-    symbols = [symbols] if isinstance(symbols, str) else list(symbols)
+    # sorted so the same symbol set always hits the same cache file
+    symbols = sorted([symbols] if isinstance(symbols, str) else symbols)
     params = [dataset, symbols, schema, str(start), str(end), stype_in]
     key = hashlib.sha256(json.dumps(params).encode()).hexdigest()[:16]
     path = _data_dir(data_dir) / schema / f"{key}.dbn.zst"
@@ -37,13 +38,16 @@ def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
 
     cost = client.metadata.get_cost(**req)
     cap = float(os.environ.get("LEVELS_BOT_MAX_SPEND", DEFAULT_MAX_SPEND))
-    if cost > cap:
+    if not cost <= cap:  # fails closed when the cap is NaN
         raise RuntimeError(
             f"estimated cost ${cost:.2f} exceeds cap ${cap:.2f} "
             "(raise LEVELS_BOT_MAX_SPEND to allow it)"
         )
     if not yes:
-        answer = input(f"Download will cost ${cost:.2f}. Continue? [y/N] ")
+        try:
+            answer = input(f"Download will cost ${cost:.2f}. Continue? [y/N] ")
+        except EOFError:
+            raise RuntimeError("no answer on stdin, nothing downloaded (pass --yes)") from None
         if answer.strip().lower() not in ("y", "yes"):
             raise RuntimeError("aborted by user, nothing downloaded")
 

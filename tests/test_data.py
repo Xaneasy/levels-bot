@@ -50,6 +50,30 @@ def test_env_cap_override(tmp_path, monkeypatch):
         fetch(*ARGS[:3], "2025-01-01", "2025-01-02", yes=True, client=FakeClient(cost=1), data_dir=tmp_path)
 
 
+def test_nan_cap_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEVELS_BOT_MAX_SPEND", "nan")
+    with pytest.raises(RuntimeError, match="exceeds cap"):
+        fetch(*ARGS, yes=True, client=FakeClient(cost=500), data_dir=tmp_path)
+
+
+def test_closed_stdin_aborts_with_reason(tmp_path, monkeypatch):
+    def eof(_):
+        raise EOFError
+
+    c = FakeClient()
+    monkeypatch.setattr("builtins.input", eof)
+    with pytest.raises(RuntimeError, match="--yes"):
+        fetch(*ARGS, client=c, data_dir=tmp_path)
+    assert c.range_calls == 0
+
+
+def test_symbol_order_shares_cache(tmp_path):
+    a = fetch(*ARGS[:1], ["NQ.v.0", "ES.v.0"], *ARGS[2:], yes=True, client=FakeClient(), data_dir=tmp_path)
+    c = FakeClient()
+    assert fetch(*ARGS[:1], ["ES.v.0", "NQ.v.0"], *ARGS[2:], yes=True, client=c, data_dir=tmp_path) == a
+    assert c.cost_calls == 0
+
+
 def test_prompt_no_aborts_yes_downloads(tmp_path, monkeypatch):
     c = FakeClient()
     monkeypatch.setattr("builtins.input", lambda _: "n")
