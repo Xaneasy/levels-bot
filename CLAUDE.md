@@ -19,7 +19,7 @@ A rule-based CME futures bot (levels + trade delta + checklist), with a backtest
 ## Conventions in this repo
 - One engine code path: backtest, replay paper trading and any future live feed all feed the same engine. Never fork strategy logic per mode.
 - Strategy parameters (influx %, window, ticks, risk limits) live in config, never hard-coded, because the trader tunes them.
-- Tests run on small slices of real data, not invented prices.
+- Tests use small slices of real data (`tests/fixtures`). Until fixtures exist, tiny hand-built inputs written inside the test are OK; label them as hand-built, never pass them off as market data.
 - Never spend Databento credit without checking the cost first (`metadata.get_cost`).
 
 ## Gotchas
