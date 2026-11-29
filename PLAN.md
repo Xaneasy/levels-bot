@@ -2,8 +2,8 @@
 
 ## Status
 Mode: unattended
-Phase: build
-Current milestone: M4 — replay paper trading
+Phase: finish
+Current milestone: finish (M1–M4)
 Branch: feat/engine
 Last updated: 2026-11-30
 
@@ -34,8 +34,7 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 ### M2: Levels and delta — [done] (`sessions.py`, `bars.py`, `levels.py`, `swings.py`, `delta.py`; details in PLAN-archive.md)
 ### M3: Engine, sim broker, backtest report — [done] (`types.py`, `feed.py`, `broker.py`, `engine.py`, `config.py`, `journal.py`, `report.py`, `backtest` CLI; details in PLAN-archive.md)
 
-### M4: Replay paper trading — done when: `levels-bot replay` runs a hand-built session through ListFeed with pacing and journals trades; tests pass — [todo]
-- [ ] T4.1 `levels-bot replay --data PATH --speed N` on the same Feed/Engine/Broker; README usage — files: `__init__.py`, `README.md`, tests
+### M4: Replay paper trading — [done] (`replay` CLI, `paced()` feed wrapper, Ctrl-C closes out; details in PLAN-archive.md)
 
 ### M5: Real data (interactive, with the user — NOT overnight) — done when: real-fixture tests pass, one real RTH session replays, 3-month report exists — [todo]
 - [ ] T5.1 Pull fixtures with the user's key: ES trades 09:30–10:30 ET one day (<5 MB), ~10 weeks `ohlcv-1h` spanning 2026-03-08; `tests/fixtures/README.md` with cost
@@ -49,6 +48,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - M1 build: 34856aa — M1 reviewed: 4e6edd7
 - M2 build: 7ea6b12 — M2 reviewed: 1ef3352
 - M3 build: 9e3c501 — M3 reviewed: d75be99
+- M4 build: ea41905 — M4 reviewed: 3ab60a8
 
 ## Autonomy (filled in during prep, 2026-11-30)
 - Approved dependencies: `databento` (pulls pandas/numpy; pandas OK for resampling), `pytest` (dev). Nothing else.
@@ -70,6 +70,8 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - Holidays/early closes (13:00): `rth_bounds` assumes 16:00, so the 15:55 flatten is late on those days — handle in M3 or M5 with a CME calendar
 - Target fills on an exact touch (optimistic: a resting limit may not fill at the queue back) — ask the trader in M5: require trade-through, or a config flag
 - Entry ignores in-band resistance ahead of a long (it's neither entry nor target) — strategy question for the trader (M5)
+- Replay pacing drifts slow on busy sessions (per-trade sleeps) — `shortcut:` in feed.py; wall-clock anchor if timing matters (M5)
+- `replay` and `backtest` share `--out out`, so one overwrites the other — use `--out` per run, or default per mode
 - Graph refresh: `graphify update .` needs permission in unattended runs — allow it or run by hand
 
 ## Log
@@ -79,3 +81,4 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 M1 done: cost-checked cached downloader; review found no Crit/High, fixed NaN cap, closed-stdin message, symbol trim/sort (12 tests)
 - 2026-11-30 M2 done: sessions/bars/levels, swings, delta; review no Crit/High, fixed param validation, swing dedupe, naive-ts guard (44 tests); graphify update skipped (permission)
 - 2026-11-30 M3 done: engine/broker/feed/journal/report + backtest CLI; review caught sizing ignoring slippage/commission, wrong-side entry levels, optimistic gap fills; all fixed (99 tests)
+- 2026-11-30 M4 done: replay through the backtest path with paced(); review no Crit/High, fixed Ctrl-C losing open position, lazy/NaN speed check (106 tests)

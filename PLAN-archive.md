@@ -17,3 +17,7 @@
 - [x] T3.3 JSONL journal + report (CSV, win rate, expectancy, max DD, net) — files: `journal.py`, `report.py`, tests — parallel-safe
 - [x] T3.4 Lead: `backtest --data PATH` CLI wiring — files: `__init__.py`
 - Review round 1: 2 Critical (sizing ignored slippage+commission; entry level could sit on the wrong side → 1-tick stop), 2 High (gap-through stop filled better than market; sizing ignored remaining daily budget) — fixed in d75be99 with regression tests. Mediums fixed: Engine.finish, journal truncates, CSV on feed error, exact prices, SimBroker integration test. Round 2 clean. 99 tests.
+
+## M4: Replay paper trading (done 2026-11-30)
+- [x] T4.1 `levels-bot replay --data PATH --speed N` on the same Feed/Engine/Broker; README usage — `__init__.py`, `feed.py` (`paced()`), `engine.py` (Ctrl-C), tests
+- Review: no Crit/High. Fixed: Ctrl-C mid-replay dropped the open position; `--speed 0/nan` truncated the previous journal before failing.
