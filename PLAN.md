@@ -3,7 +3,7 @@
 ## Status
 Mode: unattended
 Phase: build
-Current milestone: M2 — levels and delta
+Current milestone: M3 — engine, sim broker, backtest report
 Branch: feat/engine
 Last updated: 2026-11-30
 
@@ -31,10 +31,8 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 
 ### M1: Cost-checked, cached downloader — [done] (`data.py`, `fetch` CLI; details in PLAN-archive.md)
 
-### M2: Levels and delta — done when: unit tests on hand-built inputs pass — [todo]
-- [ ] T2.1 Sessions (RTH, 18:00 ET trading day, DST via zoneinfo), resample 1h→4H/D/W/M, prior M/W/D/4H/1H H/L, prior RTH H/L/median; include a DST-week test (2026-03-08) — files: `sessions.py`, `bars.py`, `levels.py`, tests — parallel-safe
-- [ ] T2.2 Swing-origin levels (50+ tick move from an extreme; retired when traded through) — files: `swings.py`, `tests/test_swings.py` — parallel-safe
-- [ ] T2.3 Rolling delta + influx side, min-volume floor — files: `delta.py`, `tests/test_delta.py` — parallel-safe
+### M2: Levels and delta — [done] (`sessions.py`, `bars.py`, `levels.py`, `swings.py`, `delta.py`; details in PLAN-archive.md)
+M3 notes from M2 review: call `prior_levels` once per new hour, not per trade (it regroups all history); engine must pick the prior RTH session's prices for `rth_levels` (Mon→Fri, holidays) and test that choice.
 
 ### M3: Engine, sim broker, backtest report — done when: engine/broker/report tests pass on hand-built trade sequences and `levels-bot backtest --help` works — [todo]
 - [ ] T3.0 Lead: `Trade`, `Feed`, `Broker` interfaces + in-memory `ListFeed` for tests — files: `types.py`
@@ -55,6 +53,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 
 ## Checkpoints
 - M1 build: 34856aa — M1 reviewed: 4e6edd7
+- M2 build: 7ea6b12 — M2 reviewed: 1ef3352
 
 ## Autonomy (filled in during prep, 2026-11-30)
 - Approved dependencies: `databento` (pulls pandas/numpy; pandas OK for resampling), `pytest` (dev). Nothing else.
@@ -72,9 +71,13 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - Asia/London session levels: only if the trader's style differs by session
 - Cache key: normalize start/end (e.g. `2024-01-02` vs `2024-01-02T00:00` miss each other) — cheap now, orphans cache files later; do before M5 pulls
 - `load()` test: needs a real DBN fixture — add in M5
+- RTH "median" = range midpoint (H+L)/2 — confirm with the trader it isn't a volume median/POC (M5)
+- Holidays/early closes (13:00): `rth_bounds` assumes 16:00, so the 15:55 flatten is late on those days — handle in M3 or M5 with a CME calendar
+- Graph refresh: `graphify update .` needs permission in unattended runs — allow it or run by hand
 
 ## Log
 - 2026-11-30 Scope agreed; replay paper trading chosen ($0 data budget)
 - 2026-11-30 Milestones, databento dep and defaults approved
 - 2026-11-30 Prepped for overnight: M1–M4, $0 data, hand-built test inputs; M5 real data with user
 - 2026-11-30 M1 done: cost-checked cached downloader; review found no Crit/High, fixed NaN cap, closed-stdin message, symbol trim/sort (12 tests)
+- 2026-11-30 M2 done: sessions/bars/levels, swings, delta; review no Crit/High, fixed param validation, swing dedupe, naive-ts guard (44 tests); graphify update skipped (permission)
