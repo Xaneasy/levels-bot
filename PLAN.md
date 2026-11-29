@@ -3,7 +3,7 @@
 ## Status
 Mode: unattended
 Phase: build
-Current milestone: M1 — downloader
+Current milestone: M2 — levels and delta
 Branch: feat/engine
 Last updated: 2026-11-30
 
@@ -29,8 +29,7 @@ Last updated: 2026-11-30
 ## Milestones
 Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled RTH-only (~3x cheaper); higher-TF bars = `ohlcv-1h` resampled in ET (trading day starts 18:00 ET); contract `ES.v.0`, levels from the current contract only, skip roll day (shortcut, upgrade: back-adjust).
 
-### M1: Cost-checked, cached downloader — done when: `uv run pytest -q` passes with no API key — [in progress]
-- [ ] T1.1 `fetch()` with `get_cost` guard (refuse > `LEVELS_BOT_MAX_SPEND`, default $5, else y/n; `--yes` skips the prompt but never the cap), cache keyed by request (temp file + rename), `load()` → DBNStore, `levels-bot fetch` CLI. Confirm databento signatures from the installed package source. Tests: no network — files: `src/levels_bot/data.py`, `__init__.py`, `pyproject.toml`, `tests/test_data.py`
+### M1: Cost-checked, cached downloader — [done] (`data.py`, `fetch` CLI; details in PLAN-archive.md)
 
 ### M2: Levels and delta — done when: unit tests on hand-built inputs pass — [todo]
 - [ ] T2.1 Sessions (RTH, 18:00 ET trading day, DST via zoneinfo), resample 1h→4H/D/W/M, prior M/W/D/4H/1H H/L, prior RTH H/L/median; include a DST-week test (2026-03-08) — files: `sessions.py`, `bars.py`, `levels.py`, tests — parallel-safe
@@ -55,6 +54,7 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level = within 2 ticks; stop 2 ticks past level; slippage 1 tick; commission $2.50/side ES/NQ, $0.75 micros; risk $500/trade, $1,000/day, 5 trades/day; flatten 15:55 ET.
 
 ## Checkpoints
+- M1 build: 34856aa — M1 reviewed: 4e6edd7
 
 ## Autonomy (filled in during prep, 2026-11-30)
 - Approved dependencies: `databento` (pulls pandas/numpy; pandas OK for resampling), `pytest` (dev). Nothing else.
@@ -70,8 +70,11 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - ML filter that scores checklist signals: after the rule-based backtest shows an edge
 - Live feed (NinjaTrader / IBKR / Databento live): needs a paid real-time CME data plan
 - Asia/London session levels: only if the trader's style differs by session
+- Cache key: normalize start/end (e.g. `2024-01-02` vs `2024-01-02T00:00` miss each other) — cheap now, orphans cache files later; do before M5 pulls
+- `load()` test: needs a real DBN fixture — add in M5
 
 ## Log
 - 2026-11-30 Scope agreed; replay paper trading chosen ($0 data budget)
 - 2026-11-30 Milestones, databento dep and defaults approved
 - 2026-11-30 Prepped for overnight: M1–M4, $0 data, hand-built test inputs; M5 real data with user
+- 2026-11-30 M1 done: cost-checked cached downloader; review found no Crit/High, fixed NaN cap, closed-stdin message, symbol trim/sort (12 tests)
