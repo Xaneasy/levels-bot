@@ -1,0 +1,67 @@
+"""All trade sequences here are hand-built, not market data."""
+
+import pytest
+
+from levels_bot.broker import SimBroker
+from levels_bot.types import Order, Trade
+
+
+def tr(price, ts=0):
+    return Trade(ts, price, 1, "B")
+
+
+def es(slip=1):
+    return SimBroker(0.25, 50, slip, 2.5)
+
+
+def test_long_target():
+    b = es()
+    assert b.submit(Order("long", 2, 99, 102), tr(100)) == 100.25
+    assert b.on_trade(tr(101)) is None
+    c = b.on_trade(tr(102.5, ts=9))
+    assert (c.reason, c.exit_price, c.exit_ts_ns) == ("target", 102, 9)
+    assert c.commission == 10 and c.pnl == pytest.approx(1.75 * 2 * 50 - 10)
+    assert b.position is None and b.closed == [c]
+
+
+def test_long_stop_slips():
+    b = es()
+    b.submit(Order("long", 1, 99, 102), tr(100))
+    c = b.on_trade(tr(98.5))
+    assert (c.reason, c.exit_price) == ("stop", 98.75)
+    assert c.pnl == pytest.approx(-1.5 * 50 - 5)
+
+
+def test_short_mirrors():
+    b = es()
+    assert b.submit(Order("short", 1, 101, 98), tr(100)) == 99.75
+    assert b.on_trade(tr(100.5)) is None
+    c = b.on_trade(tr(97.9))
+    assert (c.reason, c.exit_price) == ("target", 98)
+    b.submit(Order("short", 1, 101, 98), tr(100))
+    c = b.on_trade(tr(101))
+    assert (c.reason, c.exit_price) == ("stop", 101.25)
+    assert c.pnl == pytest.approx((101.25 - 99.75) * -50 - 5)
+
+
+def test_flatten_and_flat_noop():
+    b = es()
+    assert b.flatten(tr(100)) is None and b.on_trade(tr(100)) is None
+    b.submit(Order("long", 1, 90, 110), tr(100))
+    c = b.flatten(tr(101))
+    assert (c.reason, c.exit_price) == ("flatten", 100.75)
+    assert b.position is None
+
+
+def test_double_submit_raises():
+    b = es()
+    b.submit(Order("long", 1, 90, 110), tr(100))
+    with pytest.raises(ValueError):
+        b.submit(Order("short", 1, 110, 90), tr(100))
+
+
+def test_zero_slippage_round_trip_cost_only():
+    b = es(slip=0)
+    b.submit(Order("long", 3, 99, 101), tr(100))
+    c = b.on_trade(tr(101))
+    assert c.pnl == pytest.approx(150 - 15)
