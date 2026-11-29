@@ -59,11 +59,28 @@ def test_replay_paces_listfeed_and_journals(tmp_path):
     assert summary == backtest(None, None, cfg, tmp_path / "out2", feed=ListFeed(trades))
 
 
-def test_replay_rejects_bad_speed(tmp_path):
-    with pytest.raises(ValueError):
-        backtest(None, None, None, tmp_path, feed=ListFeed([Trade(0, 1.0, 1, "B")]), speed=0)
-
-
 def test_replay_cli_missing_file_is_an_error(tmp_path, capsys):
     assert main(["replay", "--data", str(tmp_path / "nope.dbn.zst"), "--speed", "60", "--out", str(tmp_path)]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("speed", [0, -1, float("nan")])
+def test_bad_speed_leaves_previous_output_alone(tmp_path, speed):
+    (tmp_path / "journal.jsonl").write_text("previous run\n")
+    with pytest.raises(ValueError):
+        backtest(None, None, None, tmp_path, feed=ListFeed([Trade(0, 1.0, 1, "B")]), speed=speed)
+    assert (tmp_path / "journal.jsonl").read_text() == "previous run\n"
+
+
+def test_ctrl_c_mid_replay_closes_position_and_reports(tmp_path):
+    cfg = tmp_path / "c.toml"
+    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+
+    def stopped():  # hand-built: enters a long, then the user hits Ctrl-C
+        yield from long_trades()
+        raise KeyboardInterrupt
+
+    assert backtest(None, None, cfg, tmp_path / "out", feed=stopped(), speed=1e9, sleep=lambda s: None)
+    assert len(list(csv.DictReader(open(tmp_path / "out" / "trades.csv")))) == 1
+    events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
+    assert "interrupted" in [e["type"] for e in events]

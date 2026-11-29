@@ -21,12 +21,12 @@ def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -
     inst = cfg.instrument
     broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
     bars_1h = load(bars).to_df() if bars else None
+    trades = feed if feed is not None else HistoricalFeed(data)
+    if speed is not None:
+        trades = paced(trades, speed, sleep)  # replay: same path, paced as if live
     out = Path(out)
     try:
         with JsonlJournal(out / "journal.jsonl") as journal:
-            trades = feed if feed is not None else HistoricalFeed(data)
-            if speed is not None:
-                trades = paced(trades, speed, sleep)
             run(trades, Engine(cfg, broker, journal, bars_1h))
     finally:  # keep the trades closed before a mid-run feed error
         write_trades_csv(broker.closed, out / "trades.csv")

@@ -20,8 +20,14 @@ def paced(
     trades: Iterable[Trade], speed: float | None, sleep: Callable[[float], None] = time.sleep
 ) -> Iterator[Trade]:
     """Replay pacing: sleep the real gap between trade timestamps / speed (None = no pacing)."""
-    if speed is not None and speed <= 0:
+    if speed is not None and not speed > 0:  # eager (not in the generator) so bad input fails before output is touched; rejects NaN
         raise ValueError("speed must be > 0")
+    return _paced(trades, speed, sleep)
+
+
+def _paced(trades: Iterable[Trade], speed: float | None, sleep: Callable[[float], None]) -> Iterator[Trade]:
+    # shortcut: per-trade sleeps ignore engine time and sleep() overhead, so busy sessions run slower
+    # than `speed`; upgrade to a wall-clock anchor (monotonic t0 vs first ts) if replay timing matters.
     prev = None
     for t in trades:
         if speed is not None and prev is not None and t.ts_ns > prev:
@@ -34,8 +40,7 @@ class HistoricalFeed:
     def __init__(
         self, path: str | Path, speed: float | None = None, sleep: Callable[[float], None] = time.sleep
     ) -> None:
-        if speed is not None and speed <= 0:
-            raise ValueError("speed must be > 0")
+        paced((), speed)  # validate now, not on first iteration
         self.path, self.speed, self._sleep = path, speed, sleep
 
     def _records(self) -> Iterator[tuple[int, int, int, str]]:

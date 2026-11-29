@@ -133,8 +133,11 @@ class Engine:
 
 def run(feed: Iterable[Trade], engine: Engine) -> None:
     trade = None
-    for trade in feed:
-        engine.on_trade(trade)
+    try:
+        for trade in feed:
+            engine.on_trade(trade)
+    except KeyboardInterrupt:  # Ctrl-C is how a replay is stopped: close out and report, not a traceback
+        engine.journal.record({"type": "interrupted", "ts_ns": trade.ts_ns if trade else None})
     # A position still open when the data ends would silently vanish from the report.
     if trade is not None:
         engine.finish(trade)
