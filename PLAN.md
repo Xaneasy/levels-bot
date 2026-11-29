@@ -29,7 +29,7 @@ Last updated: 2026-11-30
 ## Milestones
 Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled RTH-only (~3x cheaper); higher-TF bars = `ohlcv-1h` resampled in ET (trading day starts 18:00 ET); contract `ES.v.0`, levels from the current contract only, skip roll day (shortcut, upgrade: back-adjust).
 
-### M1: Cost-checked, cached downloader — done when: `uv run pytest -q` passes with no API key — [todo]
+### M1: Cost-checked, cached downloader — done when: `uv run pytest -q` passes with no API key — [in progress]
 - [ ] T1.1 `fetch()` with `get_cost` guard (refuse > `LEVELS_BOT_MAX_SPEND`, default $5, else y/n; `--yes` skips the prompt but never the cap), cache keyed by request (temp file + rename), `load()` → DBNStore, `levels-bot fetch` CLI. Confirm databento signatures from the installed package source. Tests: no network — files: `src/levels_bot/data.py`, `__init__.py`, `pyproject.toml`, `tests/test_data.py`
 
 ### M2: Levels and delta — done when: unit tests on hand-built inputs pass — [todo]
