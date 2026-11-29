@@ -1,5 +1,27 @@
 import argparse
 import sys
+from pathlib import Path
+
+
+def backtest(data, bars, config, out, feed=None) -> str:
+    """Wire feed -> engine -> sim broker -> journal/report; returns the summary text."""
+    from levels_bot.broker import SimBroker
+    from levels_bot.config import load_config
+    from levels_bot.data import load
+    from levels_bot.engine import Engine, run
+    from levels_bot.feed import HistoricalFeed
+    from levels_bot.journal import JsonlJournal
+    from levels_bot.report import format_summary, summarize, write_trades_csv
+
+    cfg = load_config(config)
+    inst = cfg.instrument
+    broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
+    bars_1h = load(bars).to_df() if bars else None
+    out = Path(out)
+    with JsonlJournal(out / "journal.jsonl") as journal:
+        run(feed if feed is not None else HistoricalFeed(data), Engine(cfg, broker, journal, bars_1h))
+    write_trades_csv(broker.closed, out / "trades.csv")
+    return format_summary(summarize(broker.closed))
 
 
 def main(argv=None) -> int:
@@ -13,7 +35,20 @@ def main(argv=None) -> int:
     f.add_argument("--end", required=True)
     f.add_argument("--stype-in", default="continuous")
     f.add_argument("--yes", action="store_true", help="skip the cost prompt (cap still applies)")
+    b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
+    b.add_argument("--data", required=True, help="cached trades .dbn.zst")
+    b.add_argument("--bars", help="cached ohlcv-1h .dbn.zst for M/W/D/4H/1H levels")
+    b.add_argument("--config", help="TOML overriding config.default.toml")
+    b.add_argument("--out", default="out", help="dir for journal.jsonl and trades.csv")
     args = p.parse_args(argv)
+
+    if args.cmd == "backtest":
+        try:
+            print(backtest(args.data, args.bars, args.config, args.out))
+        except Exception as e:  # CLI boundary: show a message, not a traceback
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        return 0
 
     from levels_bot.data import fetch
 
