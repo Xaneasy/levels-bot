@@ -1,0 +1,231 @@
+"""All trade sequences here are hand-built, not market data."""
+
+from datetime import datetime
+
+import pandas as pd
+
+from levels_bot import engine as engine_mod
+from levels_bot.config import load_config
+from levels_bot.engine import Engine, run
+from levels_bot.sessions import ET
+from levels_bot.types import ClosedTrade, ListFeed, Trade
+
+
+class FakeBroker:
+    def __init__(self):
+        self.position, self.orders, self.next_close, self.flattens = None, [], None, 0
+
+    def submit(self, order, trade):
+        self.orders.append(order)
+        self.position = order
+        return trade.price
+
+    def on_trade(self, trade):
+        closed, self.next_close = self.next_close, None
+        if closed:
+            self.position = None
+        return closed
+
+    def flatten(self, trade):
+        if self.position is None:
+            return None
+        self.flattens += 1
+        self.position = None
+        return closed_trade(trade.ts_ns, -10.0, "flatten")
+
+
+class FakeJournal:
+    def __init__(self):
+        self.events = []
+
+    def record(self, event):
+        self.events.append(event)
+
+    def of(self, kind):
+        return [e for e in self.events if e["type"] == kind]
+
+
+def closed_trade(ts_ns, pnl, reason="stop"):
+    return ClosedTrade("long", 1, ts_ns, 100.0, ts_ns, 100.0, reason, 5.0, pnl)
+
+
+def at(hh, mm, ss=0, day=(2026, 3, 4)):  # Wed 2026-03-04, EST
+    return int(datetime(*day, hh, mm, ss, tzinfo=ET).timestamp() * 1e9)
+
+
+def cfg(tmp_path, **sections):
+    sections.setdefault("delta", {}).setdefault("min_volume", 5)
+    sections.setdefault("swing", {}).setdefault("min_move_ticks", 8)  # 2 points
+    p = tmp_path / "c.toml"
+    p.write_text("".join(f"[{s}]\n" + "".join(f"{k} = {v}\n" for k, v in kv.items())
+                         for s, kv in sections.items()))
+    return load_config(p)
+
+
+def setup(prices, start=(10, 0, 0), day=(2026, 3, 4)):
+    """Side-"N" trades one second apart: move the swing tracker, leave delta empty."""
+    h, m, s = start
+    return [Trade(at(h, m, s + i, day), p, 1, "N") for i, p in enumerate(prices)]
+
+
+# Long setup: support 100.00 and resistance 103.00 alive; the final trade arrives at 100.25.
+LONG = [100, 101, 102, 103, 101]
+SHORT = [100, 98, 97, 99]  # resistance 100.00 and support 97.00 alive
+
+
+def long_trades(final_side="B", final_price=100.25, final_size=10):
+    t = setup(LONG)
+    return t + [Trade(at(10, 0, 20), final_price, final_size, final_side)]
+
+
+def start(tmp_path, trades, bars=None, **sections):
+    broker, journal = FakeBroker(), FakeJournal()
+    eng = Engine(cfg(tmp_path, **sections), broker, journal, bars)
+    feed(eng, trades)
+    return eng, broker, journal
+
+
+def feed(eng, trades):
+    """Mid-session: on_trade only, so run()'s end-of-data flatten doesn't close positions."""
+    for t in trades:
+        eng.on_trade(t)
+
+
+def test_long_entry_stop_target_qty(tmp_path):
+    _, broker, j = start(tmp_path, long_trades())
+    (o,) = broker.orders
+    assert (o.side, o.stop, o.target) == ("long", 99.5, 103.0)
+    assert o.qty == 13  # 500 // (0.75 pt * $50)
+    (sig,) = j.of("signal")
+    assert sig["taken"] and sig["level"] == "swing" and sig["level_price"] == 100.0
+    assert (sig["buy_volume"], sig["sell_volume"], sig["delta"]) == (10, 0, 10)
+    assert j.of("entry")[0]["price"] == 100.25
+
+
+def test_short_entry_mirror(tmp_path):
+    trades = setup(SHORT) + [Trade(at(10, 0, 20), 99.75, 10, "A")]
+    _, broker, j = start(tmp_path, trades)
+    (o,) = broker.orders
+    assert (o.side, o.stop, o.target, o.qty) == ("short", 100.5, 97.0, 13)
+    assert j.of("signal")[0]["delta"] == -10
+
+
+def test_no_entry_without_influx(tmp_path):
+    trades = setup(LONG) + [Trade(at(10, 0, 20), 100.25, 3, "B"), Trade(at(10, 0, 21), 100.25, 3, "A")]
+    _, broker, j = start(tmp_path, trades)
+    assert not broker.orders and not j.events
+
+
+def test_no_entry_away_from_level(tmp_path):
+    _, broker, j = start(tmp_path, long_trades(final_price=101.5))
+    assert not broker.orders and not j.events
+
+
+def test_no_target_skips_and_journals_once(tmp_path):
+    trades = setup([100, 101, 102, 100.25]) + [
+        Trade(at(10, 0, 20), 100.25, 10, "B"), Trade(at(10, 0, 21), 100.25, 10, "B")]
+    _, broker, j = start(tmp_path, trades)
+    assert not broker.orders
+    (sig,) = j.of("signal")  # second identical skip is not journalled again
+    assert not sig["taken"] and sig["reason"] == "no_target"
+
+
+def test_risk_too_wide_skips(tmp_path):
+    _, broker, j = start(tmp_path, long_trades(), risk={"max_loss_per_trade": 30})
+    assert not broker.orders and j.of("signal")[0]["reason"] == "risk_too_wide"
+
+
+def _two_signals(tmp_path, pnl, **risk):
+    broker, journal = FakeBroker(), FakeJournal()
+    eng = Engine(cfg(tmp_path, risk=risk), broker, journal)
+    feed(eng, long_trades())
+    broker.next_close = closed_trade(at(10, 0, 21), pnl)
+    eng.on_trade(Trade(at(10, 0, 21), 100.25, 10, "B"))  # closes, then checklist sees the same setup
+    return broker, journal
+
+
+def test_max_trades_per_day(tmp_path):
+    broker, j = _two_signals(tmp_path, 100.0, max_trades_per_day=1)
+    assert len(broker.orders) == 1
+    assert [e["reason"] for e in j.of("signal")] == [None, "max_trades"]
+    assert j.of("exit")[0]["pnl"] == 100.0
+
+
+def test_max_daily_loss_stops_entries(tmp_path):
+    broker, j = _two_signals(tmp_path, -150.0, max_daily_loss=100)
+    assert len(broker.orders) == 1
+    assert j.of("signal")[-1]["reason"] == "max_daily_loss"
+
+
+def test_rollover_on_same_engine(tmp_path):
+    broker, journal = FakeBroker(), FakeJournal()
+    eng = Engine(cfg(tmp_path, risk={"max_trades_per_day": 1}), broker, journal)
+    feed(eng, long_trades())
+    assert eng.trades_today == 1
+    broker.position = None
+    eng.on_trade(Trade(at(9, 0, 0, (2026, 3, 5)), 100.25, 1, "N"))
+    assert eng.trades_today == 0 and eng.day_pnl == 0
+
+
+def test_flatten_at_1555_then_no_entries(tmp_path):
+    eng, broker, j = start(tmp_path, long_trades())
+    assert broker.position
+    eng.on_trade(Trade(at(15, 54, 59), 100.25, 1, "N"))
+    assert broker.flattens == 0
+    eng.on_trade(Trade(at(15, 55), 100.25, 1, "N"))
+    assert broker.flattens == 1 and j.of("exit")[0]["reason"] == "flatten"
+    eng.on_trade(Trade(at(15, 56), 100.25, 10, "B"))  # would qualify, but the day is over
+    assert len(broker.orders) == 1
+
+
+def test_no_entries_outside_rth(tmp_path):
+    trades = setup(LONG, start=(8, 0, 0)) + [Trade(at(8, 0, 20), 100.25, 10, "B")]
+    _, broker, j = start(tmp_path, trades)
+    assert not broker.orders and not j.events
+
+
+def _monday(tmp_path, days):
+    """Prior RTH days (Thu 03-05 3900-3950, Fri 03-06 4000-4010) then Monday 03-09 at Friday's mid."""
+    trades = []
+    for day, prices in days.items():
+        trades += setup(prices, day=day)
+    trades.append(Trade(at(10, 0, 0, (2026, 3, 9)), 4005.25, 10, "B"))
+    return start(tmp_path, trades, swing={"min_move_ticks": 100000})
+
+
+THU, FRI = (2026, 3, 5), (2026, 3, 6)
+
+
+def test_prior_rth_session_is_friday_over_weekend(tmp_path):
+    _, broker, j = _monday(tmp_path, {THU: [3900, 3950, 3925], FRI: [4000, 4010, 4005]})
+    sig = j.of("signal")[0]
+    assert (sig["level"], sig["level_price"], sig["target"]) == ("RTH_mid", 4005.0, 4010.0)
+    assert broker.orders[0].stop == 4004.5
+
+
+def test_prior_rth_session_skips_day_without_trades(tmp_path):
+    # No Friday trades (holiday): Monday must use Thursday, not nothing and not Monday itself.
+    _, broker, j = _monday(tmp_path, {THU: [4000, 4010, 4005]})
+    assert j.of("signal")[0]["level"] == "RTH_mid"
+
+
+def test_prior_levels_called_once_per_hour(tmp_path, monkeypatch):
+    calls = []
+    real = engine_mod.prior_levels
+    monkeypatch.setattr(engine_mod, "prior_levels", lambda df, now: calls.append(now) or real(df, now))
+    idx = pd.date_range("2026-03-03 18:00", periods=30, freq="h", tz=ET)
+    bars = pd.DataFrame({"open": 1.0, "high": 110.0, "low": 90.0, "close": 1.0, "volume": 1}, index=idx)
+    eng, *_ = start(tmp_path, [Trade(at(h, m), 100.0, 1, "N") for h, m in
+                               [(10, 0), (10, 10), (10, 59), (11, 0), (11, 30)]], bars)
+    assert len(calls) == 0  # lazily computed only when the checklist needs levels
+    for h, m in [(10, 0), (10, 10), (10, 59), (11, 0), (11, 30)]:
+        eng.on_trade(Trade(at(h, m), 100.0, 10, "B"))
+    assert len(calls) == 2
+    assert eng._prior["1H_high"] == 110.0
+
+
+def test_run_flattens_open_position_at_feed_end(tmp_path):
+    # hand-built, not market data: the entry is the last trade, so only run() can close it
+    b, j = FakeBroker(), FakeJournal()
+    run(ListFeed(long_trades()), Engine(cfg(tmp_path), b, j))
+    assert b.flattens == 1 and j.of("exit")[-1]["reason"] == "flatten"

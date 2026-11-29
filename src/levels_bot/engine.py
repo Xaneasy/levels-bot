@@ -1,0 +1,130 @@
+"""One engine for every mode: trades in, journal events and broker orders out."""
+
+from collections.abc import Iterable
+from dataclasses import asdict
+from datetime import time
+
+import pandas as pd
+
+from .config import Config
+from .delta import RollingDelta
+from .levels import prior_levels, rth_levels
+from .sessions import ET, is_rth, trading_day
+from .swings import SwingTracker
+from .types import Broker, ClosedTrade, Journal, Order, Trade
+
+_HOUR_NS = 3_600_000_000_000
+_DAY_ROLL = time(18, 0)  # trading day rolls here; stop forcing flats after it
+
+
+class Engine:
+    def __init__(self, config: Config, broker: Broker, journal: Journal,
+                 bars_1h: pd.DataFrame | None = None) -> None:
+        self.cfg, self.broker, self.journal, self.bars = config, broker, journal, bars_1h
+        self.inst = config.instrument
+        d = config.delta
+        self.delta = RollingDelta(d.window_s, d.influx_pct, d.min_volume)
+        self.swings = SwingTracker(config.swing.min_move_ticks, self.inst.tick_size)
+        self._hour: int | None = None
+        self._prior: dict[str, float] = {}
+        self._rth: dict = {}  # trading day -> [low, high] of RTH trades
+        self._day = None
+        self._reset_day()
+
+    def _reset_day(self) -> None:
+        self.trades_today, self.day_pnl, self.flattened = 0, 0.0, False
+        self._last_skip = None
+
+    def on_trade(self, trade: Trade) -> None:
+        ts = trade.ts
+        day = trading_day(ts)
+        if day != self._day:
+            self._day = day
+            self._reset_day()
+        self.delta.update(trade.ts_ns, trade.size, trade.side)
+        self.swings.update(trade.price)
+        rth = is_rth(ts)
+        if rth:
+            lo_hi = self._rth.setdefault(day, [trade.price, trade.price])
+            lo_hi[0], lo_hi[1] = min(lo_hi[0], trade.price), max(lo_hi[1], trade.price)
+
+        self._exit(self.broker.on_trade(trade))
+        if self.cfg.flatten <= ts.astimezone(ET).time() < _DAY_ROLL:
+            self.flattened = True
+            self._exit(self.broker.flatten(trade))
+        if rth and not self.flattened and self.broker.position is None:
+            self._checklist(trade, day)
+
+    def _exit(self, closed: ClosedTrade | None) -> None:
+        if closed is None:
+            return
+        self.day_pnl += closed.pnl
+        self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
+
+    def _levels(self, trade: Trade, day) -> list[tuple[str, float]]:
+        h = trade.ts_ns // _HOUR_NS
+        if h != self._hour:  # prior_levels regroups all history, so once per clock hour
+            self._hour = h
+            now = pd.Timestamp(trade.ts)
+            past = self.bars[self.bars.index < now.floor("h")] if self.bars is not None else None
+            self._prior = prior_levels(past, now) if past is not None and len(past) else {}
+        out = dict(self._prior)
+        prev = max((d for d in self._rth if d < day), default=None)
+        if prev is not None:
+            out.update(rth_levels(self._rth[prev]))
+        return list(out.items()) + [("swing", p) for p in self.swings.levels]
+
+    def _checklist(self, trade: Trade, day) -> None:
+        side = {"buy": "long", "sell": "short"}.get(self.delta.influx())
+        if side is None:
+            return
+        tick, px = self.inst.tick_size, trade.price
+        band = self.cfg.at_level_ticks * tick
+        levels = self._levels(trade, day)
+        near = [(abs(px - p), n, p) for n, p in levels if abs(px - p) <= band + 1e-9]
+        if not near:
+            return
+        _, name, lvl = min(near)
+        sign = 1 if side == "long" else -1
+        stop = lvl - sign * self.cfg.stop_ticks * tick
+        beyond = [p for _, p in levels if sign * (p - px) > band + 1e-9]
+        target = min(beyond, key=lambda p: abs(p - px)) if beyond else None
+        qty, reason = 0, None
+        risk = self.cfg.risk
+        if self.trades_today >= risk.max_trades_per_day:
+            reason = "max_trades"
+        elif self.day_pnl <= -risk.max_daily_loss:
+            reason = "max_daily_loss"
+        elif target is None:
+            reason = "no_target"
+        elif sign * (px - stop) <= 0:
+            reason = "bad_stop"
+        else:
+            qty = int(risk.max_loss_per_trade // (abs(px - stop) * self.inst.point_value))
+            if qty == 0:
+                reason = "risk_too_wide"
+
+        event = {"type": "signal", "ts_ns": trade.ts_ns, "price": px, "side": side,
+                 "level": name, "level_price": lvl, "stop": stop, "target": target, "qty": qty,
+                 "buy_volume": self.delta.buy_volume, "sell_volume": self.delta.sell_volume,
+                 "delta": self.delta.delta, "taken": reason is None, "reason": reason}
+        if reason is not None:
+            if self._last_skip != (side, name, lvl):  # don't repeat the same skipped signal
+                self._last_skip = (side, name, lvl)
+                self.journal.record(event)
+            return
+        self._last_skip = None
+        self.journal.record(event)
+        fill = self.broker.submit(Order(side, qty, stop, target), trade)
+        self.trades_today += 1
+        self.journal.record({"type": "entry", "ts_ns": trade.ts_ns, "side": side, "qty": qty,
+                             "price": fill, "stop": stop, "target": target, "level": name})
+
+
+def run(feed: Iterable[Trade], engine: Engine) -> None:
+    trade = None
+    for trade in feed:
+        engine.on_trade(trade)
+    # A position still open when the data ends would silently vanish from the report.
+    if trade is not None:
+        engine._exit(engine.broker.flatten(trade))

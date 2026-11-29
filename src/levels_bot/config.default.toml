@@ -1,0 +1,39 @@
+# Defaults for levels-bot. A user file overrides these key by key (see config.load_config).
+symbol = "ES"
+slippage_ticks = 1   # read by the broker
+at_level_ticks = 2   # "at a level" = within this many ticks
+stop_ticks = 2       # stop this far past the entry level
+flatten = "15:55"    # ET; close everything and stop entering for the day
+
+[delta]
+window_s = 30
+influx_pct = 0.70    # fraction of window volume on one side
+min_volume = 100
+
+[swing]
+min_move_ticks = 50
+
+[risk]
+max_loss_per_trade = 500
+max_daily_loss = 1000
+max_trades_per_day = 5
+
+[instruments.ES]
+tick_size = 0.25
+point_value = 50
+commission_per_side = 2.50
+
+[instruments.MES]
+tick_size = 0.25
+point_value = 5
+commission_per_side = 0.75
+
+[instruments.NQ]
+tick_size = 0.25
+point_value = 20
+commission_per_side = 2.50
+
+[instruments.MNQ]
+tick_size = 0.25
+point_value = 2
+commission_per_side = 0.75
