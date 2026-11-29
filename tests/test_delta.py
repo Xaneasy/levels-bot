@@ -58,3 +58,12 @@ def test_none_side_ignored():
 
 def test_empty_is_none_even_with_zero_floor():
     assert make(min_volume=0).influx() is None
+
+
+def test_rejects_bad_params():
+    import pytest
+
+    # 70 instead of 0.70 is the likely config typo
+    for args in [(30, 70, 100), (30, 0.5, 100), (0, 0.7, 100), (30, 0.7, -1)]:
+        with pytest.raises(ValueError):
+            RollingDelta(*args)

@@ -3,6 +3,8 @@
 
 class SwingTracker:
     def __init__(self, min_move_ticks: int, tick_size: float) -> None:
+        if min_move_ticks < 1 or not tick_size > 0:
+            raise ValueError(f"need min_move_ticks >= 1 and tick_size > 0, got {min_move_ticks}, {tick_size}")
         self.min_move = min_move_ticks
         self.tick_size = tick_size
         # Integer ticks avoid float drift in the exact-N-ticks comparisons.
@@ -32,16 +34,21 @@ class SwingTracker:
             if t > self._hi:
                 self._hi = t
             if self._up is None and t - self._lo >= n:
-                self._live.append((self._lo, True))
+                self._add(self._lo, True)
                 self._up = True
                 return
             if self._hi - t >= n:
-                self._live.append((self._hi, False))
+                self._add(self._hi, False)
                 self._up, self._lo = False, t
                 return
         if self._up is False:
             if t < self._lo:
                 self._lo = t
             elif t - self._lo >= n:
-                self._live.append((self._lo, True))
+                self._add(self._lo, True)
                 self._up, self._hi = True, t
+
+    def _add(self, tick: int, is_support: bool) -> None:
+        # Chop re-confirms the same pivot each swing; one copy keeps "next level" lookups sane.
+        if (tick, is_support) not in self._live:
+            self._live.append((tick, is_support))

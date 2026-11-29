@@ -48,3 +48,16 @@ def test_multiple_live_levels_partial_retirement():  # hand-built, not market da
     seq = [100.0, 101.0, 103.0, 102.0, 101.5]  # support 100, resistance 103, then pivot continues
     assert run(seq) == [100.0, 103.0]
     assert run(seq + [99.75]) == [103.0]  # only the support is traded through
+
+
+def test_chop_does_not_duplicate_levels():
+    # hand-built, not market data: 100/101 chop re-confirms the same two pivots each swing
+    assert sorted(run([100, 101, 100, 101, 100])) == [100.0, 101.0]
+
+
+def test_rejects_bad_params():
+    import pytest
+
+    for n, tick in [(0, 0.25), (4, 0)]:
+        with pytest.raises(ValueError):
+            SwingTracker(min_move_ticks=n, tick_size=tick)

@@ -5,6 +5,11 @@ from collections import deque
 
 class RollingDelta:
     def __init__(self, window_s: float, influx_pct: float, min_volume: int) -> None:
+        # Fail loudly on config typos: 70 instead of 0.70 would silently never fire.
+        if not 0.5 < influx_pct <= 1:
+            raise ValueError(f"influx_pct must be a fraction in (0.5, 1], got {influx_pct}")
+        if not window_s > 0 or min_volume < 0:
+            raise ValueError(f"need window_s > 0 and min_volume >= 0, got {window_s}, {min_volume}")
         self.window_ns = int(window_s * 1_000_000_000)
         self.influx_pct = influx_pct
         self.min_volume = min_volume

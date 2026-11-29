@@ -76,3 +76,10 @@ def test_rth_bounds_follow_dst():
     # hand-built, not market data
     assert rth_bounds(date(2026, 3, 6)) == (utc(2026, 3, 6, 14, 30), utc(2026, 3, 6, 21, 0))
     assert rth_bounds(date(2026, 3, 9)) == (utc(2026, 3, 9, 13, 30), utc(2026, 3, 9, 20, 0))
+
+
+def test_naive_timestamp_rejected():
+    import pytest
+
+    with pytest.raises(ValueError):
+        trading_day(datetime(2026, 1, 14, 18, 0))
