@@ -1,5 +1,3 @@
-from collections.abc import Iterable
-
 import pandas as pd
 
 from .bars import period_key, resample
@@ -25,10 +23,16 @@ def prior_levels(df_1h: pd.DataFrame, now) -> dict[str, float]:
     return out
 
 
-def rth_levels(prices: Iterable[float]) -> dict[str, float]:
-    p = list(prices)
-    if not p:
+def rth_levels(vol_by_price: dict[float, int], median: str = "mid") -> dict[str, float]:
+    """RTH high/low plus one middle level: range midpoint, volume-weighted average or point of control."""
+    if not vol_by_price:
         return {}
-    hi, lo = max(p), min(p)
-    # The trader's "session median" is the midpoint of the range, not a statistical median.
-    return {"RTH_high": hi, "RTH_low": lo, "RTH_mid": (hi + lo) / 2}
+    hi, lo = max(vol_by_price), min(vol_by_price)
+    if median == "vwap":
+        mid = sum(p * v for p, v in vol_by_price.items()) / sum(vol_by_price.values())
+    elif median == "poc":
+        mid = min(vol_by_price, key=lambda p: (-vol_by_price[p], p))  # tie -> lower price
+    else:
+        # The trader's "session median" defaults to the midpoint of the range, not a statistical median.
+        mid = (hi + lo) / 2
+    return {"RTH_high": hi, "RTH_low": lo, f"RTH_{median}": mid}

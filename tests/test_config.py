@@ -32,3 +32,17 @@ def test_bad_config_raises(tmp_path, text, msg):
     p.write_text(text)
     with pytest.raises(ValueError, match=msg):
         load_config(p)
+
+
+def test_overrides_merge_after_file(tmp_path):
+    p = tmp_path / "c.toml"
+    p.write_text("stop_ticks = 3\n[delta]\nwindow_s = 20\n")
+    c = load_config(p, {"stop_ticks": 4, "delta": {"influx_pct": 0.6}, "strategy": {"median": "poc"}})
+    assert (c.stop_ticks, c.delta.window_s, c.delta.influx_pct) == (4, 20, 0.6)
+    assert (c.strategy.reentry, c.strategy.target, c.strategy.median) == ("allow", "nearest", "poc")
+
+
+@pytest.mark.parametrize("key", ["reentry", "target", "median"])
+def test_bad_strategy_value_raises(key):
+    with pytest.raises(ValueError, match=f"strategy.{key}.*one of"):
+        load_config(overrides={"strategy": {key: "nope"}})

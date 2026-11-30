@@ -19,21 +19,24 @@ _DAY_ROLL = time(18, 0)  # trading day rolls here; stop forcing flats after it
 
 class Engine:
     def __init__(self, config: Config, broker: Broker, journal: Journal,
-                 bars_1h: pd.DataFrame | None = None) -> None:
+                 bars_1h: pd.DataFrame | None = None, prior_cache: dict | None = None) -> None:
         self.cfg, self.broker, self.journal, self.bars = config, broker, journal, bars_1h
+        self.prior_cache = prior_cache  # clock hour -> prior_levels, shared across engines on the same bars
+        self.trading = True  # False = warm-up: track state, never enter
         self.inst = config.instrument
         d = config.delta
         self.delta = RollingDelta(d.window_s, d.influx_pct, d.min_volume)
         self.swings = SwingTracker(config.swing.min_move_ticks, self.inst.tick_size)
         self._hour: int | None = None
         self._prior: dict[str, float] = {}
-        self._rth: dict = {}  # trading day -> [low, high] of RTH trades
+        self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
         self._reset_day()
 
     def _reset_day(self) -> None:
         self.trades_today, self.day_pnl, self.flattened = 0, 0.0, False
         self._last_skip = None
+        self._entry_level, self._dead = None, set()
 
     def on_trade(self, trade: Trade) -> None:
         ts = trade.ts
@@ -45,20 +48,22 @@ class Engine:
         self.swings.update(trade.price)
         rth = is_rth(ts)
         if rth:
-            lo_hi = self._rth.setdefault(day, [trade.price, trade.price])
-            lo_hi[0], lo_hi[1] = min(lo_hi[0], trade.price), max(lo_hi[1], trade.price)
+            vol = self._rth.setdefault(day, {})
+            vol[trade.price] = vol.get(trade.price, 0) + trade.size
 
         self._exit(self.broker.on_trade(trade))
         if self.cfg.flatten <= ts.astimezone(ET).time() < _DAY_ROLL:
             self.flattened = True
             self._exit(self.broker.flatten(trade))
-        if rth and not self.flattened and self.broker.position is None:
+        if self.trading and rth and not self.flattened and self.broker.position is None:
             self._checklist(trade, day)
 
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:
             return
         self.day_pnl += closed.pnl
+        if closed.reason == "stop" and self.cfg.strategy.reentry == "dead_day":
+            self._dead.add(self._entry_level)
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
 
     def finish(self, trade: Trade) -> None:
@@ -69,13 +74,19 @@ class Engine:
         h = trade.ts_ns // _HOUR_NS
         if h != self._hour:  # prior_levels regroups all history, so once per clock hour
             self._hour = h
-            now = pd.Timestamp(trade.ts)
-            past = self.bars[self.bars.index < now.floor("h")] if self.bars is not None else None
-            self._prior = prior_levels(past, now) if past is not None and len(past) else {}
+            cache = self.prior_cache
+            if cache is not None and h in cache:
+                self._prior = cache[h]
+            else:
+                now = pd.Timestamp(trade.ts)
+                past = self.bars[self.bars.index < now.floor("h")] if self.bars is not None else None
+                self._prior = prior_levels(past, now) if past is not None and len(past) else {}
+                if cache is not None:
+                    cache[h] = self._prior
         out = dict(self._prior)
         prev = max((d for d in self._rth if d < day), default=None)
         if prev is not None:
-            out.update(rth_levels(self._rth[prev]))
+            out.update(rth_levels(self._rth[prev], self.cfg.strategy.median))
         return list(out.items()) + [("swing", p) for p in self.swings.levels]
 
     def _checklist(self, trade: Trade, day) -> None:
@@ -88,13 +99,15 @@ class Engine:
         sign = 1 if side == "long" else -1
         # Longs bounce off support (level <= px), shorts off resistance: a level on the wrong
         # side would give a 1-tick stop and a huge size.
-        near = [(n, p) for n, p in levels if 0 <= sign * (px - p) <= band + 1e-9]
+        near = [(n, p) for n, p in levels if 0 <= sign * (px - p) <= band + 1e-9
+                and (n, p) not in self._dead]
         if not near:
             return
         name, lvl = min(near, key=lambda np: abs(px - np[1]))
         stop = lvl - sign * self.cfg.stop_ticks * tick
         # The nearest level ahead is the target, even inside the at-level band (trader's call).
-        ahead = [p for _, p in levels if sign * (p - px) > 1e-9]
+        gap = band if self.cfg.strategy.target == "past_band" else 0.0
+        ahead = [p for _, p in levels if sign * (p - px) > gap + 1e-9]
         target = min(ahead, key=lambda p: abs(p - px)) if ahead else None
         qty, reason = 0, None
         risk = self.cfg.risk
@@ -131,6 +144,7 @@ class Engine:
         self.journal.record(event)
         fill = self.broker.submit(Order(side, qty, stop, target), trade)
         self.trades_today += 1
+        self._entry_level = (name, lvl)
         self.journal.record({"type": "entry", "ts_ns": trade.ts_ns, "side": side, "qty": qty,
                              "price": fill, "stop": stop, "target": target, "level": name})
 

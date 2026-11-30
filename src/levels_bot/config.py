@@ -35,6 +35,17 @@ class RiskCfg:
 
 
 @dataclass(frozen=True, slots=True)
+class StrategyCfg:
+    reentry: str
+    target: str
+    median: str
+
+
+_CHOICES = {"reentry": ("allow", "dead_day"), "target": ("nearest", "past_band"),
+            "median": ("mid", "vwap", "poc")}
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     symbol: str
     slippage_ticks: int
@@ -44,6 +55,7 @@ class Config:
     delta: DeltaCfg
     swing: SwingCfg
     risk: RiskCfg
+    strategy: StrategyCfg
     instruments: dict[str, Instrument]
 
     @property
@@ -51,7 +63,7 @@ class Config:
         return self.instruments[self.symbol]
 
 
-_SECTIONS = {"delta": DeltaCfg, "swing": SwingCfg, "risk": RiskCfg}
+_SECTIONS = {"delta": DeltaCfg, "swing": SwingCfg, "risk": RiskCfg, "strategy": StrategyCfg}
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -68,15 +80,20 @@ def _make(cls, data: dict, where: str):
     return cls(**data)
 
 
-def load_config(path: str | Path | None = None) -> Config:
+def load_config(path: str | Path | None = None, overrides: dict | None = None) -> Config:
     data = tomllib.loads(DEFAULT_PATH.read_text())
     if path is not None:
         data = _merge(data, tomllib.loads(Path(path).read_text()))
+    if overrides:
+        data = _merge(data, overrides)
     insts = {k: _make(Instrument, v, f"instruments.{k}") for k, v in data.pop("instruments").items()}
     for name, cls in _SECTIONS.items():
         if not isinstance(data.get(name), dict):
             raise ValueError(f"config section [{name}] must be a table")
         data[name] = _make(cls, data[name], name)
+    for key, allowed in _CHOICES.items():
+        if getattr(data["strategy"], key) not in allowed:
+            raise ValueError(f"strategy.{key} must be one of {list(allowed)}, got {getattr(data['strategy'], key)!r}")
     data["flatten"] = time.fromisoformat(data["flatten"])
     cfg = _make(Config, {**data, "instruments": insts}, "top level")
     if cfg.symbol not in insts:

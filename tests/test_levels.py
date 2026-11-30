@@ -39,8 +39,16 @@ def test_prior_levels_empty_history():
 
 
 def test_rth_levels():
-    # hand-built, not market data
-    assert rth_levels([5000.25, 5010.0, 4995.5]) == {
-        "RTH_high": 5010.0, "RTH_low": 4995.5, "RTH_mid": 5002.75}
-    assert rth_levels(pd.Series([1.0, 3.0]))["RTH_mid"] == pytest.approx(2.0)
-    assert rth_levels([]) == {}
+    # hand-built, not market data: {price: volume}
+    vol = {5000.25: 1, 5010.0: 1, 4995.5: 1}
+    assert rth_levels(vol) == {"RTH_high": 5010.0, "RTH_low": 4995.5, "RTH_mid": 5002.75}
+    assert rth_levels({1.0: 1, 3.0: 1})["RTH_mid"] == pytest.approx(2.0)
+    assert rth_levels({}) == {}
+
+
+def test_rth_vwap_and_poc():
+    # hand-built session: 10 @ 100, 30 @ 101, 10 @ 104 -> vwap 101.4, poc 101
+    vol = {100.0: 10, 101.0: 30, 104.0: 10}
+    assert rth_levels(vol, "vwap") == {"RTH_high": 104.0, "RTH_low": 100.0, "RTH_vwap": pytest.approx(101.4)}
+    assert rth_levels(vol, "poc")["RTH_poc"] == 101.0
+    assert rth_levels({102.0: 5, 100.0: 5}, "poc")["RTH_poc"] == 100.0  # tie -> lower price

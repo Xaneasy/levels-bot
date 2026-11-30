@@ -37,3 +37,8 @@ commission_per_side = 2.50
 tick_size = 0.25
 point_value = 2
 commission_per_side = 0.75
+
+[strategy]
+reentry = "allow"    # allow | dead_day: a level that stopped us out can't be an entry again that day
+target = "nearest"   # nearest | past_band: nearest level ahead, or first level beyond the at-level band
+median = "mid"       # mid | vwap | poc: which prior-RTH middle level to emit (RTH_mid / RTH_vwap / RTH_poc)

@@ -193,13 +193,13 @@ def test_no_entries_outside_rth(tmp_path):
     assert not broker.orders and not j.events
 
 
-def _monday(tmp_path, days, price=4005.25):
+def _monday(tmp_path, days, price=4005.25, **sections):
     """Prior RTH days (Thu 03-05 3900-3950, Fri 03-06 4000-4010) then Monday 03-09 at Friday's mid."""
     trades = []
     for day, prices in days.items():
         trades += setup(prices, day=day)
     trades.append(Trade(at(10, 0, 0, (2026, 3, 9)), price, 10, "B"))
-    return start(tmp_path, trades, swing={"min_move_ticks": 100000})
+    return start(tmp_path, trades, swing={"min_move_ticks": 100000}, **sections)
 
 
 THU, FRI = (2026, 3, 5), (2026, 3, 6)
@@ -305,3 +305,67 @@ def test_target_inside_slippage_skips_no_room(tmp_path):
     # Friday RTH 4000-4000.5: a long at the 4000.25 mid has the high 1 tick ahead, all eaten by slippage.
     _, broker, j = _monday(tmp_path, {FRI: [4000, 4000.5, 4000.25]}, price=4000.25)
     assert not broker.orders and j.of("signal")[0]["reason"] == "no_room"
+
+
+def _engine(tmp_path, strategy=None, **kw):
+    cfg(tmp_path)  # writes tmp_path/c.toml
+    c = load_config(tmp_path / "c.toml", {"strategy": strategy or {}})
+    b, j = FakeBroker(), FakeJournal()
+    return Engine(c, b, j, **kw), b, j
+
+
+def test_dead_day_blocks_reentry_at_stopped_level_allow_does_not(tmp_path):
+    # hand-built: long at swing support 100, stopped out, then the same setup again
+    def run_two(reentry):
+        eng, b, j = _engine(tmp_path, {"reentry": reentry})
+        feed(eng, long_trades())
+        b.next_close = closed_trade(at(10, 0, 21), -50.0, "stop")
+        feed(eng, [Trade(at(10, 0, 21), 100.25, 1, "N")])
+        feed(eng, [Trade(at(10, 0, 22), 100.25, 10, "B")])
+        return len(b.orders)
+    assert run_two("allow") == 2
+    assert run_two("dead_day") == 1
+
+
+def test_past_band_target_skips_level_inside_band(tmp_path):
+    # Friday RTH 4000-4001: mid 4000.5 is inside the band of a long at 4000.
+    for target, expect in [("nearest", 4000.5), ("past_band", 4001.0)]:
+        sub = tmp_path / target
+        sub.mkdir()
+        _, broker, _ = _monday(sub, {FRI: [4000, 4001, 4000.5]}, price=4000.0, strategy={"target": f'"{target}"'})
+        assert broker.orders[0].target == expect
+
+
+def test_vwap_and_poc_levels_from_prior_session(tmp_path):
+    # hand-built Friday: 3 @ 4000 (size 1 each), 4010 once -> poc 4000, vwap 4002.5
+    for med, expect in [("vwap", 4002.5), ("poc", 4000.0)]:
+        sub = tmp_path / med
+        sub.mkdir()
+        eng, _, _ = _monday(sub, {FRI: [4000, 4000, 4000, 4010]}, price=4000.0, strategy={"median": f'"{med}"'})
+        assert dict(eng._levels(Trade(at(10, 0, 0, (2026, 3, 9)), 4000.0, 1, "N"), eng._day))[f"RTH_{med}"] == expect
+
+
+def test_prior_cache_shared_between_engines(tmp_path, monkeypatch):
+    calls = []
+    real = engine_mod.prior_levels
+    monkeypatch.setattr(engine_mod, "prior_levels", lambda df, now: calls.append(now) or real(df, now))
+    idx = pd.date_range("2026-03-03 18:00", periods=30, freq="h", tz=ET)
+    bars = pd.DataFrame({"open": 1.0, "high": 110.0, "low": 90.0, "close": 1.0, "volume": 1}, index=idx)
+    cache = {}
+    for _ in range(2):
+        eng, *_ = _engine(tmp_path, bars_1h=bars, prior_cache=cache)
+        eng.on_trade(Trade(at(10, 0), 100.0, 10, "B"))
+        eng.on_trade(Trade(at(10, 1), 100.0, 10, "B"))
+        assert eng._prior["1H_high"] == 110.0
+    assert len(calls) == 1
+
+
+def test_trading_false_tracks_state_but_never_enters(tmp_path):
+    eng, b, j = _engine(tmp_path)
+    eng.trading = False
+    feed(eng, long_trades())
+    assert not b.orders and not j.of("signal")
+    assert eng._rth[eng._day][100.25] == 10
+    eng.trading = True
+    feed(eng, [Trade(at(10, 0, 22), 100.25, 10, "B")])
+    assert len(b.orders) == 1
