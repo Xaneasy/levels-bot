@@ -146,7 +146,9 @@ def fetch_rth(dataset, symbols, start_date, end_date, *, yes=False, client=None,
                              client=api(), data_dir=data_dir)
             except RuntimeError:  # cap refusal: retrying can't help
                 raise
-            except Exception as e:  # network errors: back off, then try again
+            except Exception as e:
+                if type(e).__name__ == "BentoClientError":  # 4xx (bad key/symbol): won't fix itself
+                    raise
                 if attempt == retries:
                     raise
                 print(f"{d}: {e!r}, retry {attempt + 1}/{retries} in {wait * (attempt + 1):.0f}s")
@@ -162,13 +164,17 @@ def fetch_rth(dataset, symbols, start_date, end_date, *, yes=False, client=None,
             _confirm(total)
         futures = {d: pool.submit(download, d) for d in todo}
         failed = []
-        for i, (d, f) in enumerate(futures.items(), 1):
-            try:
-                f.result()
-                print(f"[{i}/{len(todo)}] {d}")
-            except Exception as e:
-                failed.append(d)
-                print(f"[{i}/{len(todo)}] {d} FAILED: {e!r}")
+        try:
+            for i, (d, f) in enumerate(futures.items(), 1):
+                try:
+                    f.result()
+                    print(f"[{i}/{len(todo)}] {d}")
+                except Exception as e:
+                    failed.append(d)
+                    print(f"[{i}/{len(todo)}] {d} FAILED: {e!r}")
+        except BaseException:  # Ctrl-C: drop queued days, or `with` would wait for all of them
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     if failed:
         raise RuntimeError(f"{len(failed)} day(s) failed: {[str(d) for d in failed]} (re-run to resume)")
     return [(d, p) for d, p in days.items() if p.exists()]

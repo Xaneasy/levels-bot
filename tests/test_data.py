@@ -195,3 +195,26 @@ def test_fetch_rth_gives_up_on_one_day_but_keeps_the_others(tmp_path):
                   client=c, data_dir=tmp_path, workers=1, retries=1, wait=0)
     from levels_bot.data import rth_cache_path
     assert rth_cache_path("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 9), tmp_path).exists()
+
+
+def test_fetch_rth_cap_refusal_is_not_retried(tmp_path):
+    c = DayClient()
+    c.get_range = lambda path, **kw: (setattr(c, "range_calls", c.range_calls + 1), (_ for _ in ()).throw(RuntimeError("cap")))
+    with pytest.raises(RuntimeError, match="1 day"):
+        fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 8), yes=True,
+                  client=c, data_dir=tmp_path, workers=1, wait=0)
+    assert c.range_calls == 1
+
+
+def test_fetch_rth_ctrl_c_cancels_queued_days(tmp_path, monkeypatch):
+    import concurrent.futures as cf
+    c = DayClient()
+    real = cf.Future.result
+    def interrupt(self, timeout=None):
+        real(self, timeout)
+        raise KeyboardInterrupt  # user hits Ctrl-C after the first day lands
+    monkeypatch.setattr(cf.Future, "result", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 1), date(2024, 1, 31), yes=True,
+                  client=c, data_dir=tmp_path, workers=1, wait=0)
+    assert c.range_calls < 23  # 23 weekdays queued; most never start
