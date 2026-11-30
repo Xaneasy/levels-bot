@@ -118,3 +118,50 @@ def test_cli_error_is_message_not_traceback(tmp_path, monkeypatch, capsys):
     rc = main(["fetch", "--dataset", "D", "--symbols", "ES.v.0", "--schema", "trades",
                "--start", "a", "--end", "b", "--yes"])
     assert rc == 1 and "error:" in capsys.readouterr().err
+
+
+# --- fetch_rth (FakeClient, hand-built) ---
+from datetime import date
+
+from levels_bot.data import fetch_rth
+
+
+class DayClient(FakeClient):
+    """Costs per call from a list (default 1.0 each)."""
+
+    def __init__(self, costs=()):
+        super().__init__()
+        self.costs = list(costs)
+
+    def get_cost(self, **kw):
+        self.cost_calls += 1
+        return self.costs.pop(0) if self.costs else 1.0
+
+
+def test_fetch_rth_one_prompt_skips_zero_and_weekends_returns_cached(tmp_path, monkeypatch):
+    prompts = []
+    monkeypatch.setattr("builtins.input", lambda m: prompts.append(m) or "y")
+    c = DayClient(costs=[1.0, 0.0, 1.0])
+    got = fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 5), date(2024, 1, 9), client=c, data_dir=tmp_path)
+    assert len(prompts) == 1 and "$2.00" in prompts[0]
+    assert [d for d, _ in got] == [date(2024, 1, 5), date(2024, 1, 9)]
+    assert c.range_calls == 2 and all(p.exists() for _, p in got)
+    # second run: only the zero-cost day is re-quoted (free); no prompt, no download
+    c2 = DayClient(costs=[0.0])
+    assert fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 5), date(2024, 1, 9), client=c2, data_dir=tmp_path) == got
+    assert len(prompts) == 1 and c2.range_calls == 0
+
+
+def test_fetch_rth_total_cap(tmp_path):
+    c = DayClient(costs=[3.0, 3.0])  # each under the $5 cap, total over
+    with pytest.raises(RuntimeError, match="exceeds cap"):
+        fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 9), yes=True, client=c, data_dir=tmp_path)
+    assert c.range_calls == 0
+
+
+def test_fetch_rth_decline(tmp_path, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda m: "n")
+    c = DayClient()
+    with pytest.raises(RuntimeError, match="aborted"):
+        fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 8), client=c, data_dir=tmp_path)
+    assert c.range_calls == 0

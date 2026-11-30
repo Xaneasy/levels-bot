@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M5 — real data (interactive, with the user)
+Current milestone: M6 — 6-month strategy grid (M5 T5.2–T5.4 folded in after)
 Branch: feat/engine
 Last updated: 2026-11-30
 
@@ -41,6 +41,14 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 - [ ] T5.2 Add real-data tests for levels, delta, checklist, exits alongside the hand-built ones
 - [ ] T5.3 Replay one real RTH session at `--speed 60`
 - [ ] T5.4 Day-by-day multi-day backtest + roll rule; quote full 3-month cost; pull only after user OKs it; compare stop_ticks 2/4/8 (win rate, expectancy, DD)
+
+### M6: 6-month strategy grid — done when: `levels-bot grid` runs all combos over cached days in parallel, writes in-sample/out-of-sample results, tests + review clean — [in progress]
+Approved 2026-11-30: spend $60.75 (RTH trades 2026-05-27→11-27 $60.56, ES.FUT 1h bars $0.15, user runs the pull), 324-combo grid, pick on first 4 months, check top 10 on last 2.
+Grid: influx window 5/10/30s × influx 60/65/70% × stop 2/4/8 ticks × reentry allow/dead_day × target nearest/past_band × median mid/vwap/poc. Risk fixed $500/$1000/5.
+Roll rule: each day's contract = its trades' instrument_id; a new contract starts a fresh Engine and its first day is skipped; bars filtered to that contract (from ES.FUT parent pull).
+- [ ] T6.1 Strategy options: `[strategy]` reentry/target/median in config + engine; `load_config(path, overrides)`; `Engine(prior_cache=)` shared dict so prior_levels runs once per hour per process — files: config.py, config.default.toml, engine.py, levels.py, tests — parallel-safe
+- [ ] T6.2 `fetch-rth` (one total quote + one y/n for a date range, per-day cached files) + `grid` (day loader, roll segments, multiprocessing over combos, in/out-of-sample summaries incl. avg ticks/trade, results.csv) — files: data.py, grid.py, __init__.py, tests — parallel-safe
+- [ ] T6.3 User pulls data; lead runs grid; results page
 
 Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level = within 2 ticks; stop 2 ticks past level; slippage 1 tick; commission $2.50/side ES/NQ, $0.75 micros; risk $500/trade, $1,000/day, 5 trades/day; flatten 15:55 ET.
 

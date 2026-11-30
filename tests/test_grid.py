@@ -1,0 +1,118 @@
+import csv
+from datetime import date, datetime
+
+import numpy as np
+import pytest
+
+from levels_bot import grid
+from levels_bot.sessions import ET
+
+NS = 10**9
+
+
+def ts(d, hh, mm):
+    return int(datetime(d.year, d.month, d.day, hh, mm, tzinfo=ET).timestamp()) * NS
+
+
+def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
+    """Hand-built day (not market data): a few trades during RTH."""
+    n = len(prices)
+    np.savez(path, ts_ns=np.array([ts(d, 10, i) for i in range(n)], "int64"),
+             price=np.array(prices, "float64"), size=np.full(n, 5, "int32"),
+             side=np.full(n, ord("B"), "uint8"), instrument_id=np.full(n, iid, "uint32"))
+    return path
+
+
+def test_grid_is_324_unique_combos():
+    flat = {tuple(sorted(grid._flat(g).items())) for g in grid.GRID}
+    assert len(grid.GRID) == len(flat) == 324
+    assert grid.GRID[0]["delta"] == {"window_s": 5, "influx_pct": 0.60}
+
+
+class FakeEngine:
+    made = []
+
+    def __init__(self, cfg, broker, journal, bars, prior):
+        self.bars, self.prior, self.trading, self.n, self.finished = bars, prior, True, 0, []
+        self.broker = broker
+        FakeEngine.made.append(self)
+
+    def on_trade(self, t):
+        self.n += 1
+
+    def finish(self, t):
+        self.finished.append(t.price)
+
+
+def test_roll_segments_finish_and_warmup(tmp_path, monkeypatch):
+    import pandas as pd
+
+    FakeEngine.made = []
+    monkeypatch.setattr(grid, "Engine", FakeEngine)
+    days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), iid, (1.0, 2.0, 3.0 + i)), iid)
+            for i, iid in enumerate([7, 7, 8])]
+    bars = pd.DataFrame({"instrument_id": [7, 8, 8], "close": [1, 2, 3]})
+    modes = []
+    orig = FakeEngine.on_trade
+    FakeEngine.on_trade = lambda self, t: (modes.append((self.bars["instrument_id"].iloc[0], self.trading)), orig(self, t))
+    try:
+        grid.run_combo({}, days, bars, date(2024, 2, 1))
+    finally:
+        FakeEngine.on_trade = orig
+    a, b = FakeEngine.made
+    assert len(FakeEngine.made) == 2  # id 7 then id 8: fresh engine on the roll
+    assert list(a.bars["instrument_id"]) == [7] and list(b.bars["instrument_id"]) == [8, 8]
+    assert a.finished == [3.0, 4.0] and b.finished == [5.0]  # finish after each day's last trade
+    # warm-up: first day of each segment has trading False, the rest True
+    assert [t for _, t in modes] == [False] * 3 + [True] * 3 + [False] * 3
+
+
+def test_in_out_of_sample_split(tmp_path, monkeypatch):
+    from levels_bot.types import ClosedTrade
+
+    def ct(d, pnl, entry, exit_):
+        return ClosedTrade("long", 1, ts(d, 10, 0), entry, ts(d, 11, 0), exit_, "target", 0.0, pnl)
+
+    class E(FakeEngine):
+        def on_trade(self, t):
+            d = datetime.fromtimestamp(t.ts_ns / NS, ET).date()
+            if self.trading and getattr(self, "_d", None) != d:  # one fake trade per traded day
+                self._d = d
+                self.broker.closed.append(ct(d, 10.0, 100.0, 101.0))  # +4 ticks
+            super().on_trade(t)
+
+    monkeypatch.setattr(grid, "Engine", E)
+    d1, d2 = date(2024, 1, 3), date(2024, 1, 4)
+    days = [(d, make_day(tmp_path / f"{d}.npz", d, 7), 7) for d in (date(2024, 1, 2), d1, d2)]
+    row = grid.run_combo({"stop_ticks": 4}, days, None, d2)
+    assert row["stop_ticks"] == 4
+    assert (row["is_count"], row["oos_count"]) == (1, 1)  # d0 is warm-up; d1 in-sample, d2 >= split
+    assert row["oos_avg_ticks"] == pytest.approx(4.0)
+
+
+def test_end_to_end_two_combos(tmp_path):
+    days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
+    out = tmp_path / "out"
+    n = grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=2)
+    assert n == 2
+    rows = list(csv.DictReader(open(out / "results.csv")))
+    assert len(rows) == 2
+    assert {"delta.window_s", "strategy.median", "is_count", "oos_count", "is_avg_ticks", "oos_net_pnl"} <= set(rows[0])
+
+
+def test_day_trades_roundtrip(tmp_path):
+    p = make_day(tmp_path / "a.npz", date(2024, 1, 2), 7)
+    t = grid.day_trades(p)
+    assert [x.price for x in t] == [5000.0, 5001.0, 5000.5] and t[0].side == "B"
+
+
+def test_prep_day_matches_historical_feed_on_real_fixture(tmp_path):
+    # Real ES trades (tests/fixtures): the grid's .npz path must replay exactly what backtest/replay see.
+    import shutil
+    from pathlib import Path
+    from levels_bot.feed import HistoricalFeed
+    from levels_bot.grid import day_trades, prep_day
+    src = Path(__file__).parent / "fixtures" / "es_trades_2026-03-10_0930-1030.dbn.zst"
+    day = tmp_path / src.name
+    shutil.copy(src, day)
+    assert day_trades(prep_day(day)) == list(HistoricalFeed(day))

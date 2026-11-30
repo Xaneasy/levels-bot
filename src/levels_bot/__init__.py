@@ -33,6 +33,30 @@ def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -
     return format_summary(summarize(broker.closed))
 
 
+def _rth_cmd(args) -> int:
+    from datetime import date
+
+    syms = [s.strip() for s in args.symbols.split(",")]
+    start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
+    if args.cmd == "fetch-rth":
+        from levels_bot.data import fetch_rth
+
+        got = fetch_rth(args.dataset, syms, start, end, yes=args.yes)
+        print(f"{len(got)} RTH days available ({start} to {end})")
+        return 0
+    from levels_bot.data import load
+    from levels_bot.grid import find_days, run_grid
+
+    days, missing = find_days(args.dataset, syms, start, end)
+    if not days:
+        raise RuntimeError("no cached days in range (run fetch-rth first)")
+    print(f"{len(days)} days cached, {missing} weekdays without a file")
+    bars = load(args.bars).to_df()
+    n = run_grid(days, bars, date.fromisoformat(args.split), args.out, args.workers, args.limit)
+    print(f"{n} combos -> {Path(args.out) / 'results.csv'}")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="levels-bot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -44,6 +68,22 @@ def main(argv=None) -> int:
     f.add_argument("--end", required=True)
     f.add_argument("--stype-in", default="continuous")
     f.add_argument("--yes", action="store_true", help="skip the cost prompt (cap still applies)")
+    fr = sub.add_parser("fetch-rth", help="download per-day RTH trades for a date range (one cost prompt)")
+    fr.add_argument("--dataset", required=True)
+    fr.add_argument("--symbols", required=True)
+    fr.add_argument("--start", required=True, help="YYYY-MM-DD")
+    fr.add_argument("--end", required=True, help="YYYY-MM-DD, inclusive")
+    fr.add_argument("--yes", action="store_true", help="skip the cost prompt (cap still applies)")
+    g = sub.add_parser("grid", help="run the strategy grid over cached RTH days")
+    g.add_argument("--dataset", default="GLBX.MDP3")
+    g.add_argument("--symbols", required=True)
+    g.add_argument("--start", required=True)
+    g.add_argument("--end", required=True)
+    g.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
+    g.add_argument("--split", required=True, help="YYYY-MM-DD: before = in-sample, from = out-of-sample")
+    g.add_argument("--out", default="out/grid")
+    g.add_argument("--workers", type=int)
+    g.add_argument("--limit", type=int, help="only the first N combos (smoke run)")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
     r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")
     r.add_argument("--speed", type=float, default=1.0, help="replay speed multiple (60 = 1 min/sec)")
@@ -61,6 +101,13 @@ def main(argv=None) -> int:
             print(f"error: {e}", file=sys.stderr)
             return 1
         return 0
+
+    if args.cmd in ("fetch-rth", "grid"):
+        try:
+            return _rth_cmd(args)
+        except Exception as e:  # CLI boundary: show a message, not a traceback
+            print(f"error: {e}", file=sys.stderr)
+            return 1
 
     from levels_bot.data import fetch
 
