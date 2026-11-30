@@ -104,35 +104,73 @@ def rth_cache_path(dataset, symbols, day, data_dir=None) -> Path:
     return cache_path(dataset, symbols, "trades", *rth_bounds(day), data_dir=data_dir)
 
 
-def fetch_rth(dataset, symbols, start_date, end_date, *, yes=False, client=None, data_dir=None):
+def fetch_rth(dataset, symbols, start_date, end_date, *, yes=False, client=None, data_dir=None,
+              workers=4, retries=3, wait=10.0):
     """Per-day RTH trade files for each weekday in the range, one total quote and one prompt.
 
+    Quotes and downloads run `workers` at a time, since a slow link spends most of each
+    request waiting; a failed day is retried `retries` times before giving up on it.
     Returns [(date, path)] for every day that is cached or downloaded; zero-cost days
-    (holidays) are skipped.
+    (holidays) are skipped. Raises after the other days finish if any day still failed.
     """
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
     from levels_bot.sessions import rth_bounds
+
+    local = threading.local()
+
+    def api():  # one client per thread: don't share an HTTP session across threads
+        if client is not None:
+            return client
+        if not hasattr(local, "c"):
+            import databento
+
+            local.c = databento.Historical()
+        return local.c
 
     days = {d: rth_cache_path(dataset, symbols, d, data_dir) for d in weekdays(start_date, end_date)}
     todo = [d for d, p in days.items() if not p.exists()]
-    quotes = {}
-    if todo:
-        if client is None:
-            import databento
+    syms = sorted([symbols] if isinstance(symbols, str) else symbols)
 
-            client = databento.Historical()
-        syms = sorted([symbols] if isinstance(symbols, str) else symbols)
-        for d in todo:
-            s, e = rth_bounds(d)
-            quotes[d] = client.metadata.get_cost(dataset=dataset, symbols=syms, schema="trades",
-                                                 start=s, end=e, stype_in="continuous")
+    def quote(d):
+        s, e = rth_bounds(d)
+        return api().metadata.get_cost(dataset=dataset, symbols=syms, schema="trades",
+                                       start=s, end=e, stype_in="continuous")
+
+    def download(d):
+        for attempt in range(retries + 1):
+            try:
+                return fetch(dataset, symbols, "trades", *rth_bounds(d), yes=True,
+                             client=api(), data_dir=data_dir)
+            except RuntimeError:  # cap refusal: retrying can't help
+                raise
+            except Exception as e:  # network errors: back off, then try again
+                if attempt == retries:
+                    raise
+                print(f"{d}: {e!r}, retry {attempt + 1}/{retries} in {wait * (attempt + 1):.0f}s")
+                time.sleep(wait * (attempt + 1))
+
+    with ThreadPoolExecutor(workers) as pool:
+        quotes = dict(zip(todo, pool.map(quote, todo)))
         todo = [d for d in todo if quotes[d] != 0]
         total = sum(quotes[d] for d in todo)
         _check_cap(total)
         if todo and not yes:
             print(f"{len(todo)} days to download")
             _confirm(total)
-    for d in todo:
-        fetch(dataset, symbols, "trades", *rth_bounds(d), yes=True, client=client, data_dir=data_dir)
+        futures = {d: pool.submit(download, d) for d in todo}
+        failed = []
+        for i, (d, f) in enumerate(futures.items(), 1):
+            try:
+                f.result()
+                print(f"[{i}/{len(todo)}] {d}")
+            except Exception as e:
+                failed.append(d)
+                print(f"[{i}/{len(todo)}] {d} FAILED: {e!r}")
+    if failed:
+        raise RuntimeError(f"{len(failed)} day(s) failed: {[str(d) for d in failed]} (re-run to resume)")
     return [(d, p) for d, p in days.items() if p.exists()]
 
 

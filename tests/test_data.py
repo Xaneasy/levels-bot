@@ -127,33 +127,41 @@ from levels_bot.data import fetch_rth
 
 
 class DayClient(FakeClient):
-    """Costs per call from a list (default 1.0 each)."""
+    """Cost by the request's ET start date (quotes run in parallel, so call order varies)."""
 
-    def __init__(self, costs=()):
+    def __init__(self, costs=None, default=1.0, fail_times=0):
         super().__init__()
-        self.costs = list(costs)
+        self.costs, self.default, self.fail_times = costs or {}, default, fail_times
 
     def get_cost(self, **kw):
         self.cost_calls += 1
-        return self.costs.pop(0) if self.costs else 1.0
+        from levels_bot.sessions import ET
+        return self.costs.get(kw["start"].astimezone(ET).date(), self.default)
+
+    def get_range(self, path, **kw):
+        if self.fail_times:
+            self.fail_times -= 1
+            self.range_calls += 1
+            raise ConnectionError("Read timed out")
+        super().get_range(path, **kw)
 
 
 def test_fetch_rth_one_prompt_skips_zero_and_weekends_returns_cached(tmp_path, monkeypatch):
     prompts = []
     monkeypatch.setattr("builtins.input", lambda m: prompts.append(m) or "y")
-    c = DayClient(costs=[1.0, 0.0, 1.0])
+    c = DayClient(costs={date(2024, 1, 8): 0.0})
     got = fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 5), date(2024, 1, 9), client=c, data_dir=tmp_path)
     assert len(prompts) == 1 and "$2.00" in prompts[0]
     assert [d for d, _ in got] == [date(2024, 1, 5), date(2024, 1, 9)]
     assert c.range_calls == 2 and all(p.exists() for _, p in got)
     # second run: only the zero-cost day is re-quoted (free); no prompt, no download
-    c2 = DayClient(costs=[0.0])
+    c2 = DayClient(costs={date(2024, 1, 8): 0.0})
     assert fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 5), date(2024, 1, 9), client=c2, data_dir=tmp_path) == got
     assert len(prompts) == 1 and c2.range_calls == 0
 
 
 def test_fetch_rth_total_cap(tmp_path):
-    c = DayClient(costs=[3.0, 3.0])  # each under the $5 cap, total over
+    c = DayClient(default=3.0)  # each under the $5 cap, total over
     with pytest.raises(RuntimeError, match="exceeds cap"):
         fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 9), yes=True, client=c, data_dir=tmp_path)
     assert c.range_calls == 0
@@ -171,3 +179,19 @@ def test_weekdays_skip_2026_half_sessions():
     from datetime import date
     from levels_bot.data import weekdays
     assert list(weekdays(date(2026, 11, 25), date(2026, 11, 30))) == [date(2026, 11, 25), date(2026, 11, 30)]
+
+
+def test_fetch_rth_retries_a_timed_out_day(tmp_path):
+    c = DayClient(fail_times=2)
+    got = fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 8), yes=True,
+                    client=c, data_dir=tmp_path, workers=1, wait=0)
+    assert len(got) == 1 and c.range_calls == 3
+
+
+def test_fetch_rth_gives_up_on_one_day_but_keeps_the_others(tmp_path):
+    c = DayClient(fail_times=2)  # workers=1: the first day uses up both failures, retries=1 can't save it
+    with pytest.raises(RuntimeError, match="1 day"):
+        fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 9), yes=True,
+                  client=c, data_dir=tmp_path, workers=1, retries=1, wait=0)
+    from levels_bot.data import rth_cache_path
+    assert rth_cache_path("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 9), tmp_path).exists()
