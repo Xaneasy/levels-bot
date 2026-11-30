@@ -14,6 +14,15 @@ def _data_dir(data_dir) -> Path:
     return Path(data_dir).expanduser()
 
 
+def _utc(t) -> str:
+    """One spelling per instant, so `2024-01-02` and `2024-01-02T00:00Z` share a cache file."""
+    import pandas as pd  # lazy, like databento below
+
+    ts = pd.Timestamp(t)
+    # Databento reads naive times as UTC.
+    return (ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")).isoformat()
+
+
 def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
           yes=False, client=None, data_dir=None) -> Path:
     """Return the cached file for this request, downloading it if needed.
@@ -23,7 +32,7 @@ def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
     """
     # sorted so the same symbol set always hits the same cache file
     symbols = sorted([symbols] if isinstance(symbols, str) else symbols)
-    params = [dataset, symbols, schema, str(start), str(end), stype_in]
+    params = [dataset, symbols, schema, _utc(start), _utc(end), stype_in]
     key = hashlib.sha256(json.dumps(params).encode()).hexdigest()[:16]
     path = _data_dir(data_dir) / schema / f"{key}.dbn.zst"
     if path.exists():

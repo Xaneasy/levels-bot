@@ -74,6 +74,14 @@ def test_symbol_order_shares_cache(tmp_path):
     assert c.cost_calls == 0
 
 
+@pytest.mark.parametrize("start", ["2024-01-02T00:00", "2024-01-02T00:00:00Z", "2024-01-01T19:00-05:00"])
+def test_same_instant_shares_cache(tmp_path, start):
+    a = fetch(*ARGS, yes=True, client=FakeClient(), data_dir=tmp_path)
+    c = FakeClient()
+    assert fetch(*ARGS[:3], start, ARGS[4], yes=True, client=c, data_dir=tmp_path) == a
+    assert c.cost_calls == 0
+
+
 def test_prompt_no_aborts_yes_downloads(tmp_path, monkeypatch):
     c = FakeClient()
     monkeypatch.setattr("builtins.input", lambda _: "n")

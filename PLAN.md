@@ -1,8 +1,8 @@
 # levels-bot
 
 ## Status
-Mode: unattended
-Phase: done
+Mode: interactive
+Phase: build
 Current milestone: M5 — real data (interactive, with the user)
 Branch: feat/engine
 Last updated: 2026-11-30
@@ -36,7 +36,7 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 
 ### M4: Replay paper trading — [done] (`replay` CLI, `paced()` feed wrapper, Ctrl-C closes out; details in PLAN-archive.md)
 
-### M5: Real data (interactive, with the user — NOT overnight) — done when: real-fixture tests pass, one real RTH session replays, 3-month report exists — [todo]
+### M5: Real data (interactive, with the user — NOT overnight) — done when: real-fixture tests pass, one real RTH session replays, 3-month report exists — [in progress]
 - [ ] T5.1 Pull fixtures with the user's key: ES trades 09:30–10:30 ET one day (<5 MB), ~10 weeks `ohlcv-1h` spanning 2026-03-08; `tests/fixtures/README.md` with cost
 - [ ] T5.2 Add real-data tests for levels, delta, checklist, exits alongside the hand-built ones
 - [ ] T5.3 Replay one real RTH session at `--speed 60`
@@ -56,7 +56,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - Tests: hand-built inputs (tiny trade/bar sequences written in the test, clearly labelled as hand-built, not market data). Real-data tests come in M5.
 - Defaults: strategy defaults listed under Milestones; tick size 0.25 for ES/MES/NQ/MNQ; point values ES 50, MES 5, NQ 20, MNQ 2; times America/New_York.
 - When stuck: log in Blockers, defer the task, carry on.
-- Run through: M4. M5 is interactive only and is never started overnight. After M4 is done: run the step-5 finish on M1–M4 (full tests, final review of `main...HEAD`, fixes), then set Phase: done (M5 stays todo) and end.
+- Run through: M4. M5 is interactive only and is never started overnight. After M4 is done: run the step-5 finish on M1–M4 (full tests, final review of `main...HEAD`, fixes), then set Phase: build (M5 stays todo) and end.
 
 ## Blockers
 
@@ -64,7 +64,6 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - ML filter that scores checklist signals: after the rule-based backtest shows an edge
 - Live feed (NinjaTrader / IBKR / Databento live): needs a paid real-time CME data plan
 - Asia/London session levels: only if the trader's style differs by session
-- Cache key: normalize start/end (e.g. `2024-01-02` vs `2024-01-02T00:00` miss each other) — cheap now, orphans cache files later; do before M5 pulls
 - `load()` + `HistoricalFeed` end-to-end test: databento_dbn has no DBN writer, needs a real fixture — add in M5
 - RTH "median" = range midpoint (H+L)/2 — confirm with the trader it isn't a volume median/POC (M5)
 - Holidays/early closes (13:00): `rth_bounds` assumes 16:00, so the 15:55 flatten is late on those days — handle in M3 or M5 with a CME calendar
