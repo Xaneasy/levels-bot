@@ -73,6 +73,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 ## Blockers
 
 ## Deferred
+- Exit-plan review mediums kept: r2/r3 measured from signal not fill (1 tick slippage → r2 ≈ 1.4R real); structure stop may anchor on a dead level; new-mode tests mostly long-only (reviewer checked shorts by hand)
 - Next grid ideas: ATR stops (needs 5-min volatility), no entries before 10:00 (329/348 trades at the open), max-contracts cap — test on is_* only
 - fetch_rth: quote phase has no retry; if Databento bills partial streams, retries can pay a day twice (unchecked); hard kill leaves .part files
 - backtest/replay CLI don't skip HALF_DAYS (grid does): day after a half-day differs between the two

@@ -126,6 +126,10 @@ class Engine:
             k = int(st.stop[-1])
             # round the distance UP to whole ticks: more risk, never less
             stop = px - sign * math.ceil(abs(level_target - px) / k / tick - 1e-9) * tick
+        if stop is not None:
+            # RTH_mid/vwap can sit between ticks, but a stop only triggers on the tick grid:
+            # snap away from entry so sizing and R-targets see the loss the broker will fill.
+            stop = (math.floor if sign == 1 else math.ceil)(stop / tick + sign * 1e-9) * tick
         target = level_target
         if st.target in ("r2", "r3") and stop is not None:
             # round DOWN to whole ticks: the target never lands past the exact multiple

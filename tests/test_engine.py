@@ -411,10 +411,10 @@ def test_stop_and_target_modes(tmp_path, strategy, stop, target):
 
 
 def test_r_target_rounds_toward_entry(tmp_path):
-    # hand-built: prior vwap 4000.2 is off the tick grid, so stop 3999.7 is 0.55 away; 2R = 1.1 -> 4 ticks
+    # hand-built: prior vwap 4000.2 is off the tick grid; stop 3999.7 snaps to 3999.5 (3 ticks), 2R = 6 ticks
     _, broker, _ = _monday(tmp_path, {FRI: [4000, 4000, 4000, 4000, 4001]}, price=4000.25,
                            strategy={"median": '"vwap"', "target": '"r2"'})
-    assert broker.orders[0].target == 4001.25
+    assert (broker.orders[0].stop, broker.orders[0].target) == (3999.5, 4001.75)
 
 
 def test_structure_stop_without_level_beyond_skips(tmp_path):
@@ -435,3 +435,15 @@ def test_too_tight_stop_skips(tmp_path):
     broker, j = FakeBroker(), FakeJournal()
     feed(Engine(c, broker, j), long_trades())  # stop 99.5 is 3 ticks from 100.25
     assert not broker.orders and j.of("signal")[0]["reason"] == "too_tight"
+
+
+def test_off_grid_level_stop_snaps_away_from_entry_long_and_short(tmp_path):
+    # hand-built: a level between ticks (like RTH_mid/vwap) must not give an off-grid stop
+    eng, b, _ = _engine(tmp_path)
+    eng._levels = lambda trade, day: [("mid", 100.1), ("t", 103.0)]
+    feed(eng, long_trades())
+    assert b.orders[0].stop == 99.5  # 100.1 - 2 ticks = 99.6 -> 99.5
+    eng, b, _ = _engine(tmp_path)
+    eng._levels = lambda trade, day: [("mid", 99.9), ("t", 97.0)]
+    feed(eng, setup(SHORT) + [Trade(at(10, 0, 20), 99.75, 10, "A")])
+    assert b.orders[0].stop == 100.5  # 99.9 + 2 ticks = 100.4 -> 100.5

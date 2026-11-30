@@ -128,3 +128,12 @@ def test_rerun_resumes_and_drops_a_torn_row(tmp_path):
     assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=3) == 1  # only the new combo runs
     rows = list(csv.DictReader(open(out / "results.csv")))
     assert len(rows) == 3 and len({grid._key({k: r[k] for k in ("delta.window_s", "stop_ticks", "strategy.median")}) for r in rows}) == 3
+
+
+def test_resume_refuses_results_from_a_different_grid(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "results.csv").write_text("delta.window_s,stop_ticks,is_count,oos_count\n5,2,1,1\n")
+    import pytest
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid.run_grid([], None, date(2024, 1, 4), out, workers=1, limit=1)

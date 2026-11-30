@@ -178,6 +178,8 @@ def _resume(path: Path, combos: list) -> tuple[list, int]:
         w.writeheader()
         w.writerows(rows)
     params = [c for c in cols if not c.startswith(("is_", "oos_"))]
+    if combos and set(params) != set(_flat(combos[0])):
+        raise RuntimeError(f"{path} is from a different grid (columns differ); use a new --out")
     done = {_key({k: row[k] for k in params}) for row in rows}
     return [c for c in combos if _key(_flat(c)) not in done], len(rows)
 
