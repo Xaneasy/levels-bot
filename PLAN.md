@@ -46,8 +46,8 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 Approved 2026-11-30: spend $60.75 (RTH trades 2026-05-27→11-27 $60.56, ES.FUT 1h bars $0.15, user runs the pull), 324-combo grid, pick on first 4 months, check top 10 on last 2.
 Grid: influx window 5/10/30s × influx 60/65/70% × stop 2/4/8 ticks × reentry allow/dead_day × target nearest/past_band × median mid/vwap/poc. Risk fixed $500/$1000/5.
 Roll rule: each day's contract = its trades' instrument_id; a new contract starts a fresh Engine and its first day is skipped; bars filtered to that contract (from ES.FUT parent pull).
-- [ ] T6.1 Strategy options: `[strategy]` reentry/target/median in config + engine; `load_config(path, overrides)`; `Engine(prior_cache=)` shared dict so prior_levels runs once per hour per process — files: config.py, config.default.toml, engine.py, levels.py, tests — parallel-safe
-- [ ] T6.2 `fetch-rth` (one total quote + one y/n for a date range, per-day cached files) + `grid` (day loader, roll segments, multiprocessing over combos, in/out-of-sample summaries incl. avg ticks/trade, results.csv) — files: data.py, grid.py, __init__.py, tests — parallel-safe
+- [x] T6.1 Strategy options: `[strategy]` reentry/target/median in config + engine; `load_config(path, overrides)`; `Engine(prior_cache=)` shared dict so prior_levels runs once per hour per process — files: config.py, config.default.toml, engine.py, levels.py, tests — parallel-safe
+- [x] T6.2 `fetch-rth` (one total quote + one y/n for a date range, per-day cached files) + `grid` (day loader, roll segments, multiprocessing over combos, in/out-of-sample summaries incl. avg ticks/trade, results.csv) — files: data.py, grid.py, __init__.py, tests — parallel-safe
 - [ ] T6.3 User pulls data; lead runs grid; results page
 
 Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level = within 2 ticks; stop 2 ticks past level; slippage 1 tick; commission $2.50/side ES/NQ, $0.75 micros; risk $500/trade, $1,000/day, 5 trades/day; flatten 15:55 ET.
@@ -57,6 +57,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - M2 build: 7ea6b12 — M2 reviewed: 1ef3352
 - M3 build: 9e3c501 — M3 reviewed: d75be99
 - M4 build: ea41905 — M4 reviewed: 3ab60a8
+- M6 build: a86b51c — M6 reviewed: a098541 (3 rounds: dead_day by price, roll flatten, half-days)
 
 ## Autonomy (filled in during prep, 2026-11-30)
 - Approved dependencies: `databento` (pulls pandas/numpy; pandas OK for resampling), `pytest` (dev). Nothing else.
