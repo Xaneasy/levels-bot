@@ -87,7 +87,7 @@ def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
 
 # shortcut: 2026 CME equity holiday half-sessions, hand-listed; use a CME calendar for other years.
 # Their thin morning ranges would become the next day's RTH levels, so they're neither bought nor traded.
-HALF_DAYS = {date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7), date(2026, 11, 26), date(2026, 11, 27)}
+HALF_DAYS = {date(2026, 1, 19), date(2026, 2, 16), date(2026, 5, 25), date(2026, 12, 24), date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7), date(2026, 11, 26), date(2026, 11, 27)}
 
 
 def weekdays(start_date, end_date):

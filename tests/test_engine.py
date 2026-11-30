@@ -380,3 +380,12 @@ def test_dead_day_blocks_same_price_under_another_name(tmp_path):
     eng._levels = lambda trade, day: [("D_low", 100.0), ("RTH_low", 100.0), ("R", 103.0)]
     feed(eng, [Trade(at(10, 0, 22), 100.25, 10, "B")])
     assert len(b.orders) == 1
+
+
+def test_open_position_is_flattened_at_trading_day_roll(tmp_path):
+    # hand-built: a long still open when the 18:00 ET roll arrives (e.g. after an early close)
+    eng, b, j = _engine(tmp_path, {"reentry": "dead_day"})
+    feed(eng, long_trades())
+    assert b.position is not None
+    feed(eng, [Trade(at(18, 0, 1), 100.5, 1, "N")])  # first trade of the next trading day
+    assert b.flattens == 1 and b.position is None and j.of("exit")

@@ -42,6 +42,8 @@ class Engine:
         ts = trade.ts
         day = trading_day(ts)
         if day != self._day:
+            # Nothing carries into a new trading day: an early close never reaches the 15:55 flatten.
+            self._exit(self.broker.flatten(trade))
             self._day = day
             self._reset_day()
         self.delta.update(trade.ts_ns, trade.size, trade.side)

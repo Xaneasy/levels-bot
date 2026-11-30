@@ -69,6 +69,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 ## Blockers
 
 ## Deferred
+- backtest/replay CLI don't skip HALF_DAYS (grid does): day after a half-day differs between the two
 - Grid: `missing` weekday count doesn't list dates (with half-days skipped, any missing day in range is a real gap); multi-worker path has no test (reviewer ran workers=2 by hand)
 - RTH median: range midpoint for now (user OK); compare POC/VWAP variants in backtests later
 - Max-contracts cap: tight stops size up to 6-8 ES; add if the stop comparison keeps tight stops
