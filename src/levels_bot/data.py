@@ -3,7 +3,7 @@
 import hashlib
 import json
 import os
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 DEFAULT_MAX_SPEND = 5.0
@@ -85,10 +85,15 @@ def fetch(dataset, symbols, schema, start, end, stype_in="continuous", *,
     return path
 
 
+# shortcut: 2026 CME equity holiday half-sessions, hand-listed; use a CME calendar for other years.
+# Their thin morning ranges would become the next day's RTH levels, so they're neither bought nor traded.
+HALF_DAYS = {date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7), date(2026, 11, 26), date(2026, 11, 27)}
+
+
 def weekdays(start_date, end_date):
     d = start_date
     while d <= end_date:
-        if d.weekday() < 5:
+        if d.weekday() < 5 and d not in HALF_DAYS:
             yield d
         d += timedelta(days=1)
 

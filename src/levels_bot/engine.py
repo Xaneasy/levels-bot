@@ -63,7 +63,8 @@ class Engine:
             return
         self.day_pnl += closed.pnl
         if closed.reason == "stop" and self.cfg.strategy.reentry == "dead_day":
-            self._dead.add(self._entry_level)
+            # by price: D_low and RTH_low often share one, and the level failed, not the name
+            self._dead.add(self._entry_level[1])
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
 
     def finish(self, trade: Trade) -> None:
@@ -100,7 +101,7 @@ class Engine:
         # Longs bounce off support (level <= px), shorts off resistance: a level on the wrong
         # side would give a 1-tick stop and a huge size.
         near = [(n, p) for n, p in levels if 0 <= sign * (px - p) <= band + 1e-9
-                and (n, p) not in self._dead]
+                and p not in self._dead]
         if not near:
             return
         name, lvl = min(near, key=lambda np: abs(px - np[1]))

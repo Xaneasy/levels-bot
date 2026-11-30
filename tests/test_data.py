@@ -165,3 +165,9 @@ def test_fetch_rth_decline(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="aborted"):
         fetch_rth("GLBX.MDP3", ["ES.v.0"], date(2024, 1, 8), date(2024, 1, 8), client=c, data_dir=tmp_path)
     assert c.range_calls == 0
+
+
+def test_weekdays_skip_2026_half_sessions():
+    from datetime import date
+    from levels_bot.data import weekdays
+    assert list(weekdays(date(2026, 11, 25), date(2026, 11, 30))) == [date(2026, 11, 25), date(2026, 11, 30)]

@@ -369,3 +369,14 @@ def test_trading_false_tracks_state_but_never_enters(tmp_path):
     eng.trading = True
     feed(eng, [Trade(at(10, 0, 22), 100.25, 10, "B")])
     assert len(b.orders) == 1
+
+
+def test_dead_day_blocks_same_price_under_another_name(tmp_path):
+    # hand-built: D_low and RTH_low share 100; a stop at one kills the price, not just the name
+    eng, b, j = _engine(tmp_path, {"reentry": "dead_day"})
+    feed(eng, long_trades())
+    b.next_close = closed_trade(at(10, 0, 21), -50.0, "stop")
+    feed(eng, [Trade(at(10, 0, 21), 100.25, 1, "N")])
+    eng._levels = lambda trade, day: [("D_low", 100.0), ("RTH_low", 100.0), ("R", 103.0)]
+    feed(eng, [Trade(at(10, 0, 22), 100.25, 10, "B")])
+    assert len(b.orders) == 1

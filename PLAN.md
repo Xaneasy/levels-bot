@@ -69,6 +69,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 ## Blockers
 
 ## Deferred
+- Grid: `missing` weekday count doesn't list dates (with half-days skipped, any missing day in range is a real gap); multi-worker path has no test (reviewer ran workers=2 by hand)
 - RTH median: range midpoint for now (user OK); compare POC/VWAP variants in backtests later
 - Max-contracts cap: tight stops size up to 6-8 ES; add if the stop comparison keeps tight stops
 - ML filter that scores checklist signals: after the rule-based backtest shows an edge
@@ -93,3 +94,4 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 M4 done: replay through the backtest path with paced(); review no Crit/High, fixed Ctrl-C losing open position, lazy/NaN speed check (106 tests)
 - 2026-11-30 Finish M1–M4: 107 tests green, final review no Crit/High; fixed skip-dedupe hiding a new skip reason. M5 waits for the user
 - 2026-11-30 M5 started (interactive): cache key on UTC instants; trader decisions: target needs trade-through, nearest level ahead is target (skip `no_room` if slippage eats it), median = range midpoint
+- 2026-11-30 M6 built (3abf8ab, a86b51c); review: 0 Crit, 1 High (dead_day keyed by name not price) fixed; half-sessions skipped
