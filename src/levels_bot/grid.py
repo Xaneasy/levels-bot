@@ -1,6 +1,7 @@
 """Strategy grid: every param combo over cached RTH days, in parallel, split in/out of sample."""
 
 import csv
+import time
 import itertools
 import os
 from datetime import date
@@ -147,11 +148,49 @@ def _work(overrides):
     return run_combo(overrides, _CTX["days"], _CTX["bars"], _CTX["split"], _CTX["caches"])
 
 
+def _key(params: dict) -> tuple:
+    return tuple(sorted((k, str(v)) for k, v in params.items()))
+
+
+def _resume(path: Path, combos: list) -> tuple[list, int]:
+    """Drop combos already in results.csv; rewrite it without a row torn by a crash."""
+    if not path.exists():
+        return combos, 0
+    with open(path, newline="", encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        cols, rows = r.fieldnames, [row for row in r if None not in row.values() and "" not in row.values()]
+    if not cols:
+        return combos, 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, cols)
+        w.writeheader()
+        w.writerows(rows)
+    params = [c for c in cols if not c.startswith(("is_", "oos_"))]
+    done = {_key({k: row[k] for k in params}) for row in rows}
+    return [c for c in combos if _key(_flat(c)) not in done], len(rows)
+
+
+def _bar(n: int, total: int, t0: float, done_before: int) -> str:
+    frac = n / total
+    fill = int(30 * frac)
+    rate = (time.monotonic() - t0) / max(n - done_before, 1)  # this run's seconds per combo
+    left = rate * (total - n)
+    hms = lambda s: f"{int(s // 3600)}h{int(s % 3600 // 60):02d}m"
+    return f"[{'#' * fill}{'.' * (30 - fill)}] {n}/{total} {frac:4.0%}  elapsed {hms(time.monotonic() - t0)}  ~{hms(left)} left"
+
+
 def run_grid(days, bars, split, out, workers=None, limit=None, combos=None) -> int:
+    """Run combos not already in out/results.csv (so a re-run resumes); returns rows written now."""
     combos = (GRID if combos is None else combos)[:limit]
-    workers = max(1, min(workers or os.cpu_count() or 1, len(combos)))
+    total = len(combos)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    combos, done_before = _resume(out / "results.csv", combos)
+    if done_before:
+        print(f"resuming: {done_before} combos already done, {len(combos)} to go", flush=True)
+    if not combos:
+        return 0
+    workers = max(1, min(workers or os.cpu_count() or 1, len(combos)))
     args = (days, bars, split)
     if workers == 1:
         _init(*args)
@@ -161,17 +200,19 @@ def run_grid(days, bars, split, out, workers=None, limit=None, combos=None) -> i
         pool = Pool(workers, _init, args)
         rows = pool.imap_unordered(_work, combos)
     n = 0
+    t0 = time.monotonic()
     try:
-        with open(out / "results.csv", "w", newline="", encoding="utf-8") as f:
+        with open(out / "results.csv", "a", newline="", encoding="utf-8") as f:
             w = None
             for row in rows:
                 if w is None:
                     w = csv.DictWriter(f, list(row))
-                    w.writeheader()
+                    if not done_before:
+                        w.writeheader()
                 w.writerow(row)
                 f.flush()  # a crash keeps finished rows
                 n += 1
-                print(f"[{n}/{len(combos)}] oos net ${row['oos_net_pnl']:,.0f} is net ${row['is_net_pnl']:,.0f}", flush=True)
+                print(f"{_bar(done_before + n, total, t0, done_before)}  last: is ${row['is_net_pnl']:,.0f} / oos ${row['oos_net_pnl']:,.0f}", flush=True)
     finally:
         if pool:
             pool.terminate()

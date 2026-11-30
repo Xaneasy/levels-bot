@@ -116,3 +116,14 @@ def test_prep_day_matches_historical_feed_on_real_fixture(tmp_path):
     day = tmp_path / src.name
     shutil.copy(src, day)
     assert day_trades(prep_day(day)) == list(HistoricalFeed(day))
+
+
+def test_rerun_resumes_and_drops_a_torn_row(tmp_path):
+    days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
+    out = tmp_path / "out"
+    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=2) == 2
+    with open(out / "results.csv", "a") as f:
+        f.write("5,0.6,2")  # a crash mid-write leaves a partial line
+    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=3) == 1  # only the new combo runs
+    rows = list(csv.DictReader(open(out / "results.csv")))
+    assert len(rows) == 3 and len({grid._key({k: r[k] for k in ("delta.window_s", "stop_ticks", "strategy.median")}) for r in rows}) == 3
