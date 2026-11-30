@@ -13,7 +13,7 @@ from test_engine import at, long_trades
 
 def test_backtest_writes_journal_csv_and_summary(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
     # hand-built: entry at 100.25 near support 100, then price runs through resistance 103
     trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades))
@@ -26,7 +26,7 @@ def test_backtest_writes_journal_csv_and_summary(tmp_path):
 
 def test_backtest_writes_csv_when_feed_raises(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
 
     def broken():  # hand-built: one completed trade, then the feed dies
         yield from long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
@@ -47,7 +47,7 @@ def test_backtest_help(capsys):
 
 def test_replay_paces_listfeed_and_journals(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
     trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]  # hand-built session, not market data
     slept = []
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades), speed=60, sleep=slept.append)
@@ -74,7 +74,7 @@ def test_bad_speed_leaves_previous_output_alone(tmp_path, speed):
 
 def test_ctrl_c_mid_replay_closes_position_and_reports(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
 
     def stopped():  # hand-built: enters a long, then the user hits Ctrl-C
         yield from long_trades()

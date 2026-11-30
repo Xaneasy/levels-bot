@@ -8,7 +8,7 @@ def test_defaults():
     assert c.symbol == "ES" and c.instrument.tick_size == 0.25 and c.instrument.point_value == 50
     assert (c.delta.window_s, c.delta.influx_pct, c.delta.min_volume) == (30, 0.70, 100)
     assert (c.risk.max_loss_per_trade, c.risk.max_daily_loss, c.risk.max_trades_per_day) == (500, 1000, 5)
-    assert (c.swing.min_move_ticks, c.at_level_ticks, c.stop_ticks, c.slippage_ticks) == (50, 2, 2, 1)
+    assert (c.swing.min_move_ticks, c.at_level_ticks, c.stop_ticks, c.slippage_ticks) == (50, 2, 4, 1)
     assert str(c.flatten) == "15:55:00"
     assert {k: v.commission_per_side for k, v in c.instruments.items()} == {
         "ES": 2.5, "MES": 0.75, "NQ": 2.5, "MNQ": 0.75}
@@ -42,7 +42,14 @@ def test_overrides_merge_after_file(tmp_path):
     assert (c.strategy.reentry, c.strategy.target, c.strategy.median) == ("allow", "nearest", "poc")
 
 
-@pytest.mark.parametrize("key", ["reentry", "target", "median"])
+@pytest.mark.parametrize("key", ["reentry", "target", "median", "stop"])
 def test_bad_strategy_value_raises(key):
     with pytest.raises(ValueError, match=f"strategy.{key}.*one of"):
         load_config(overrides={"strategy": {key: "nope"}})
+
+
+def test_new_stop_and_target_modes_load():
+    c = load_config(overrides={"min_stop_ticks": 6, "strategy": {"stop": "ratio3", "target": "r2"}})
+    assert (c.min_stop_ticks, c.strategy.stop, c.strategy.target) == (6, "ratio3", "r2")
+    d = load_config()
+    assert (d.min_stop_ticks, d.strategy.stop) == (4, "fixed")

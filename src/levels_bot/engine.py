@@ -1,5 +1,6 @@
 """One engine for every mode: trades in, journal events and broker orders out."""
 
+import math
 from collections.abc import Iterable
 from dataclasses import asdict
 from datetime import time
@@ -107,23 +108,46 @@ class Engine:
         if not near:
             return
         name, lvl = min(near, key=lambda np: abs(px - np[1]))
-        stop = lvl - sign * self.cfg.stop_ticks * tick
+        st = self.cfg.strategy
         # The nearest level ahead is the target, even inside the at-level band (trader's call).
-        gap = band if self.cfg.strategy.target == "past_band" else 0.0
+        # Only the past_band target mode widens the gap; r2/r3 and ratio stops use nearest-ahead.
+        gap = band if st.target == "past_band" else 0.0
         ahead = [p for _, p in levels if sign * (p - px) > gap + 1e-9]
-        target = min(ahead, key=lambda p: abs(p - px)) if ahead else None
+        level_target = min(ahead, key=lambda p: abs(p - px)) if ahead else None
+        pad = self.cfg.stop_ticks * tick
+        stop = None
+        if st.stop == "fixed":
+            stop = lvl - sign * pad
+        elif st.stop == "structure":
+            beyond = [p for _, p in levels if sign * (lvl - p) > 1e-9]
+            if beyond:
+                stop = min(beyond, key=lambda p: abs(lvl - p)) - sign * pad
+        elif level_target is not None:  # ratio2 / ratio3
+            k = int(st.stop[-1])
+            # round the distance UP to whole ticks: more risk, never less
+            stop = px - sign * math.ceil(abs(level_target - px) / k / tick - 1e-9) * tick
+        target = level_target
+        if st.target in ("r2", "r3") and stop is not None:
+            # round DOWN to whole ticks: the target never lands past the exact multiple
+            target = px + sign * math.floor(int(st.target[-1]) * abs(px - stop) / tick + 1e-9) * tick
+        elif st.target in ("r2", "r3"):
+            target = None
         qty, reason = 0, None
         risk = self.cfg.risk
         if self.trades_today >= risk.max_trades_per_day:
             reason = "max_trades"
         elif self.day_pnl <= -risk.max_daily_loss:
             reason = "max_daily_loss"
-        elif target is None:
+        elif st.stop == "structure" and stop is None:
+            reason = "no_stop_level"
+        elif target is None or stop is None:
             reason = "no_target"
         elif sign * (target - px) <= self.cfg.slippage_ticks * tick + 1e-9:
             reason = "no_room"  # entry slippage would eat the whole move to target
         elif sign * (px - stop) <= 0:
             reason = "bad_stop"
+        elif abs(px - stop) < self.cfg.min_stop_ticks * tick - 1e-9:
+            reason = "too_tight"
         else:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
             per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value

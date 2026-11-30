@@ -38,10 +38,12 @@ class RiskCfg:
 class StrategyCfg:
     reentry: str
     target: str
+    stop: str
     median: str
 
 
-_CHOICES = {"reentry": ("allow", "dead_day"), "target": ("nearest", "past_band"),
+_CHOICES = {"reentry": ("allow", "dead_day"), "target": ("nearest", "past_band", "r2", "r3"),
+            "stop": ("fixed", "structure", "ratio2", "ratio3"),
             "median": ("mid", "vwap", "poc")}
 
 
@@ -51,6 +53,7 @@ class Config:
     slippage_ticks: int
     at_level_ticks: int
     stop_ticks: int
+    min_stop_ticks: int
     flatten: time
     delta: DeltaCfg
     swing: SwingCfg

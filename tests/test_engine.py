@@ -3,6 +3,7 @@
 from datetime import datetime
 
 import pandas as pd
+import pytest
 
 from levels_bot import engine as engine_mod
 from levels_bot.broker import SimBroker
@@ -58,7 +59,8 @@ def cfg(tmp_path, **sections):
     sections.setdefault("delta", {}).setdefault("min_volume", 5)
     sections.setdefault("swing", {}).setdefault("min_move_ticks", 8)  # 2 points
     p = tmp_path / "c.toml"
-    p.write_text("".join(f"[{s}]\n" + "".join(f"{k} = {v}\n" for k, v in kv.items())
+    # hand-built fixtures pin 2-tick stops (default is 4) and no floor; too_tight has its own tests
+    p.write_text("min_stop_ticks = 0\nstop_ticks = 2\n" + "".join(f"[{s}]\n" + "".join(f"{k} = {v}\n" for k, v in kv.items())
                          for s, kv in sections.items()))
     return load_config(p)
 
@@ -389,3 +391,47 @@ def test_open_position_is_flattened_at_trading_day_roll(tmp_path):
     assert b.position is not None
     feed(eng, [Trade(at(18, 0, 1), 100.5, 1, "N")])  # first trade of the next trading day
     assert b.flattens == 1 and b.position is None and j.of("exit")
+
+
+# Hand-built Friday 4000-4010: a long at 4005.25 uses RTH_mid 4005, target RTH_high 4010, support RTH_low 4000.
+_FRI = {FRI: [4000, 4010, 4005]}
+
+
+@pytest.mark.parametrize("strategy, stop, target", [
+    ({"stop": '"structure"'}, 3999.5, 4010.0),                      # RTH_low 4000 minus 2-tick pad
+    ({"stop": '"ratio2"'}, 4002.75, 4010.0),                        # 4.75/2 = 9.5 ticks -> 10 (away)
+    ({"stop": '"ratio3"'}, 4003.5, 4010.0),                         # 4.75/3 = 6.33 ticks -> 7 (away)
+    ({"target": '"r2"'}, 4004.5, 4006.75),                          # fixed stop 0.75 away, 2R
+    ({"target": '"r3"'}, 4004.5, 4007.5),
+    ({"stop": '"structure"', "target": '"r2"'}, 3999.5, 4016.75),
+])
+def test_stop_and_target_modes(tmp_path, strategy, stop, target):
+    _, broker, _ = _monday(tmp_path, _FRI, strategy=strategy)
+    assert (broker.orders[0].stop, broker.orders[0].target) == (stop, target)
+
+
+def test_r_target_rounds_toward_entry(tmp_path):
+    # hand-built: prior vwap 4000.2 is off the tick grid, so stop 3999.7 is 0.55 away; 2R = 1.1 -> 4 ticks
+    _, broker, _ = _monday(tmp_path, {FRI: [4000, 4000, 4000, 4000, 4001]}, price=4000.25,
+                           strategy={"median": '"vwap"', "target": '"r2"'})
+    assert broker.orders[0].target == 4001.25
+
+
+def test_structure_stop_without_level_beyond_skips(tmp_path):
+    # LONG setup: only support 100 and resistance 103, nothing below the entry level
+    _, broker, j = start(tmp_path, long_trades(), strategy={"stop": '"structure"'})
+    assert not broker.orders and j.of("signal")[0]["reason"] == "no_stop_level"
+
+
+def test_ratio_stop_without_target_skips(tmp_path):
+    _, broker, j = start(tmp_path, setup([100, 101, 102, 100.25]) + [Trade(at(10, 0, 20), 100.25, 10, "B")],
+                         strategy={"stop": '"ratio2"'})
+    assert not broker.orders and j.of("signal")[0]["reason"] == "no_target"
+
+
+def test_too_tight_stop_skips(tmp_path):
+    cfg(tmp_path)
+    c = load_config(tmp_path / "c.toml", {"min_stop_ticks": 4})
+    broker, j = FakeBroker(), FakeJournal()
+    feed(Engine(c, broker, j), long_trades())  # stop 99.5 is 3 ticks from 100.25
+    assert not broker.orders and j.of("signal")[0]["reason"] == "too_tight"

@@ -23,9 +23,10 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
     return path
 
 
-def test_grid_is_324_unique_combos():
+def test_grid_is_594_unique_combos_with_identical_columns():
     flat = {tuple(sorted(grid._flat(g).items())) for g in grid.GRID}
-    assert len(grid.GRID) == len(flat) == 324
+    assert len(grid.GRID) == len(flat) == 594
+    assert len({frozenset(grid._flat(g)) for g in grid.GRID}) == 1
     assert grid.GRID[0]["delta"] == {"window_s": 5, "influx_pct": 0.60}
 
 

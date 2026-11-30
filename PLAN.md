@@ -48,7 +48,10 @@ Grid: influx window 5/10/30s × influx 60/65/70% × stop 2/4/8 ticks × reentry 
 Roll rule: each day's contract = its trades' instrument_id; a new contract starts a fresh Engine and its first day is skipped; bars filtered to that contract (from ES.FUT parent pull).
 - [x] T6.1 Strategy options: `[strategy]` reentry/target/median in config + engine; `load_config(path, overrides)`; `Engine(prior_cache=)` shared dict so prior_levels runs once per hour per process — files: config.py, config.default.toml, engine.py, levels.py, tests — parallel-safe
 - [x] T6.2 `fetch-rth` (one total quote + one y/n for a date range, per-day cached files) + `grid` (day loader, roll segments, multiprocessing over combos, in/out-of-sample summaries incl. avg ticks/trade, results.csv) — files: data.py, grid.py, __init__.py, tests — parallel-safe
-- [ ] T6.3 User pulls data; lead runs grid; results page
+- [x] T6.3a Data pulled (128 RTH days 2026-05-27→11-27 + ES.FUT 1h bars); grid resume + progress bar (b2e74ed)
+- [ ] T6.4 Exit plans (user 2026-12-01): stop fixed 4/8 | structure (2 past next level behind) | ratio2/ratio3 (stop = ½ or ⅓ of distance to next level); target next level | 1:2 | 1:3; min stop 4 ticks. Grid → 594 (drops 2-tick stop: −$67k on tuning data; drops past_band)
+- [ ] T6.5 User runs grid overnight (`--out out/grid2`); lead builds results page
+Holdout rule (user agreed 2026-12-01): tune and explore on is_* (05-27→09-26) only; look at oos_* (09-27→11-27) once, for final candidates; final yes/no on Dec 2026+ data (pull or forward replay), looked at once, nothing changed after.
 
 Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level = within 2 ticks; stop 2 ticks past level; slippage 1 tick; commission $2.50/side ES/NQ, $0.75 micros; risk $500/trade, $1,000/day, 5 trades/day; flatten 15:55 ET.
 
@@ -70,6 +73,7 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 ## Blockers
 
 ## Deferred
+- Next grid ideas: ATR stops (needs 5-min volatility), no entries before 10:00 (329/348 trades at the open), max-contracts cap — test on is_* only
 - fetch_rth: quote phase has no retry; if Databento bills partial streams, retries can pay a day twice (unchecked); hard kill leaves .part files
 - backtest/replay CLI don't skip HALF_DAYS (grid does): day after a half-day differs between the two
 - Grid: `missing` weekday count doesn't list dates (with half-days skipped, any missing day in range is a real gap); multi-worker path has no test (reviewer ran workers=2 by hand)

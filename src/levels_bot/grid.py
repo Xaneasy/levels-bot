@@ -18,12 +18,18 @@ from levels_bot.report import summarize
 from levels_bot.sessions import trading_day
 from levels_bot.types import Trade
 
+# (stop_ticks, strategy.stop, strategy.target): every plan sets all three so results.csv columns match.
+_PLANS = tuple((t, s, tg) for t, s, tgs in ((4, "fixed", ("nearest", "r2", "r3")),
+                                            (8, "fixed", ("nearest", "r2", "r3")),
+                                            (2, "structure", ("nearest", "r2", "r3")),
+                                            (2, "ratio2", ("nearest",)), (2, "ratio3", ("nearest",)))
+               for tg in tgs)
+
 _AXES = {
     "delta.window_s": (5, 10, 30),
     "delta.influx_pct": (0.60, 0.65, 0.70),
-    "stop_ticks": (2, 4, 8),
+    "exit": _PLANS,
     "strategy.reentry": ("allow", "dead_day"),
-    "strategy.target": ("nearest", "past_band"),
     "strategy.median": ("mid", "vwap", "poc"),
 }
 
@@ -39,7 +45,13 @@ def _nest(flat: dict) -> dict:
     return out
 
 
-GRID = [_nest(dict(zip(_AXES, vals))) for vals in itertools.product(*_AXES.values())]
+def _combo(vals) -> dict:
+    flat = dict(zip(_AXES, vals))
+    ticks, stop, target = flat.pop("exit")
+    return _nest({**flat, "stop_ticks": ticks, "strategy.stop": stop, "strategy.target": target})
+
+
+GRID = [_combo(vals) for vals in itertools.product(*_AXES.values())]
 
 
 def _flat(overrides: dict, prefix="") -> dict:
