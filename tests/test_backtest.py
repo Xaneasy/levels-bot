@@ -14,8 +14,8 @@ from test_engine import at, long_trades
 def test_backtest_writes_journal_csv_and_summary(tmp_path):
     cfg = tmp_path / "c.toml"
     cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
-    # hand-built: entry at 100.25 near support 100, then price runs to resistance 103
-    trades = long_trades() + [Trade(at(10, 0, 30), 103.0, 1, "B")]
+    # hand-built: entry at 100.25 near support 100, then price runs through resistance 103
+    trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades))
     rows = list(csv.DictReader(open(tmp_path / "out" / "trades.csv")))
     assert len(rows) == 1 and rows[0]["reason"] == "target"
@@ -29,7 +29,7 @@ def test_backtest_writes_csv_when_feed_raises(tmp_path):
     cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
 
     def broken():  # hand-built: one completed trade, then the feed dies
-        yield from long_trades() + [Trade(at(10, 0, 30), 103.0, 1, "B")]
+        yield from long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
         raise RuntimeError("feed died")
 
     with pytest.raises(RuntimeError):
@@ -48,7 +48,7 @@ def test_backtest_help(capsys):
 def test_replay_paces_listfeed_and_journals(tmp_path):
     cfg = tmp_path / "c.toml"
     cfg.write_text("[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
-    trades = long_trades() + [Trade(at(10, 0, 30), 103.0, 1, "B")]  # hand-built session, not market data
+    trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]  # hand-built session, not market data
     slept = []
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades), speed=60, sleep=slept.append)
     gaps = [(b.ts_ns - a.ts_ns) / 1e9 / 60 for a, b in zip(trades, trades[1:]) if b.ts_ns > a.ts_ns]

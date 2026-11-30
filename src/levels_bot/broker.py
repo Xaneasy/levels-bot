@@ -30,7 +30,8 @@ class SimBroker:
         if (trade.price - o.stop) * sign <= 0:
             # a gap through the stop fills at the market, not at the stop
             return self._close(trade, (min if sign == 1 else max)(trade.price, o.stop) - sign * self._slip, "stop")
-        if (trade.price - o.target) * sign >= 0:
+        # A touch may not reach a resting limit at the back of the queue: need a trade through it.
+        if (trade.price - o.target) * sign > 0:
             return self._close(trade, o.target, "target")  # resting limit, no slippage
         return None
 

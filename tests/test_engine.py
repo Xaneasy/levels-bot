@@ -193,12 +193,12 @@ def test_no_entries_outside_rth(tmp_path):
     assert not broker.orders and not j.events
 
 
-def _monday(tmp_path, days):
+def _monday(tmp_path, days, price=4005.25):
     """Prior RTH days (Thu 03-05 3900-3950, Fri 03-06 4000-4010) then Monday 03-09 at Friday's mid."""
     trades = []
     for day, prices in days.items():
         trades += setup(prices, day=day)
-    trades.append(Trade(at(10, 0, 0, (2026, 3, 9)), 4005.25, 10, "B"))
+    trades.append(Trade(at(10, 0, 0, (2026, 3, 9)), price, 10, "B"))
     return start(tmp_path, trades, swing={"min_move_ticks": 100000})
 
 
@@ -293,3 +293,15 @@ def test_finish_flattens_and_journals(tmp_path):
     eng, b, j = start(tmp_path, long_trades())
     eng.finish(Trade(at(10, 0, 30), 100.0, 1, "N"))
     assert b.flattens == 1 and j.of("exit")[0]["reason"] == "flatten"
+
+
+def test_target_is_nearest_level_ahead_even_inside_band(tmp_path):
+    # Friday RTH 4000-4001: mid 4000.5 sits 2 ticks above a long at the 4000 low.
+    _, broker, j = _monday(tmp_path, {FRI: [4000, 4001, 4000.5]}, price=4000.0)
+    assert broker.orders[0].target == 4000.5
+
+
+def test_target_inside_slippage_skips_no_room(tmp_path):
+    # Friday RTH 4000-4000.5: a long at the 4000.25 mid has the high 1 tick ahead, all eaten by slippage.
+    _, broker, j = _monday(tmp_path, {FRI: [4000, 4000.5, 4000.25]}, price=4000.25)
+    assert not broker.orders and j.of("signal")[0]["reason"] == "no_room"

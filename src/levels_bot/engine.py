@@ -93,8 +93,9 @@ class Engine:
             return
         name, lvl = min(near, key=lambda np: abs(px - np[1]))
         stop = lvl - sign * self.cfg.stop_ticks * tick
-        beyond = [p for _, p in levels if sign * (p - px) > band + 1e-9]
-        target = min(beyond, key=lambda p: abs(p - px)) if beyond else None
+        # The nearest level ahead is the target, even inside the at-level band (trader's call).
+        ahead = [p for _, p in levels if sign * (p - px) > 1e-9]
+        target = min(ahead, key=lambda p: abs(p - px)) if ahead else None
         qty, reason = 0, None
         risk = self.cfg.risk
         if self.trades_today >= risk.max_trades_per_day:
@@ -103,6 +104,8 @@ class Engine:
             reason = "max_daily_loss"
         elif target is None:
             reason = "no_target"
+        elif sign * (target - px) <= self.cfg.slippage_ticks * tick + 1e-9:
+            reason = "no_room"  # entry slippage would eat the whole move to target
         elif sign * (px - stop) <= 0:
             reason = "bad_stop"
         else:

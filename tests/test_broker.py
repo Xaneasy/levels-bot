@@ -34,6 +34,13 @@ def test_long_stop_slips():
     assert b.on_trade(tr(99)).exit_price == 98.75  # touch exactly: stop minus slippage
 
 
+def test_target_touch_does_not_fill():
+    b = es()
+    b.submit(Order("long", 1, 99, 102), tr(100))
+    assert b.on_trade(tr(102)) is None  # touch only: a resting limit may not fill
+    assert b.on_trade(tr(102.25)).reason == "target"
+
+
 def test_short_stop_gap_fills_at_market():
     b = es()
     b.submit(Order("short", 1, 101, 98), tr(100))
@@ -71,5 +78,5 @@ def test_double_submit_raises():
 def test_zero_slippage_round_trip_cost_only():
     b = es(slip=0)
     b.submit(Order("long", 3, 99, 101), tr(100))
-    c = b.on_trade(tr(101))
+    c = b.on_trade(tr(101.25))  # trades through the 101 target
     assert c.pnl == pytest.approx(150 - 15)

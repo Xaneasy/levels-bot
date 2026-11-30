@@ -40,7 +40,7 @@ Data rules: cache raw `.dbn.zst` (tests read it, no key needed); trades pulled R
 - [ ] T5.1 Pull fixtures with the user's key: ES trades 09:30–10:30 ET one day (<5 MB), ~10 weeks `ohlcv-1h` spanning 2026-03-08; `tests/fixtures/README.md` with cost
 - [ ] T5.2 Add real-data tests for levels, delta, checklist, exits alongside the hand-built ones
 - [ ] T5.3 Replay one real RTH session at `--speed 60`
-- [ ] T5.4 Day-by-day multi-day backtest + roll rule; quote full 3-month cost; pull only after user OKs it
+- [ ] T5.4 Day-by-day multi-day backtest + roll rule; quote full 3-month cost; pull only after user OKs it; compare stop_ticks 2/4/8 (win rate, expectancy, DD)
 
 Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level = within 2 ticks; stop 2 ticks past level; slippage 1 tick; commission $2.50/side ES/NQ, $0.75 micros; risk $500/trade, $1,000/day, 5 trades/day; flatten 15:55 ET.
 
@@ -61,14 +61,13 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 ## Blockers
 
 ## Deferred
+- RTH median: range midpoint for now (user OK); compare POC/VWAP variants in backtests later
+- Max-contracts cap: tight stops size up to 6-8 ES; add if the stop comparison keeps tight stops
 - ML filter that scores checklist signals: after the rule-based backtest shows an edge
 - Live feed (NinjaTrader / IBKR / Databento live): needs a paid real-time CME data plan
 - Asia/London session levels: only if the trader's style differs by session
 - `load()` + `HistoricalFeed` end-to-end test: databento_dbn has no DBN writer, needs a real fixture — add in M5
-- RTH "median" = range midpoint (H+L)/2 — confirm with the trader it isn't a volume median/POC (M5)
 - Holidays/early closes (13:00): `rth_bounds` assumes 16:00, so the 15:55 flatten is late on those days — handle in M3 or M5 with a CME calendar
-- Target fills on an exact touch (optimistic: a resting limit may not fill at the queue back) — ask the trader in M5: require trade-through, or a config flag
-- Entry ignores in-band resistance ahead of a long (it's neither entry nor target) — strategy question for the trader (M5)
 - Replay pacing drifts slow on busy sessions (per-trade sleeps) — `shortcut:` in feed.py; wall-clock anchor if timing matters (M5)
 - `replay` and `backtest` share `--out out`, so one overwrites the other — use `--out` per run, or default per mode
 - Config cross-checks: `flatten` must precede last RTH trade (16:00 flatten never fires on RTH-only data); `slippage_ticks > at_level_ticks` lets a target fill at/below entry — validate in `load_config` (M5, ask trader)
@@ -85,3 +84,4 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 M3 done: engine/broker/feed/journal/report + backtest CLI; review caught sizing ignoring slippage/commission, wrong-side entry levels, optimistic gap fills; all fixed (99 tests)
 - 2026-11-30 M4 done: replay through the backtest path with paced(); review no Crit/High, fixed Ctrl-C losing open position, lazy/NaN speed check (106 tests)
 - 2026-11-30 Finish M1–M4: 107 tests green, final review no Crit/High; fixed skip-dedupe hiding a new skip reason. M5 waits for the user
+- 2026-11-30 M5 started (interactive): cache key on UTC instants; trader decisions: target needs trade-through, nearest level ahead is target (skip `no_room` if slippage eats it), median = range midpoint
