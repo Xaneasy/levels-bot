@@ -82,6 +82,7 @@ class StrategyCfg:
     v3_w: list  # v3 layer weights [w_H, w_L, w_K]
     v3_entry: str  # market | retest
     v3_htf: bool  # extra gate: bias score x d >= 2 and pre-market move h2 >= 0
+    v3_fw: list  # v3 sweep (section 13): 9 factor weights h1..k3, normalised to sum 1; [] = use the layer weights v3_w
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
@@ -107,6 +108,10 @@ class StrategyCfg:
             raise ValueError(f"strategy.conf_alone must be 7 rates in (0, 1), got {a!r}")
         if not (isinstance(self.v3_w, list) and len(self.v3_w) == 3 and all(isinstance(x, (int, float)) and x >= 0 for x in self.v3_w)):
             raise ValueError(f"strategy.v3_w must be 3 non-negative weights [H, L, K], got {self.v3_w!r}")
+        fw = self.v3_fw
+        if fw and not (isinstance(fw, list) and len(fw) == 9 and all(isinstance(x, (int, float)) and x >= 0 for x in fw)
+                       and sum(fw) > 0):
+            raise ValueError(f"strategy.v3_fw must be empty or 9 non-negative weights with a positive sum, got {fw!r}")
         if not isinstance(self.v3_c_min, (int, float)) or isinstance(self.v3_c_min, bool) or not -1 <= self.v3_c_min <= 1:
             raise ValueError(f"strategy.v3_c_min must be a number in [-1, 1], got {self.v3_c_min!r}")
         if not isinstance(self.v3_htf, bool):

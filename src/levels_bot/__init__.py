@@ -99,6 +99,19 @@ def _run_cmd(args) -> int:
     return 1 if any(r[2] for r in results) else 0
 
 
+def _sweep_cmd(args) -> int:
+    from datetime import date
+
+    from levels_bot.sweep_weights import run_sweep
+
+    start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
+    if end > date(2026, 11, 27):  # Dec 2026 data is the final holdout
+        raise RuntimeError("--end must be 2026-11-27 or earlier (later data is the final holdout)")
+    run_sweep(args.stage, args.dataset, [s.strip() for s in args.symbols.split(",")], start, end, args.bars,
+              args.bars_1m, args.out, args.workers, args.top, args.limit)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="levels-bot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -135,6 +148,18 @@ def main(argv=None) -> int:
     ru.add_argument("--bars-1m", help="cached ES ohlcv-1m .dbn.zst; required by models with flip_seed (flip_v2)")
     ru.add_argument("--symbols", default="ES.v.0")
     ru.add_argument("--noblow", action="store_true", help="analysis only: same sizing, account never blows")
+    sw = sub.add_parser("sweep", help="v3 weight sweep (STRATEGY.md section 13): train on 60%% of days, finalists on held-out")
+    sw.add_argument("--stage", required=True, choices=("train", "final"))
+    sw.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
+    sw.add_argument("--bars-1m", required=True, help="cached ES ohlcv-1m .dbn.zst")
+    sw.add_argument("--start", default="2025-11-24", help="YYYY-MM-DD")
+    sw.add_argument("--end", default="2026-11-27", help="YYYY-MM-DD, inclusive; at most 2026-11-27")
+    sw.add_argument("--symbols", default="ES.v.0")
+    sw.add_argument("--dataset", default="GLBX.MDP3")
+    sw.add_argument("--out", default="out/sweep")
+    sw.add_argument("--workers", type=int, default=8)
+    sw.add_argument("--top", type=int, default=15, help="final stage: how many of the best train sets to run")
+    sw.add_argument("--limit", type=int, help=argparse.SUPPRESS)  # smoke/timing runs: only the first N sets
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
     r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")
     r.add_argument("--speed", type=float, default=1.0, help="replay speed multiple (60 = 1 min/sec)")
@@ -153,9 +178,9 @@ def main(argv=None) -> int:
             return 1
         return 0
 
-    if args.cmd in ("fetch-rth", "grid", "run"):
+    if args.cmd in ("fetch-rth", "grid", "run", "sweep"):
         try:
-            return _run_cmd(args) if args.cmd == "run" else _rth_cmd(args)
+            return _run_cmd(args) if args.cmd == "run" else _sweep_cmd(args) if args.cmd == "sweep" else _rth_cmd(args)
         except Exception as e:  # CLI boundary: show a message, not a traceback
             print(f"error: {e}", file=sys.stderr)
             return 1

@@ -53,7 +53,9 @@ def keylevel_strength(d: int, candle, levels) -> float:
     return 1.0 if any(d * (lv - candle.open) > 0 and d * (candle.close - lv) > 0 for lv in levels) else 0.0
 
 
-def confidence_c(s: dict[str, float], w: list[float]) -> float:
+def confidence_c(s: dict[str, float], w: list[float], fw: list[float] | None = None) -> float:
+    if fw:  # section 13: per-factor weights, normalised so they sum to 1
+        return sum(x * s[k] for x, k in zip(fw, FACTORS)) / sum(fw)
     mean = lambda ks: sum(s[k] for k in ks) / len(ks)
     return w[0] * mean(FACTORS[:3]) + w[1] * mean(FACTORS[3:6]) + w[2] * mean(FACTORS[6:])
 
@@ -138,7 +140,7 @@ class V3(Flip):
         levels = list(d4h_levels(self.bars, self.memo, trade.ts_ns).values())
         S = self._stop(d, px, sw)
         s = self._strengths(d, side, px, S, levels, trade)
-        C = confidence_c(s, cfg.v3_w)
+        C = confidence_c(s, cfg.v3_w, cfg.v3_fw)
         reason = ("position_open" if self._live else "no_stop" if S is None else "c_min" if C < cfg.v3_c_min - _EPS
                   else "htf" if cfg.v3_htf and not (self._ctx["score"] * d >= 2 and s["h2"] >= 0) else None)
         log({"phase": 1, "name": "v3", "ts_ns": trade.ts_ns, "side": side, "swing": swing_px, "S": S,
