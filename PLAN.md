@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M19 — v3 run
+Current milestone: next — user to pick confirmation path for v3_htf
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -94,7 +94,7 @@ Last updated: 2026-12-02
 - [x] T18.1 Broker/engine stop modification (BE, trail); target from key levels by C; retest limit — files: v3.py, engine.py, broker.py, tests
 - [x] T18.2 models/v3_{base,strict,htf,retest,premarket}.toml — files: models/
 
-### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [in progress]
+### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [done: htf leads]
 
 ## Checkpoints
 - M17+M18 build: f8f36b9 — reviewed: (this commit) (1 round: duplicate key levels made 'second level' the first; silent warm-up plan drop journalled 62ea09a)
@@ -156,3 +156,4 @@ Last updated: 2026-12-02
 - 2026-12-02 1m bars bought (2cfaf2df). flip_v2 locked unseen run: FAIL. 108 tr, 52% win, PF 1.10, +$433; 09h 38 tr 63% +$948, 10h -$670; with day move 86 tr 55% +$690 (post-hoc, seen now)
 - 2026-12-02 §12 locked (win-rate rule dropped, user). v3 scoped with user: rules-only top-down confidence on the flip trigger, 5 variants differing in strictness, confidence sets target + BE/trail, no min trades (flag <15). Run on the owned year as exploratory; confirm winner on fresh data. Draft STRATEGY §12
 - 2026-12-02 M17+M18 done: v3.py, 5 presets, BE/trail, retest (554 tests); review High fixed (duplicate target levels)
+- 2026-12-02 M19 v3 year run (seen, exploratory, out/models/v3_*): htf 17 tr PF 1.84 +$486 PASS (small); retest 51 PF 1.18 +$359; premarket 73 PF 1.10 +$282; base 70 PF 1.08 +$214; strict 0 (C max 0.499, so the C>=0.50 target never used). All 5 expectancy > 0. ~37% of gate passes skipped risk_too_wide at $150; ~40% of trades flattened 15:55
