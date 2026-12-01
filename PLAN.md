@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: build
-Current milestone: M14 — Barebone models
+Phase: scope
+Current milestone: none — barebone models all lost; next step is the user's call
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -64,7 +64,7 @@ Last updated: 2026-12-01
 - [x] T13.1 keylevel: trend filter (off | with move since RTH open), flip (enter opposite side at market when price trades through the level), stop (candle | 8 pts | 16 pts), target (1H swing w/ min_rr | 1R | 2R); grid 72 combos — files: keylevel.py, config.py, config.default.toml, grid.py, tests
 - [x] T13.2 Run in-sample grid; out-of-sample once for passers; report to user
 
-### M14: Barebone models — done when: flip removed; 5 locked models run once on 2026-07-28 → 11-27; every trade analysed per model — [in progress]
+### M14: Barebone models — done when: flip removed; 5 locked models run once on 2026-07-28 → 11-27; every trade analysed per model — [done: all 5 lose]
 - User 2026-12-01: strip to basics, remove reversed trades; 5 models locked BEFORE the run, no changes after seeing results.
 - Common to all 5 (locked): MES, $3,000 account, $400 risk, kill zones 9:30-11:00 + 13:30-15:30 ET, max 2 trades/day, $800 daily loss cap, flat 15:55. Levels = prior trading day high/low + 4H highs/lows (current + previous trading day). Stop = 8 pts from entry (sweep: 2 ticks beyond the sweep extreme). Target = 2 ticks before the next key level in the trade's direction that is >= 4 ticks beyond the entry; no level → no trade. No flip, no flow ratio, no bias score, no R:R filter.
   1. Bounce: price hits a level, a 30m candle closes >= 1 tick back on the near side within 2 candles → limit at the level.
@@ -72,8 +72,8 @@ Last updated: 2026-12-01
   3. Bounce + trend: model 1, only if the trade side agrees with price vs the day's RTH open.
   4. Break + trend: model 2, same trend rule.
   5. Sweep: price trades >= 1 tick beyond the prior day's high (low), then a 5m candle closes back inside → enter short (long) at market on the next print; stop 2 ticks beyond the sweep extreme; once per side per day.
-- [ ] T14.1 Remove flip; add prior-day levels, bounce/break side option, next-level target; sweep strategy; `grid --strategy barebone` = exactly these 5 — files: keylevel.py, sweep.py (new), engine.py, config.py, config.default.toml, grid.py, __init__.py, tests, STRATEGY.md
-- [ ] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
+- [x] T14.1 Remove flip; add prior-day levels, bounce/break side option, next-level target; sweep strategy; `grid --strategy barebone` = exactly these 5 — files: keylevel.py, sweep.py (new), engine.py, config.py, config.default.toml, grid.py, __init__.py, tests, STRATEGY.md
+- [x] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -89,6 +89,7 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- M14 review (clean, results valid): test gaps for keylevel refresh-before-close order, sweep 4-tick target threshold, reclaim `<`, kill zone at entry print, target levels at entry time, once-per-side-per-day. First day of each contract in a run is warm-up only (Jul 28 and the Sep roll day trade nothing)
 - M12 review (clean): no test pins the flow-off boundary (keylevel `<`→`<=`, mmm `>=`→`>` survive) or --end 2026-11-27 being accepted
 - aggressor_ratio is inf when the other side is 0 (1 lot vs 0 passes); add a min candle volume if the grid shows thin-candle triggers. mmm._pierce_kz is redundant (kept as the spec's same-zone rule)
 - MMM 15m swings come from RTH trades only, so the first swing confirms ~10:45 and the AM zone (to 11:00) barely trades; fix = seed swings from 1H/overnight bars if the grid shows AM starved. 'Previous session' = prior 18:00-18:00 day
@@ -119,3 +120,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M11 done (318 tests). Real flow ratios ~1.0-1.2 so 1.5/2.0 blocked every trade; user chose flow axis off vs top-10% (5m 1.23, 30m 1.10). 20-day check: key-level flow-off 12 trades, MMM ranges rare
 - 2026-12-01 Grids run in-sample: key-level 0/24 pass (all lose; best 4h/flow off/bias off/ampm: 44 trades, 20% win, PF 0.87, -$1,567; 2 blown); MMM 0 trades in all 32 combos. Nothing goes to out-of-sample
 - 2026-12-01 M13: 72-combo in-sample grid 7 pass (all trend with_open + fixed 8/16 pt stop + 1R/2R). One-shot OOS (09-27→11-27, out/oos/): all 7 lose, 3 blown; best in-sample (+$4,610) went 0/7. Sep 27-Nov 27 is now spent for these ideas; only Dec 2026+ is clean
+- 2026-12-01 M14: 5 locked barebone models run once 07-28→11-27 (out/analysis/barebone/): all lose. bounce 17 tr -$2,603; break 11 -$688; bounce_trend 10 -$866; break_trend 6 -$801; sweep 35 tr 71% win -$382 (reward:risk 0.19). Lead found after the fact (not locked): sweep with day move 15 tr 93% win +$424
