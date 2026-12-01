@@ -327,3 +327,47 @@ Identical to §11 except where the 15m candles come from:
 - A swing whose first 5m close beyond it happened before 09:30 is already spent (5m closes before 09:30 are judged from the 1-minute bars only to mark swings spent, never to trade).
 - Everything else (trigger, kill zones, stop, 1R target, $150 size, limits) is §11.
 Test protocol: v1 and v2 each run ONCE on the unseen 2025-11-24 → 2026-05-26 data; pass rules as §11.
+
+---
+
+## 12. v3: top-down confidence on the structure flip (DRAFT 2026-12-02, lead; user/trader sign-off before lock)
+
+Purpose (user 2026-12-02): rules only, nothing fitted. Read the big picture first (weekly/daily bias, pre-market move, overnight consolidation), then the 15m/5m price action, then the Key Trading Points methods; trade only when they agree. 5 small variations of one base show which direction to focus on. Run on the year we own (seen data: exploratory, ranks directions); the winning direction is confirmed later on fresh data.
+
+### Trigger (from §11b)
+A 5m close beyond the most recent confirmed 15m swing (15m series seeded from overnight + prior-day 1m bars), trigger candle end time inside a kill zone. Side d = +1 long, −1 short. The trigger alone never trades; it opens a confidence check.
+
+### Confidence C ∈ [−1, +1]
+Each factor scores s ∈ [−1, +1] for side d. C = w_H·mean(H) + w_L·mean(L) + w_K·mean(K). Base weights w_H 0.40, w_L 0.35, w_K 0.25.
+
+| Layer | Factor | Strength |
+|---|---|---|
+| H: big picture | h1 Daily bias | §3 score × d ÷ 5 |
+| | h2 Pre-market move | clamp(d × (09:30 price − prior RTH close) ÷ (0.5 × prior RTH range), −1, 1) |
+| | h3 Overnight range | overnight = 18:00→09:30 ET. Price beyond the overnight high (long) = +1 if the overnight range was coiled (≤ 50% of prior RTH range), else +0.5; beyond the opposite side = −1; inside = d × (2·pos − 1) × 0.5 |
+| L: price action | l1 Flip quality | trigger with displacement (§2.3, flow not required) = +1, without = +0.5 |
+| | l2 Sweep | §10 factor 2 (key level on the far side pierced and reclaimed in the last 60 min) |
+| | l3 Order flow | §10 factor 6 (aggressor ratio of the last 3 5m candles) |
+| K: Key Trading methods | k1 Key level | trigger candle closed through a key level (4H, prior day H/L) in direction d = +1; else 0 |
+| | k2 Premium/discount | §10 factor 5 |
+| | k3 Room to target | §10 factor 7 |
+
+Trade when C ≥ c_min. (Why a weighted score and not §10's logistic: §10's p topped out at 0.59 and fired once in six months; a weighted score is easy to read and to set by hand.)
+
+### Stop, target, management
+- Stop: §11 S = max(2 ticks beyond the latest confirmed 15m swing on the other side, 0.5 × ATR(15m, 14)).
+- Target set by confidence: C ≥ 0.50 → the second key level beyond entry that is ≥ 1R away; otherwise the first such level; none → 2R.
+- At +1R the stop moves to breakeven; after that it trails to 2 ticks beyond each newly confirmed 15m swing in the trade's direction (only ever tightens).
+- Size fixed $150 risk (as §11) so variants compare like for like. Limits, costs, kill zones, flat 15:55, blow-up as §11.
+
+### The 5 variants (only these change)
+| Model | Change from base |
+|---|---|
+| v3_base | c_min 0.30, market entry on the print after the trigger |
+| v3_strict | c_min 0.50 |
+| v3_htf | base + bias must agree (score × d ≥ 2) and h2 ≥ 0 |
+| v3_retest | base gate; limit entry at the FVG CE left by the displacement, else 50% of the trigger candle; cancelled after 30 min or if price reaches the target first |
+| v3_premarket | weights H 0.60, L 0.25, K 0.15 |
+
+### Reading the results (user 2026-12-02)
+Never blown, expectancy > 0 after costs, PF ≥ 1.3, win rate ≥ 55% [lead: question, see below]. No minimum trade count; under 15 trades is flagged "too few to trust yet". Every trigger is journalled with all 9 strengths and C, fired or not.

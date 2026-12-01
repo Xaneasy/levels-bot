@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: build
-Current milestone: M16 — Structure flip model: built + reviewed, waiting on data for the one-shot unseen run
+Phase: scope
+Current milestone: v3 scope — STRATEGY §12 draft awaiting user/trader sign-off
 Branch: feat/strategy-v2
 Last updated: 2026-12-02
 
@@ -81,11 +81,11 @@ Last updated: 2026-12-02
 - [x] T15.3a Reviewed (2 rounds: sizing slippage, noblow balance) — 0f29aa3
 - [x] T15.3 One run on 2026-05-27 → 11-27 once the user says go
 
-### M16: Structure flip model — done when: STRATEGY §11 model built + reviewed; sanity run on seen data; one locked run on newly bought unseen data (2025-06 → 2026-05) — [in progress]
+### M16: Structure flip model — done when: STRATEGY §11 model built + reviewed; sanity run on seen data; one locked run on newly bought unseen data (2025-06 → 2026-05) — [done: both fail unseen]
 - [x] T16.1 flip.py (fc7d739, reviewed clean; kill zone = trigger candle end time) strategy + models/flip.toml per §11 — files: src/levels_bot/flip.py, engine.py, config.py, config.default.toml, models/flip.toml, tests
 - [x] T16.2 Bought (user OK): RTH trades 2025-11-24→2026-05-26 $58.65, 1H bars 28e1b067 (Sep 2025→Nov 2026), 1m bars Nov 2025→Nov 2026 $1.39. Was: Buy unseen data (user OK on cost: ~$120 RTH trades 2025-06→2026-05 + $0.39 1H bars) — lead
 - [x] T16.1b v2 per §11b (3918d3e; review fixes 7aa3fe2, re-review clean) (seed 15m swings/ATR from 1m bars) + review test gaps (two swings, newer lower; close beyond while right-hand 15m open; kill-zone end-time test) — files: flip.py, data loading for 1m bars, models/flip_v2.toml, tests
-- [ ] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report. v1 unseen run done: FAIL. v2 waits on 1m bars (user to check Databento partial charges first)
+- [x] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report. v1 unseen FAIL; v2 unseen FAIL (PF 1.10, 52% win)
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -142,3 +142,5 @@ Last updated: 2026-12-02
 - 2026-12-01 M15 run (05-27→11-27, out/models/confidence/): 10,496 evaluations, p max 0.59, 1 fire (0 contracts), 0 trades. Calibration over all evaluations (+1S before -1S): ~50% in every p bucket, corr -0.01. Per factor (exploratory, seen data): flip +0.5 → 61% (n=511), flip -1 → 45%; bias/prem/flow slightly contrarian (flow against → 57%); sweep, room ~0; pd never scored (displacement-with-flip only 3 times)
 - 2026-12-02 M16: flip v1 (§11) + v2 (§11b overnight seed) built and reviewed (497 tests). Bought unseen RTH trades 2025-11-24→2026-05-26 ($58.65, downloading slowly) and 1H bars 28e1b067. 1m bars ($1.39) failed twice (connection broken): retry after trades finish; check Databento usage for partial billing first
 - 2026-12-02 Unseen trades complete (126 days). flip v1 locked run 2025-11-24→2026-05-26 (out/models/flip/): FAIL. 56 tr, 41% win, PF 0.84, -$344, not blown; 32/56 flattened 15:55, R:R 0.97; better entry within 30 min on 56/56
+- 2026-12-02 1m bars bought (2cfaf2df). flip_v2 locked unseen run: FAIL. 108 tr, 52% win, PF 1.10, +$433; 09h 38 tr 63% +$948, 10h -$670; with day move 86 tr 55% +$690 (post-hoc, seen now)
+- 2026-12-02 v3 scoped with user: rules-only top-down confidence on the flip trigger, 5 variants differing in strictness, confidence sets target + BE/trail, no min trades (flag <15). Run on the owned year as exploratory; confirm winner on fresh data. Draft STRATEGY §12
