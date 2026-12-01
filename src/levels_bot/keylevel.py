@@ -1,0 +1,184 @@
+"""Key-level 30m-close setup (STRATEGY.md section 4b): a print at a 4H / week / month level, then a 30m close
+respecting it (reversal) or breaking it (continuation), confirmed by order flow, entered on a limit at the level.
+
+Approach direction = the side of the level the previous print was on (the side price came from). Phases:
+1 level_hit -> 2 trigger (respected | disrespected) -> 3 entry or skip (flow, bias, killzone, no_target, rr).
+"""
+
+from dataclasses import dataclass, field
+from datetime import datetime
+
+import pandas as pd
+
+from .bars import period_key, resample
+from .bias import bias_action, daily_bias
+from .candles import CandleBuilder
+from .config import StrategyCfg
+from .ict import aggressor_ratio, swings
+from .levels import prior_levels
+from .mmm import _EPS, _HOUR, Plan, _et, ce_limit, kill_zone
+from .sessions import ET, trading_day
+from .types import Trade
+
+
+def key_levels(bars: pd.DataFrame, now, mode: str) -> dict[str, float]:
+    """Levels from 1H bars closed by `now`: 4H high/low of the completed 4H bars of the last two trading days
+    (an unfinished 4H bar is excluded), previous week / month high, low and mid."""
+    done = bars[bars.index + _HOUR <= now]
+    out: dict[str, float] = {}
+    if done.empty:
+        return out
+    if mode in ("4h", "all"):
+        h4 = resample(done, "4H")
+        h4 = h4[[period_key(ts, "4H") < period_key(now, "4H") for ts in h4.index]]
+        days = [trading_day(ts) for ts in h4.index]
+        keep = set(sorted(set(days))[-2:])
+        for ts, d, row in zip(h4.index, days, h4.itertuples()):
+            if d in keep:
+                tag = ts.tz_convert(ET).strftime("%m-%d %H:%M")
+                out[f"4H {tag} high"], out[f"4H {tag} low"] = float(row.high), float(row.low)
+    if mode in ("wm", "all"):
+        p = prior_levels(done, now)
+        for tf in ("W", "M"):
+            if f"{tf}_high" in p:
+                hi, lo = p[f"{tf}_high"], p[f"{tf}_low"]
+                out.update({f"{tf} high": hi, f"{tf} low": lo, f"{tf} mid": (hi + lo) / 2})
+    return out
+
+
+@dataclass
+class KeyLevel:
+    cfg: StrategyCfg
+    tick: float
+    bars: pd.DataFrame | None
+    memo: dict | None = None  # daily bias by day, shared with MMM / other combos on the same bars
+    plan: Plan | None = None  # set for one print when the setup passes; the engine enters it
+    state: str = "new"  # new | idle | hit | armed
+    bias_side: str | None = None
+    risk_mult: float = 0.0
+    candles: list = field(default_factory=list)
+    _b30: CandleBuilder = field(default_factory=lambda: CandleBuilder(30))
+    _levels: dict = field(default_factory=dict)
+    _used: set = field(default_factory=set)
+    _hit: tuple | None = None  # (name, level, +1 came from above / -1 from below, candle index of the hit)
+    _last: float | None = None
+    _s: int = 0
+    _target: float = 0.0
+    _kz_end = None
+    _why: str | None = None
+
+    def reset(self) -> None:
+        self.__init__(self.cfg, self.tick, self.bars, self.memo)
+
+    def on_trade(self, trade: Trade, day, log) -> None:
+        """Feed one RTH print; `log(dict)` journals each phase that fires."""
+        self.plan = None
+        if self._why:  # the engine consumed last print's cancel; look for new setups again
+            self.state, self._why = "idle", None
+        if self.state == "new":
+            self._bias(trade, day, log)
+            self._refresh(trade)
+        if self.state == "armed":
+            self._why = self._reason(trade)
+        if c := self._b30.update(trade):
+            self.candles.append(c)
+            self._close(c, trade, log)
+            self._refresh(trade)
+        if self.state == "idle" and self._last is not None:
+            self._watch(trade, log)
+        self._last = trade.price
+
+    def cancel_reason(self, trade: Trade) -> str | None:
+        return self._why
+
+    def _reason(self, trade: Trade) -> str | None:
+        if self._s * (trade.price - self._target) >= 0:
+            return "target_hit"
+        return "killzone_end" if _et(trade.ts_ns).time() >= self._kz_end else None
+
+    def _refresh(self, trade: Trade) -> None:
+        if self.bars is not None:
+            self._levels = key_levels(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), self.cfg.kl_levels)
+
+    def _bias(self, trade, day, log) -> None:
+        c = self.cfg
+        now = datetime.combine(day, c.bias_time, tzinfo=ET)
+        key = ("bias", now, c.bias_lower, c.bias_upper, c.bias_lookback)
+        if self.bars is None:
+            score, f = 0, {}
+        elif self.memo is not None and key in self.memo:
+            score, f = self.memo[key]
+        else:
+            score, f = daily_bias(self.bars, now, lower=c.bias_lower, upper=c.bias_upper, lookback=c.bias_lookback)
+            if self.memo is not None:
+                self.memo[key] = (score, f)
+        # bias_min 0 = filter off: any side, full risk
+        self.bias_side, self.risk_mult = (None, 1.0) if c.bias_min == 0 else bias_action(score, c.bias_min)
+        self.state = "idle"
+        log({"phase": 0, "name": "bias", "ts_ns": trade.ts_ns, "score": score, "factors": f,
+             "side": self.bias_side, "risk_mult": self.risk_mult, "bias_min": c.bias_min})
+
+    def _watch(self, trade, log) -> None:
+        reach = self.cfg.kl_hit_ticks * self.tick + _EPS
+        for name, level in self._levels.items():
+            if level in self._used or abs(trade.price - level) > reach or (came := self._last - level) == 0:
+                continue
+            self._hit = (name, level, 1 if came > 0 else -1, len(self.candles))
+            self.state = "hit"
+            log({"phase": 1, "name": "level_hit", "ts_ns": trade.ts_ns, "level": name, "price": level,
+                 "from": "above" if came > 0 else "below"})
+            return
+
+    def _close(self, c, trade, log) -> None:
+        """A 30m candle closed (on `trade`): judge a pending hit."""
+        if self.state != "hit":
+            return
+        name, level, a, idx = self._hit
+        gap = a * (c.close - level)
+        if gap >= 0:
+            kind, s = "respected", a  # back on the near side: reverse (long off a level hit from above)
+        elif -gap >= self.tick - _EPS:
+            kind, s = "disrespected", -a  # at least a tick through: continue in the direction of travel
+        else:  # inside the last tick below the level: neither
+            if len(self.candles) - idx >= self.cfg.kl_confirm_bars:
+                self.state = "idle"
+                log({"phase": 2, "name": "expired", "ts_ns": trade.ts_ns, "level": name})
+            return
+        self.state, self._s, self._used = "idle", s, self._used | {level}  # a level triggers once a day (by price: equal highs are one level)
+        side, cfg, tick = ("long" if s == 1 else "short"), self.cfg, self.tick
+        ratio = aggressor_ratio([c], side)
+        log({"phase": 2, "name": "trigger", "ts_ns": trade.ts_ns, "level": name, "kind": kind, "side": side,
+             "ratio": ratio})
+
+        def skip(reason, **kw):
+            log({"phase": 3, "name": "skip", "ts_ns": trade.ts_ns, "reason": reason, "level": name, **kw})
+
+        kz = kill_zone(cfg, _et(trade.ts_ns).time())
+        if ratio < cfg.flow_min:
+            return skip("flow", ratio=ratio)
+        if cfg.bias_min and self.bias_side != side:
+            return skip("bias", bias_side=self.bias_side)
+        if kz is None or kill_zone(cfg, _et(c.start_ns).time()) is None:
+            return skip("killzone")
+        entry = ce_limit(level, tick, s)
+        stop = (c.low if s == 1 else c.high) - s * cfg.stop_buffer_ticks * tick
+        target = self._pick_target(entry, trade)
+        if target is None:
+            return skip("no_target", limit=entry, stop=stop)
+        risk = s * (entry - stop)
+        rr = s * (target - entry) / risk if risk > 0 else 0.0
+        if rr < cfg.min_rr:
+            return skip("rr", limit=entry, stop=stop, target=target, rr=rr)
+        self.state, self._target, self._kz_end = "armed", target, kz[1]
+        log({"phase": 3, "name": "entry", "ts_ns": trade.ts_ns, "level": name, "limit": entry, "stop": stop,
+             "target": target, "rr": rr})
+        self.plan = Plan(side, entry, stop, target, {"strategy": "keylevel", "level": name, "level_price": level,
+                                                     "kind": kind, "ratio": ratio, "rr": rr})
+
+    def _pick_target(self, entry, trade) -> float | None:
+        """Nearest 1H swing beyond the entry (high for long, low for short) among the last kl_target_bars bars."""
+        done = self.bars[self.bars.index + _HOUR <= pd.Timestamp(trade.ts_ns, tz="UTC")].tail(self.cfg.kl_target_bars)
+        kind = "high" if self._s == 1 else "low"
+        px = [w.price for w in swings(list(done.itertuples()), self.cfg.swing_n)
+              if w.kind == kind and self._s * (w.price - entry) > 0]
+        return (min(px) if self._s == 1 else max(px)) if px else None

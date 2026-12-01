@@ -40,3 +40,12 @@ def test_overrides_merge_after_file(tmp_path):
     p.write_text("min_stop_ticks = 3\n[risk]\nmax_daily_loss = 250\n")
     c = load_config(p, {"min_stop_ticks": 6, "risk": {"max_trades_per_day": 2}})
     assert (c.min_stop_ticks, c.risk.max_daily_loss, c.risk.max_trades_per_day) == (6, 250, 2)
+
+
+def test_keylevel_options_validated():
+    s = load_config().strategy
+    assert (s.setup, s.kl_levels, s.kl_hit_ticks, s.kl_confirm_bars, s.kl_target_bars) == ("mmm", "all", 1, 2, 24)
+    assert load_config(None, {"strategy": {"setup": "keylevel", "bias_min": 0}}).strategy.bias_min == 0
+    for bad in ({"setup": "x"}, {"kl_levels": "weekly"}, {"bias_min": 1}):
+        with pytest.raises(ValueError, match="must be one of"):
+            load_config(None, {"strategy": bad})

@@ -34,10 +34,11 @@ commission_per_side = 0.75
 
 
 [strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
+setup = "mmm"             # mmm | keylevel (section 4b)
 flow_min = 1.5            # aggressor buy:sell ratio (inverse for shorts) for displacement and sweep reclaim; grid: 1.5 | 2.0
 target = "range"          # range | 4h_session
 zone = "fvg"              # fvg | ob
-bias_min = 2              # 2 (strong and moderate) | 4 (strong only)
+bias_min = 2              # 2 (strong and moderate) | 4 (strong only) | 0 (off: key-level only, any side, full risk)
 killzones = "ampm"        # am | ampm
 bias_time = "09:00"       # ET; daily bias is scored once, from 1H bars closed by then
 bias_lower = 0.45
@@ -58,6 +59,10 @@ min_rr = 2.0
 consol_bars = 3
 consol_max_mult = 1.5
 consol_avg_bars = 24
+kl_levels = "all"         # key-level setup: 4h | wm | all
+kl_hit_ticks = 1          # a print within this many ticks of a level is a hit
+kl_confirm_bars = 2       # 30m candles (hit candle included) to close respected / disrespected
+kl_target_bars = 24       # completed 1H bars searched for the target swing
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

@@ -8,6 +8,7 @@ from datetime import date, time
 import pandas as pd
 
 from .config import Config
+from .keylevel import KeyLevel
 from .levels import prior_levels, rth_levels
 from .mmm import MMM
 from .sessions import ET, is_rth, trading_day
@@ -39,13 +40,14 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        self.mmm = MMM(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
+        strat = KeyLevel if config.strategy.setup == "keylevel" else MMM
+        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
         self._reset_day()
 
     def _reset_day(self) -> None:
         self.trades_today, self.day_pnl, self.flattened = 0, 0.0, False
         self._last_skip = None
-        self.mmm.reset()
+        self.strat.reset()
 
     def on_trade(self, trade: Trade) -> None:
         ts = trade.ts
@@ -61,10 +63,10 @@ class Engine:
         if rth:
             vol = self._rth.setdefault(day, {})
             vol[trade.price] = vol.get(trade.price, 0) + trade.size
-            self.mmm.on_trade(trade, day, self._phase)  # candles and phases advance even while a trade is open
+            self.strat.on_trade(trade, day, self._phase)  # candles and phases advance even while a trade is open
 
         # Time-based cancel goes before the fill: a real order is pulled at kz_end, before any later print can fill it.
-        if self.broker.pending is not None and self.mmm.cancel_reason(trade) == "killzone_end":
+        if self.broker.pending is not None and self.strat.cancel_reason(trade) == "killzone_end":
             self.cancel_pending("killzone_end")
         closed = self.broker.on_trade(trade)
         self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
@@ -79,8 +81,8 @@ class Engine:
             self._checklist(trade, day)
 
     def _checklist(self, trade: Trade, day) -> None:
-        """Market Maker Model: place the limit order phases 4-5 produced, or cancel a resting one."""
-        m = self.mmm
+        """Place the limit order the strategy planned, or cancel a resting one."""
+        m = self.strat
         if m.plan is not None:
             p = m.plan
             self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, **p.ctx)

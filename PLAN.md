@@ -49,6 +49,7 @@ Last updated: 2026-12-01
 ### M10: MMM rules update — done when: 15m swings, flow-ratio displacement (3x5m, no 1.5x rule), flow-ratio sweep reclaim, 1H-consolidation range only, trader target rule; grid axes swapped (range → flow 1.5/2.0); tests green — [in progress]
 - (T10.1 old grid built 0dd526d/5fd7978, never run; reused here)
 - [x] T10.1 Candles carry aggressive buy/sell volume; 30m candles; aggressor-ratio helper — files: candles.py, ict.py, tests
+- [ ] T10.3 Review round 2 High: test that _flip's displacement uses cfg.flow_min (in-gap ratio, 1.5 → mss, 2.0 → none) — files: tests/test_mmm.py (after M11 coder finishes)
 - [x] T10.2 MMM: 15m swings for MSS, displacement + flow, reclaim + flow, drop overnight range, target per §4 Phase 5; grid axes per §6 — files: mmm.py, grid.py, config.default.toml, tests
 
 ### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [todo]
@@ -60,7 +61,8 @@ Last updated: 2026-12-01
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
-- M10 grid build: 0dd526d — reviewed: 5fd7978 (resume meta check, memo test)
+- M10 build: da4c4e9 — review fixes: 0fce912
+- old M10 grid build: 0dd526d — reviewed: 5fd7978 (resume meta check, memo test)
 - M9 build: 17f90da — M9 reviewed: 360797b (1 round: kill-zone cancel before fill, CE snap direction)
 - M8 build: 1526ca5 — M8 reviewed: 0d30d83 (2 rounds: resume guard, hook while pending, marketable limits)
 - M7 build: 2a0e0c2 — M7 reviewed: 4e7a912 (2 rounds: displacement FVG may start before the run).

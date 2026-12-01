@@ -38,10 +38,11 @@ class GridCfg:
 @dataclass(frozen=True, slots=True)
 class StrategyCfg:
     """STRATEGY.md section 6 grid options, then the numeric rule parameters (section 2-5)."""
+    setup: str  # mmm | keylevel: which strategy the engine runs
     flow_min: float  # 1.5 | 2.0
     target: str  # range | 4h_session
     zone: str  # fvg | ob
-    bias_min: int  # 2 | 4
+    bias_min: int  # 2 | 4 (0 = bias filter off, key-level only)
     killzones: str  # am | ampm
     bias_time: time
     bias_lower: float
@@ -62,10 +63,15 @@ class StrategyCfg:
     consol_bars: int
     consol_max_mult: float
     consol_avg_bars: int
+    kl_levels: str  # 4h | wm | all (key-level setup)
+    kl_hit_ticks: int
+    kl_confirm_bars: int  # 30m candles to confirm a hit, the hit candle included
+    kl_target_bars: int  # completed 1H bars searched for the target swing
 
     def __post_init__(self) -> None:
         for name, ok in (("flow_min", (1.5, 2.0)), ("target", ("range", "4h_session")),
-                         ("zone", ("fvg", "ob")), ("bias_min", (2, 4)), ("killzones", ("am", "ampm"))):
+                         ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
+                         ("setup", ("mmm", "keylevel")), ("kl_levels", ("4h", "wm", "all"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
 
