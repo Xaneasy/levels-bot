@@ -63,6 +63,10 @@ kl_levels = "all"         # key-level setup: 4h | wm | all
 kl_hit_ticks = 1          # a print within this many ticks of a level is a hit
 kl_confirm_bars = 2       # 30m candles (hit candle included) to close respected / disrespected
 kl_target_bars = 24       # completed 1H bars searched for the target swing
+kl_trend = "off"          # off | with_open: only trade the side of the move since the 09:30 open
+kl_flip = false           # true: enter the opposite side at market when price trades through the level
+kl_stop = "candle"        # candle | "8" | "16": trigger-candle extreme, or fixed points from the entry
+kl_target = "swing"       # swing (1H swing, min_rr applies) | "1R" | "2R" (multiple of the stop distance)
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

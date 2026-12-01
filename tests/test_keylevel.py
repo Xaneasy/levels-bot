@@ -462,3 +462,110 @@ def test_real_day_journals_hit_trigger_and_flow_skip():
         ("bias", None), ("level_hit", None), ("trigger", None), ("skip", "flow"), ("level_hit", None)]
     assert (ev[1]["level"], ev[1]["from"]) == ("4H 03-09 22:00 high", "above")
     assert (ev[2]["kind"], ev[2]["side"]) == ("disrespected", "short") and ev[2]["ratio"] < 1.5
+
+
+# -- v2.1 options: trend filter, flip, fixed stop, R target (all hand-built) -----------------------
+
+def v21_play(m, path, buy=17, sell=10):
+    return drive(m, candle(9, 30, path, buy=buy, sell=sell))
+
+
+def v21_poke(m, *prices, hh=10, mm=1):
+    """Feed single prints (one minute apart from hh:mm); returns the plans emitted."""
+    out = []
+    for i, p in enumerate(prices):
+        m.on_trade(Trade(at(hh, mm + i, 0), p, 1, "N"), DAY, lambda e: None)
+        if m.plan:
+            out.append(m.plan)
+    return out
+
+
+@pytest.mark.parametrize("path, buy, sell, taken", [
+    ([100.5, 100.25, 99.5, 101.5], 17, 10, True),  # long, close 101.5 > open 100.5
+    ([102, 100.25, 99.5, 101], 17, 10, False),  # long, close 101 < open 102
+    ([102, 100.25, 99.5, 102], 17, 10, False),  # long, close == open: skip
+    ([102, 100.25, 101, 99.5], 10, 17, True),  # short, close 99.5 < open 102
+    ([99, 99.75, 100.25, 99.5], 10, 17, False),  # short respected from below, close above the open 99
+])
+def test_trend_with_open(path, buy, sell, taken):
+    log, plans = v21_play(mk(kl_trend="with_open"), path, buy, sell)
+    assert bool(plans) is taken
+    assert taken or (log[-1]["reason"] == "trend" and log[-1]["open"] == path[0])
+
+
+def test_trend_off_takes_the_fade():
+    assert v21_play(mk(), [102, 100.25, 99.5, 101])[1]
+
+
+def test_flip_waits_for_the_through_print_then_enters_short_at_market():
+    m = mk(kl_flip=True)
+    log, plans = v21_play(m, LONG_PATH)  # would be a long limit at 100
+    assert not plans and m.state == "await" and log[-1]["flip"] is True and log[-1]["limit"] is None
+    assert not v21_poke(m, 100.5, 100.25, 100)  # touching the level is not through it
+    (p,) = v21_poke(m, 99.75)
+    assert (p.side, p.limit, p.stop, p.target) == ("short", None, 102.5, 88)  # candle high 102 + 2 ticks
+    assert p.ctx["flip"] is True and m.state == "armed"
+    assert not v21_poke(m, 99.5)  # one plan only
+
+
+def test_flip_short_original_enters_long_on_a_print_above_the_level():
+    m = mk(kl_flip=True)
+    _, plans = v21_play(m, [103, 104.75, 105.5, 104], buy=10, sell=17)  # respected short, limit 105
+    assert not plans and not v21_poke(m, 104.75, 105)
+    (p,) = v21_poke(m, 105.25)
+    assert (p.side, p.limit, p.stop, p.target) == ("long", None, 102.5, 112)  # candle low 103 - 2 ticks
+
+
+@pytest.mark.parametrize("stop, target, exp_stop, exp_target", [
+    ("candle", "1R", 102.5, 97.5), ("candle", "2R", 102.5, 95),
+    ("8", "1R", 108, 92), ("8", "2R", 108, 84), ("16", "1R", 116, 84), ("16", "2R", 116, 68),
+    ("candle", "swing", 102.5, 88),
+])
+def test_flip_stop_and_target_sides(stop, target, exp_stop, exp_target):
+    m = mk(kl_flip=True, kl_stop=stop, kl_target=target)
+    v21_play(m, LONG_PATH)
+    (p,) = v21_poke(m, 99.75)
+    assert (p.stop, p.target) == (exp_stop, exp_target)
+
+
+@pytest.mark.parametrize("stop, target, exp_stop, exp_target", [
+    ("8", "1R", 92, 108), ("16", "2R", 84, 132), ("candle", "1R", 99.0, 101),  # rr 1: no min_rr check on R targets
+    ("candle", "2R", 99.0, 102),
+])
+def test_no_flip_fixed_stop_and_r_target_from_the_limit(stop, target, exp_stop, exp_target):
+    _, (p,) = v21_play(mk(kl_stop=stop, kl_target=target), LONG_PATH)
+    assert (p.limit, p.stop, p.target) == (100, exp_stop, exp_target)
+
+
+def test_swing_target_still_checks_min_rr_with_a_fixed_stop():
+    log, plans = v21_play(mk(kl_flip=True, kl_stop="8"), LONG_PATH)  # short 100 -> 88 over 8 = 1.5R < 2
+    assert not plans and log[-1]["reason"] == "rr"
+
+
+def test_stop_not_beyond_entry_is_skipped():
+    log, plans = v21_play(mk(stop_buffer_ticks=-8), LONG_PATH)  # stop 101.5 above a long limit at 100
+    assert not plans and log[-1]["reason"] == "stop"
+
+
+def test_flip_cancels_when_the_original_target_side_is_reached_first():
+    m = mk(kl_flip=True)
+    v21_play(m, LONG_PATH)  # barrier = 100 + 12 = 112
+    assert not v21_poke(m, 112.25, 99.5) and m.state == "idle"
+
+
+def test_flip_cancels_when_the_kill_zone_ends_first():
+    m = mk(kl_flip=True)
+    v21_play(m, LONG_PATH)
+    assert not v21_poke(m, 99.5, 99.25, hh=11, mm=0) and m.state == "idle"  # the through print at 11:00 is already too late
+
+
+def test_flip_engine_enters_at_market_with_slippage():
+    c = load_config(None, {"strategy": {"setup": "keylevel", "kl_levels": "4h", "bias_min": 0, "kl_flip": True,
+                               "kl_stop": "16", "kl_target": "1R"}})
+    j = FakeJournal()
+    e = Engine(c, SimBroker(0.25, 5, 1, 0.75), j, bars_1h())
+    prints = [t for t in candle(9, 30, LONG_PATH, buy=17, sell=10)] + [Trade(at(10, 0, 0), 101, 1, "N"),
+                                                                       Trade(at(10, 1, 0), 99.75, 1, "N")]
+    run(prints, e)
+    (entry,) = [r for r in j.events if r["type"] == "entry"]
+    assert (entry["side"], entry["price"], entry["stop"], entry["target"]) == ("short", 99.5, 116, 84)

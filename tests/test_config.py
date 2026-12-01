@@ -46,7 +46,9 @@ def test_keylevel_options_validated():
     s = load_config().strategy
     assert (s.setup, s.kl_levels, s.kl_hit_ticks, s.kl_confirm_bars, s.kl_target_bars) == ("mmm", "all", 1, 2, 24)
     assert load_config(None, {"strategy": {"setup": "keylevel", "bias_min": 0}}).strategy.bias_min == 0
-    for bad in ({"setup": "x"}, {"kl_levels": "weekly"}, {"bias_min": 1}):
+    assert (s.kl_trend, s.kl_flip, s.kl_stop, s.kl_target) == ("off", False, "candle", "swing")
+    for bad in ({"setup": "x"}, {"kl_levels": "weekly"}, {"bias_min": 1}, {"kl_trend": "against"},
+                {"kl_flip": "yes"}, {"kl_stop": "12"}, {"kl_stop": 8}, {"kl_target": "3R"}):
         with pytest.raises(ValueError, match="must be one of"):
             load_config(None, {"strategy": bad})
 

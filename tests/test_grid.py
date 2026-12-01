@@ -27,14 +27,15 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
 def test_grid_axes_per_strategy():
     mmm, kl = grid.grid_for("mmm"), grid.grid_for("keylevel")
     for combos, n, keys in ((mmm, 32, ("setup", "flow_min", "target", "zone", "bias_min", "killzones")),
-                            (kl, 24, ("setup", "kl_levels", "flow_min", "bias_min", "killzones"))):
+                            (kl, 72, ("setup", "kl_levels", "flow_min", "bias_min", "killzones",
+                                  "kl_trend", "kl_flip", "kl_stop", "kl_target"))):
         flat = [grid._key(grid._flat(c)) for c in combos]
         assert len(flat) == len(set(flat)) == n
         assert {k for c in combos for k in grid._flat(c)} == {f"strategy.{k}" for k in keys}
         for c in combos:
             load_config(None, c)  # every combo passes config validation
     assert {c["strategy"]["setup"] for c in mmm} == {"mmm"} and {c["strategy"]["setup"] for c in kl} == {"keylevel"}
-    assert {c["strategy"]["bias_min"] for c in kl} == {0, 2}
+    assert {c["strategy"]["bias_min"] for c in kl} == {0}
 
 
 def test_cli_strategy_flag(monkeypatch, capsys):
@@ -293,3 +294,12 @@ def test_resume_refuses_pre_account_results(tmp_path):
     (out / "results.csv").write_text("min_stop_ticks,risk.max_trades_per_day,is_count,oos_count\n2,5,1,1\n")
     with pytest.raises(RuntimeError, match="different grid"):
         grid.run_grid([], None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:1])
+
+
+def test_resume_refuses_the_pre_v2_1_keylevel_csv(tmp_path):
+    kl = grid.grid_for("keylevel")
+    old = {k: v for k, v in grid._flat(kl[0]).items() if not k.startswith("strategy.kl_") or k == "strategy.kl_levels"}
+    p = tmp_path / "results.csv"
+    p.write_text(",".join([*old, "is_trades", "blown_on"]) + "\n" + ",".join([*map(str, old.values()), "0", "never"]) + "\n")
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid._resume(p, kl)

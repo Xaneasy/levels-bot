@@ -53,7 +53,7 @@ class KeyLevel:
     bars: pd.DataFrame | None
     memo: dict | None = None  # daily bias by day, shared with MMM / other combos on the same bars
     plan: Plan | None = None  # set for one print when the setup passes; the engine enters it
-    state: str = "new"  # new | idle | hit | armed
+    state: str = "new"  # new | idle | hit | await (flip: waiting for a print through the level) | armed
     bias_side: str | None = None
     risk_mult: float = 0.0
     candles: list = field(default_factory=list)
@@ -65,6 +65,8 @@ class KeyLevel:
     _s: int = 0
     _target: float = 0.0
     _kz_end = None
+    _open: float = 0.0  # first RTH print of the day (kl_trend reference)
+    _flip: tuple | None = None  # (market Plan, original limit) while state == "await"
     _why: str | None = None
 
     def reset(self) -> None:
@@ -76,10 +78,15 @@ class KeyLevel:
         if self._why:  # the engine consumed last print's cancel; look for new setups again
             self.state, self._why = "idle", None
         if self.state == "new":
+            self._open = trade.price
             self._bias(trade, day, log)
             self._refresh(trade)
-        if self.state == "armed":
+        if self.state in ("armed", "await"):
             self._why = self._reason(trade)
+        if self.state == "await" and not self._why:
+            plan, limit = self._flip
+            if self._s * (limit - trade.price) > 0:  # the original limit would fill here: go the other way at market
+                self.state, self._s, self._target, self.plan = "armed", -self._s, plan.target, plan
         if c := self._b30.update(trade):
             self.candles.append(c)
             self._close(c, trade, log)
@@ -162,25 +169,44 @@ class KeyLevel:
             return skip("bias", bias_side=self.bias_side)
         if kz is None or kill_zone(cfg, _et(c.start_ns).time()) is None:
             return skip("killzone")
-        entry = ce_limit(level, tick, s)
-        stop = (c.low if s == 1 else c.high) - s * cfg.stop_buffer_ticks * tick
-        target = self._pick_target(entry, trade)
-        if target is None:
-            return skip("no_target", limit=entry, stop=stop)
-        risk = s * (entry - stop)
-        rr = s * (target - entry) / risk if risk > 0 else 0.0
-        if rr < cfg.min_rr:
-            return skip("rr", limit=entry, stop=stop, target=target, rr=rr)
-        self.state, self._target, self._kz_end = "armed", target, kz[1]
-        log({"phase": 3, "name": "entry", "ts_ns": trade.ts_ns, "level": name, "limit": entry, "stop": stop,
-             "target": target, "rr": rr})
-        self.plan = Plan(side, entry, stop, target, {"strategy": "keylevel", "level": name, "level_price": level,
-                                                     "kind": kind, "ratio": ratio, "rr": rr})
+        f = -s if cfg.kl_flip else s  # side actually traded
+        if cfg.kl_trend == "with_open" and f * (trade.price - self._open) <= 0:
+            return skip("trend", open=self._open)
+        limit = ce_limit(level, tick, s)
+        ref = level if cfg.kl_flip else limit  # flip fills at market on the through print, so plan from the level
+        if cfg.kl_stop == "candle":  # f's own extreme: with flip, the far side of the candle from the original trade
+            stop = (c.low if f == 1 else c.high) - f * cfg.stop_buffer_ticks * tick
+        else:
+            stop = ref - f * float(cfg.kl_stop)
+        risk = f * (ref - stop)
+        if risk <= 0:
+            return skip("stop", limit=limit, stop=stop)
+        if cfg.kl_target == "swing":
+            target = self._pick_target(ref, f, trade)
+            if target is None:
+                return skip("no_target", limit=limit, stop=stop)
+            rr = f * (target - ref) / risk
+            if rr < cfg.min_rr:
+                return skip("rr", limit=limit, stop=stop, target=target, rr=rr)
+        else:
+            rr = float(cfg.kl_target[0])
+            target = ref + f * rr * risk
+        ctx = {"strategy": "keylevel", "level": name, "level_price": level, "kind": kind, "ratio": ratio, "rr": rr}
+        self._kz_end = kz[1]
+        log({"phase": 3, "name": "entry", "ts_ns": trade.ts_ns, "level": name, "limit": None if cfg.kl_flip else limit,
+             "stop": stop, "target": target, "rr": rr, **({"flip": True} if cfg.kl_flip else {})})
+        if cfg.kl_flip:
+            # cancel barrier = the original trade's side, same distance as the real target (mirror)
+            self.state, self._target = "await", ref + s * abs(target - ref)
+            self._flip = (Plan("long" if f == 1 else "short", None, stop, target, {**ctx, "flip": True}), limit)
+        else:
+            self.state, self._target = "armed", target
+            self.plan = Plan(side, limit, stop, target, ctx)
 
-    def _pick_target(self, entry, trade) -> float | None:
+    def _pick_target(self, entry, f, trade) -> float | None:
         """Nearest 1H swing beyond the entry (high for long, low for short) among the last kl_target_bars bars."""
         done = self.bars[self.bars.index + _HOUR <= pd.Timestamp(trade.ts_ns, tz="UTC")].tail(self.cfg.kl_target_bars)
-        kind = "high" if self._s == 1 else "low"
+        kind = "high" if f == 1 else "low"
         px = [w.price for w in swings(list(done.itertuples()), self.cfg.swing_n)
-              if w.kind == kind and self._s * (w.price - entry) > 0]
-        return (min(px) if self._s == 1 else max(px)) if px else None
+              if w.kind == kind and f * (w.price - entry) > 0]
+        return (min(px) if f == 1 else max(px)) if px else None

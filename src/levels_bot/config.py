@@ -67,13 +67,19 @@ class StrategyCfg:
     kl_hit_ticks: int
     kl_confirm_bars: int  # 30m candles to confirm a hit, the hit candle included
     kl_target_bars: int  # completed 1H bars searched for the target swing
+    kl_trend: str  # off | with_open: only trade the side of the move since the RTH open
+    kl_flip: bool  # enter the opposite side at market once price trades through the level
+    kl_stop: str  # candle | "8" | "16" (points from the entry reference)
+    kl_target: str  # swing | 1R | 2R
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
             raise ValueError(f"strategy.flow_min must be 0 (off) or >= 1.0, got {self.flow_min!r}")
         for name, ok in (("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
-                         ("setup", ("mmm", "keylevel")), ("kl_levels", ("4h", "wm", "all"))):
+                         ("setup", ("mmm", "keylevel")), ("kl_levels", ("4h", "wm", "all")),
+                         ("kl_trend", ("off", "with_open")), ("kl_flip", (False, True)),
+                         ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
         if self.bias_min == 0 and self.setup != "keylevel":

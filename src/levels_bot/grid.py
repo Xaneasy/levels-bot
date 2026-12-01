@@ -31,11 +31,15 @@ _AXES: dict[str, dict[str, tuple]] = {
         "strategy.bias_min": (2, 4),
         "strategy.killzones": ("am", "ampm"),
     },
-    "keylevel": {  # 3 * 2^3 = 24 combos; bias_min 0 (filter off) is only valid for keylevel
+    "keylevel": {  # 2*2*3*3*2 = 72 combos; bias_min 0 (filter off) is only valid for keylevel
         "strategy.setup": ("keylevel",),
-        "strategy.kl_levels": ("4h", "wm", "all"),
-        "strategy.flow_min": (0.0, 1.10),  # off | top 10% of 30m candles
-        "strategy.bias_min": (0, 2),
+        "strategy.kl_levels": ("4h",),
+        "strategy.flow_min": (0.0,),
+        "strategy.bias_min": (0,),
+        "strategy.kl_trend": ("off", "with_open"),
+        "strategy.kl_flip": (False, True),
+        "strategy.kl_stop": ("candle", "8", "16"),
+        "strategy.kl_target": ("swing", "1R", "2R"),
         "strategy.killzones": ("am", "ampm"),
     },
 }
