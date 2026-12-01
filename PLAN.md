@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: scope
-Current milestone: none — confidence model tested; next step is the user's call
+Phase: build
+Current milestone: M16 — Structure flip model
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -80,6 +80,11 @@ Last updated: 2026-12-01
 - [x] T15.2 Confidence strategy per §10; engine accepts a per-trade $ risk from the strategy — files: confidence.py, engine.py, config.py, config.default.toml, tests
 - [x] T15.3a Reviewed (2 rounds: sizing slippage, noblow balance) — 0f29aa3
 - [x] T15.3 One run on 2026-05-27 → 11-27 once the user says go
+
+### M16: Structure flip model — done when: STRATEGY §11 model built + reviewed; sanity run on seen data; one locked run on newly bought unseen data (2025-06 → 2026-05) — [in progress]
+- [ ] T16.1 flip.py strategy + models/flip.toml per §11 — files: src/levels_bot/flip.py, engine.py, config.py, config.default.toml, models/flip.toml, tests
+- [ ] T16.2 Buy unseen data (user OK on cost: ~$120 RTH trades 2025-06→2026-05 + $0.39 1H bars) — lead
+- [ ] T16.3 Sanity run (seen) → one locked run (unseen); report
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced

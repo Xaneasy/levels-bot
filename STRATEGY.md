@@ -291,3 +291,29 @@ f = min(f_cap, λ · (P·b − (1 − P) − c) ÷ b)     risk = f × account ba
 contracts = floor(risk ÷ (S × $5 + 2 ticks slippage + $1.50))   same per-contract cost as the engine uses for every model; 0 contracts → skip
 ```
 Settings: p_min = 0.58, λ = 0.5, f_cap = 0.10. Entry at market on the print after the 5m close. One position at a time; after an exit, no new entry on the same side for 30 min. Daily loss cap and max trades/day as §5. Every kill-zone evaluation is journalled (strengths, z, p) so calibration can be checked: do 65% calls win more than 58% calls?
+
+---
+
+## 11. Structure flip model (locked 2026-12-02, before any test data was bought)
+
+Lead from M15 (exploratory, seen data 2026-05-27 → 11-27): when a 5m close had broken the latest 15m swing in the trade's direction, price reached +1S before −1S 61% of the time (n = 511 overlapping evaluations) vs ~50% overall. This model trades that single fact, with a symmetric 1:1 bet of the same size every time.
+
+| Rule | Value |
+|---|---|
+| Instrument / account | MES, $3,000 start |
+| Swings | 15m candles from the day's RTH trades; swing high/low = 2 candles each side (§2.1); only confirmed swings (all 5 candles closed) count |
+| Trigger (long) | the first 5m close above the most recent confirmed 15m swing high; each swing triggers at most once. Short = mirror |
+| When | the trigger close is inside a kill zone (9:30–11:00, 13:30–15:30 ET) |
+| Entry | market, on the print after the trigger close |
+| Stop | S = max(distance to 2 ticks beyond the most recent confirmed 15m swing on the other side, 0.5 × ATR(15m, 14)) |
+| Target | 1R (entry ± S) |
+| Size | fixed $150 risk per trade (5% of the $3,000 start, the same every trade); contracts = floor(150 ÷ (S × $5 + 2 ticks slippage + $1.50)); 0 → skip |
+| Limits | one position at a time; max 2 trades/day; $800 daily loss cap; flat 15:55; blown when the balance is below $150 |
+| Costs | as §5 (1 tick slippage on market fills, $0.75/side) |
+
+Break-even win rate at 1:1 after costs ≈ 54–55% (costs ≈ 8–10% of R on an 8-pt stop).
+
+### Test protocol (locked)
+1. Sanity run on 2026-05-27 → 11-27 (seen data; only checks the code reproduces roughly the 61% lead; not evidence).
+2. ONE run on data bought after this lock and never looked at (2025-06 → 2026-05). Pass = §7 rules (never blown, expectancy > 0 after costs, profit factor ≥ 1.3, ≥ 30 trades) AND win rate ≥ 55%. No changes after seeing it.
+3. If it passes: paper-forward on December 2026+ data.
