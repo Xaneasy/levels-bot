@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: scope
-Current milestone: none — all v2 variants failed out-of-sample; next step is the user's/trader's call
+Phase: build
+Current milestone: M14 — Barebone models
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -63,6 +63,17 @@ Last updated: 2026-12-01
 - Why: per-trade analysis 2026-12-01 (out/analysis/): 29/44 trades faded the move since the open (28% closed our way vs 67% with it); flipped entries with 8-16 pt stops were profitable on the same 44 trades (in-sample, must be confirmed)
 - [x] T13.1 keylevel: trend filter (off | with move since RTH open), flip (enter opposite side at market when price trades through the level), stop (candle | 8 pts | 16 pts), target (1H swing w/ min_rr | 1R | 2R); grid 72 combos — files: keylevel.py, config.py, config.default.toml, grid.py, tests
 - [x] T13.2 Run in-sample grid; out-of-sample once for passers; report to user
+
+### M14: Barebone models — done when: flip removed; 5 locked models run once on 2026-07-28 → 11-27; every trade analysed per model — [in progress]
+- User 2026-12-01: strip to basics, remove reversed trades; 5 models locked BEFORE the run, no changes after seeing results.
+- Common to all 5 (locked): MES, $3,000 account, $400 risk, kill zones 9:30-11:00 + 13:30-15:30 ET, max 2 trades/day, $800 daily loss cap, flat 15:55. Levels = prior trading day high/low + 4H highs/lows (current + previous trading day). Stop = 8 pts from entry (sweep: 2 ticks beyond the sweep extreme). Target = 2 ticks before the next key level in the trade's direction that is >= 4 ticks beyond the entry; no level → no trade. No flip, no flow ratio, no bias score, no R:R filter.
+  1. Bounce: price hits a level, a 30m candle closes >= 1 tick back on the near side within 2 candles → limit at the level.
+  2. Break: price hits a level, a 30m candle closes >= 1 tick through it within 2 candles → limit at the level (retest).
+  3. Bounce + trend: model 1, only if the trade side agrees with price vs the day's RTH open.
+  4. Break + trend: model 2, same trend rule.
+  5. Sweep: price trades >= 1 tick beyond the prior day's high (low), then a 5m candle closes back inside → enter short (long) at market on the next print; stop 2 ticks beyond the sweep extreme; once per side per day.
+- [ ] T14.1 Remove flip; add prior-day levels, bounce/break side option, next-level target; sweep strategy; `grid --strategy barebone` = exactly these 5 — files: keylevel.py, sweep.py (new), engine.py, config.py, config.default.toml, grid.py, __init__.py, tests, STRATEGY.md
+- [ ] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
