@@ -88,7 +88,7 @@ Last updated: 2026-12-02
 - [x] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report. v1 unseen FAIL; v2 unseen FAIL (PF 1.10, 52% win)
 
 ### M17: v3 confidence score — done when: §12 trigger + 9 factors + C + gate as a strategy (market entry, §11 stop, 1R placeholder target); every trigger journalled with strengths and C; hand-built tests per factor — [in progress]
-- [ ] T17.1 v3.py strategy (reuse flip.py trigger/seed, confidence.py factors 2/5/6/7, bias.py) + [v3] config + models/v3_base.toml — files: src/levels_bot/v3.py, config.py, config.default.toml, engine.py (hook), models/v3_base.toml, tests/test_v3.py
+- [ ] T17.1 (coder running; covers M18 too, one review for both) v3.py strategy (reuse flip.py trigger/seed, confidence.py factors 2/5/6/7, bias.py) + [v3] config + models/v3_base.toml — files: src/levels_bot/v3.py, config.py, config.default.toml, engine.py (hook), models/v3_base.toml, tests/test_v3.py
 
 ### M18: v3 trade management + variants — done when: confidence target, BE at +1R, 15m-swing trail, limit retest with 30-min/target cancel; 5 presets per §12; tests — [todo]
 - [ ] T18.1 Broker/engine stop modification (BE, trail); target from key levels by C; retest limit — files: v3.py, engine.py, broker.py, tests

@@ -1,5 +1,7 @@
 """Simulated broker: market entries with slippage, resting limit entries, resting stop/target exits."""
 
+from dataclasses import replace
+
 from levels_bot.types import ClosedTrade, Order, Trade
 
 
@@ -55,6 +57,12 @@ class SimBroker:
         if (trade.price - o.target) * sign > 0:
             return self._close(trade, o.target, "target")  # resting limit, no slippage
         return None
+
+    def modify_stop(self, stop: float) -> None:
+        """Move the open position's resting stop; the next print is checked against the new level."""
+        if self.position is None:
+            raise ValueError("no open position")
+        self.position = replace(self.position, stop=stop)
 
     def flatten(self, trade: Trade) -> ClosedTrade | None:
         if self.position is None:

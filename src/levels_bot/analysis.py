@@ -152,6 +152,22 @@ def summary(name, rows):
     return "\n".join(out) + "\n"
 
 
+def v3_verdict(rows, events) -> str:
+    """STRATEGY.md section 12 reading rules: never blown, expectancy > 0, PF >= 1.3. No win-rate rule, no minimum
+    trade count; under 15 trades is flagged."""
+    pnl = [r["pnl"] for r in rows]
+    gl = -sum(p for p in pnl if p < 0)
+    pf = sum(p for p in pnl if p > 0) / gl if gl else float("inf") if pnl else 0.0
+    exp = sum(pnl) / len(pnl) if pnl else 0.0
+    blown = next((e["date"] for e in events if e["type"] == "blown"), None)
+    ok = blown is None and exp > 0 and pf >= 1.3
+    text = (f"v3 verdict: {'PASS' if ok else 'FAIL'} (never blown: {blown is None}, expectancy ${exp:,.2f} > 0: {exp > 0}, "
+            f"PF {pf:.2f} >= 1.3: {pf >= 1.3})\n")
+    trig = [e for e in events if e.get("name") == "v3"]
+    text += f"v3 triggers: {len(trig)}, fired {sum(e['fired'] for e in trig)}\n"
+    return text + ("too few to trust yet (under 15 trades)\n" if len(pnl) < 15 else "")
+
+
 def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=False, root="out/models", dataset="GLBX.MDP3",
               bars_1m=None):
     """Replay one model over cached RTH days; writes trades.csv, journal.jsonl, summary.txt. Returns (summary, dir)."""
@@ -174,5 +190,7 @@ def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=Fa
     if cfg.strategy.flip_seed != "off":  # a seeded model with no 1m bars silently trades as v1; make that visible
         missing = sum(1 for e in events if e.get("name") == "seed_missing" and not e["warmup"])
         text += f"seed_missing days: {missing}\n"
+    if cfg.strategy.setup == "v3":
+        text += v3_verdict(rows, events)
     (out / "summary.txt").write_text(text)
     return text, out

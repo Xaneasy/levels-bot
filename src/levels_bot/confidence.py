@@ -130,6 +130,42 @@ def _ceil_ticks(x: float, tick: float) -> float:
     return math.ceil(round(x / tick, 6)) * tick
 
 
+def d4h_levels(bars, memo: dict | None, ts_ns: int) -> dict[str, float]:
+    """Key levels (4H + prior day high/low) from 1H bars closed by ts_ns; memoised per 30 min in `memo`."""
+    if bars is None:
+        return {}
+    key = ("kl", ts_ns // _BUCKET_NS, "d4h")  # same cache slot KeyLevel uses for d4h
+    if memo is not None and key in memo:
+        return memo[key]
+    levels = key_levels(bars, pd.Timestamp(ts_ns, tz="UTC"), "d4h")
+    if memo is not None:
+        memo[key] = levels
+    return levels
+
+
+def day_range(bars, hi: float, lo: float, ts_ns: int, day) -> tuple[float, float]:
+    """Trading day so far: closed 1H bars since 18:00 ET plus the RTH extremes (hi, lo) already seen."""
+    if bars is not None:
+        start = datetime.combine(day - timedelta(days=1), time(18), tzinfo=ET)
+        now = pd.Timestamp(ts_ns, tz="UTC")
+        b = bars[(bars.index >= start) & (bars.index + pd.Timedelta(hours=1) <= now)]
+        if len(b):
+            hi, lo = max(hi, float(b["high"].max())), min(lo, float(b["low"].min()))
+    return hi, lo
+
+
+def sweep_depth(levels, window, px: float, d: int, tick: float) -> tuple[float, float | None]:
+    """Deepest pierce (ticks, >= 1) of a key level on the far side within `window`'s candles, with price back across it."""
+    depth, ext = 0.0, None
+    e = min(c.low for c in window) if d == 1 else max(c.high for c in window)
+    for lv in levels:
+        if d * (px - lv) > 0:
+            dep = d * (lv - e) / tick
+            if round(dep, 6) >= 1 and dep > depth:
+                depth, ext = dep, e
+    return depth, ext
+
+
 @dataclass
 class Confidence:
     cfg: StrategyCfg
@@ -183,26 +219,10 @@ class Confidence:
                 self._evaluate(trade, log)
 
     def _levels(self, trade: Trade) -> dict[str, float]:
-        if self.bars is None:
-            return {}
-        key = ("kl", trade.ts_ns // _BUCKET_NS, "d4h")  # same cache slot KeyLevel uses for d4h
-        if self.memo is not None and key in self.memo:
-            return self.memo[key]
-        levels = key_levels(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), "d4h")
-        if self.memo is not None:
-            self.memo[key] = levels
-        return levels
+        return d4h_levels(self.bars, self.memo, trade.ts_ns)
 
     def _day_range(self, trade: Trade, day) -> tuple[float, float]:
-        """Trading day so far: closed 1H bars since 18:00 ET plus the RTH prints."""
-        hi, lo = self._hi, self._lo
-        if self.bars is not None:
-            start = datetime.combine(day - timedelta(days=1), time(18), tzinfo=ET)
-            now = pd.Timestamp(trade.ts_ns, tz="UTC")
-            b = self.bars[(self.bars.index >= start) & (self.bars.index + pd.Timedelta(hours=1) <= now)]
-            if len(b):
-                hi, lo = max(hi, float(b["high"].max())), min(lo, float(b["low"].min()))
-        return hi, lo
+        return day_range(self.bars, self._hi, self._lo, trade.ts_ns, day)
 
     def _latest_break(self, i: int) -> tuple[int, int] | None:
         """(5m index, side) of the latest first-close break of a 15m swing in the last hour, else None."""
@@ -238,13 +258,7 @@ class Confidence:
                                  if (z := fvg_at(cs, k, side, cfg.fvg_min_ticks, tick))), None) \
                         or order_block(cs, run[0], side)
             # sweep: the deepest pierce of a key level on the far side in the last hour, price back across it
-            depth, ext = 0.0, None
-            e = min(c.low for c in window) if d == 1 else max(c.high for c in window)
-            for lv in levels:
-                if d * (px - lv) > 0:
-                    dep = d * (lv - e) / tick
-                    if round(dep, 6) >= 1 and dep > depth:
-                        depth, ext = dep, e
+            depth, ext = sweep_depth(levels, window, px, d, tick)
             # stop: structure (sweep extreme, else the latest 15m swing against d) vs half an ATR
             ref = ext if ext is not None else next(
                 (s.price for s in reversed(sw15) if s.kind == ("low" if d == 1 else "high")), None)

@@ -109,14 +109,19 @@ class Flip:
             if trade is not None and kill_zone(self.cfg, _et(trade.ts_ns).time()) is not None:
                 self._trigger(side, last.price, trade, sw, log)
 
-    def _trigger(self, side: str, swing_px: float, trade: Trade, sw, log) -> None:
-        d = 1 if side == "long" else -1
-        entry, t = trade.price, self.tick
+    def _stop(self, d: int, entry: float, sw) -> float | None:
+        """S = max(distance to 2 ticks beyond the latest confirmed 15m swing on the other side, 0.5 x ATR(15m, 14))."""
+        t = self.tick
         opp = next((s for s in reversed(sw) if s.kind == ("low" if d == 1 else "high")), None)
         a = atr(self.c15)
         cand = [x for x in (d * (entry - (opp.price - d * self.cfg.stop_buffer_ticks * t)) if opp else None,
                             0.5 * a if a else None) if x is not None]
-        S = _ceil_ticks(max(cand), t) if cand and max(cand) > _EPS else None
+        return _ceil_ticks(max(cand), t) if cand and max(cand) > _EPS else None
+
+    def _trigger(self, side: str, swing_px: float, trade: Trade, sw, log) -> None:
+        d = 1 if side == "long" else -1
+        entry = trade.price
+        S = self._stop(d, entry, sw)
         log({"phase": 1, "name": "trigger", "ts_ns": trade.ts_ns, "side": side, "swing": swing_px, "S": S})
         if S is None:
             log({"phase": 2, "name": "skip", "ts_ns": trade.ts_ns, "reason": "no_stop", "side": side})

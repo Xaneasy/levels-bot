@@ -34,7 +34,7 @@ commission_per_side = 0.75
 
 
 [strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
-setup = "mmm"             # mmm | keylevel (section 4b) | sweep (section 9) | confidence (section 10)
+setup = "mmm"             # mmm | keylevel (section 4b) | sweep (section 9) | confidence (section 10) | flip (11) | v3 (12)
 model = ""                # label only: the barebone grid names each model here so results.csv shows it
 flow_min = 1.23           # aggressor buy:sell ratio (inverse for shorts); 0 = off. MMM (5m): top 10% of real candles = 1.23; key-level (30m): 1.10
 target = "range"          # range | 4h_session
@@ -76,6 +76,11 @@ conf_w0 = -0.6            # confidence model: neuron bias (all factors at half s
 # premium/discount, order flow, room to target (weight = ln(a / (1 - a)); ranges in STRATEGY.md section 10)
 conf_alone = [0.62, 0.58, 0.58, 0.53, 0.53, 0.53, 0.52]
 flip_seed = "off"         # flip model: off (v1) | overnight (v2: seed the 15m series from ES 1m bars, STRATEGY.md 11b)
+
+v3_c_min = 0.30           # v3 (STRATEGY.md section 12): trade when confidence C >= this
+v3_w = [0.40, 0.35, 0.25] # v3 layer weights: big picture (H), price action (L), key trading methods (K)
+v3_entry = "market"       # v3: market (print after the trigger) | retest (limit at the displacement FVG CE or 50% of the trigger candle)
+v3_htf = false            # v3: also require bias score x side >= 2 and pre-market move >= 0
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

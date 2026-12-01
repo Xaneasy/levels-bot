@@ -78,15 +78,20 @@ class StrategyCfg:
     conf_w0: float  # neuron bias
     conf_alone: list  # 7 pessimistic "alone" hit rates: bias, sweep, flip, pd array, premium/discount, flow, room
     flip_seed: str  # off | overnight: flip model v2 seeds the 15m series from 1-minute bars (section 11b)
+    v3_c_min: float  # v3 (section 12): trade when the confidence C is at least this
+    v3_w: list  # v3 layer weights [w_H, w_L, w_K]
+    v3_entry: str  # market | retest
+    v3_htf: bool  # extra gate: bias score x d >= 2 and pre-market move h2 >= 0
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
             raise ValueError(f"strategy.flow_min must be 0 (off) or >= 1.0, got {self.flow_min!r}")
         for name, ok in (("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
-                         ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip")), ("kl_levels", ("4h", "wm", "all", "d4h")),
+                         ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip", "v3")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
-                         ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight"))):
+                         ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight")),
+                         ("v3_entry", ("market", "retest"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
         if not 0 < self.p_min < 1:
@@ -100,8 +105,14 @@ class StrategyCfg:
         a = self.conf_alone
         if not (isinstance(a, list) and len(a) == 7 and all(isinstance(x, (int, float)) and 0 < x < 1 for x in a)):
             raise ValueError(f"strategy.conf_alone must be 7 rates in (0, 1), got {a!r}")
-        if self.bias_min == 0 and self.setup not in ("keylevel", "sweep", "flip"):
-            raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel', 'sweep' or 'flip'")
+        if not (isinstance(self.v3_w, list) and len(self.v3_w) == 3 and all(isinstance(x, (int, float)) and x >= 0 for x in self.v3_w)):
+            raise ValueError(f"strategy.v3_w must be 3 non-negative weights [H, L, K], got {self.v3_w!r}")
+        if not isinstance(self.v3_c_min, (int, float)) or isinstance(self.v3_c_min, bool) or not -1 <= self.v3_c_min <= 1:
+            raise ValueError(f"strategy.v3_c_min must be a number in [-1, 1], got {self.v3_c_min!r}")
+        if not isinstance(self.v3_htf, bool):
+            raise ValueError(f"strategy.v3_htf must be true or false, got {self.v3_htf!r}")
+        if self.bias_min == 0 and self.setup not in ("keylevel", "sweep", "flip", "v3"):
+            raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel', 'sweep', 'flip' or 'v3'")
 
 
 @dataclass(frozen=True, slots=True)

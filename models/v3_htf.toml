@@ -1,0 +1,15 @@
+# v3 variant (STRATEGY.md section 12, locked 2026-12-02): the flip trigger of 11b, scored by confidence C. Needs --bars-1m.
+[strategy]
+setup = "v3"
+model = "v3_htf"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.30
+v3_w = [0.40, 0.35, 0.25]
+v3_entry = "market"
+v3_htf = true
+
+[risk]
+max_loss_per_trade = 150

@@ -1,0 +1,200 @@
+"""v3 (STRATEGY.md section 12): the flip trigger of 11b opens a confidence check over nine factors in three layers
+(big picture H, price action L, key trading methods K). C = w_H*mean(H) + w_L*mean(L) + w_K*mean(K); trade when
+C >= c_min. Every trigger is journalled with all nine strengths, C and the reason it did or did not trade.
+
+The trigger, kill zone, seeding and stop S are the Flip model's; this class adds the scoring, the confidence-set
+target, the entry mode (market / retest limit) and trade management (breakeven at +1R, then a trailing stop).
+"""
+
+from dataclasses import dataclass, field
+from datetime import datetime, time, timedelta
+
+import pandas as pd
+
+from .bias import day_bias
+from .candles import NS_PER_MIN
+from .confidence import (_clamp, bias_strength, d4h_levels, day_range, flow_strength, premium_strength,
+                         room_strength, sweep_depth, sweep_strength)
+from .flip import Flip, seed_window
+from .ict import aggressor_ratio, displacement, fvg_at, swings
+from .mmm import _EPS, Plan
+from .sessions import ET
+from .types import Trade
+
+_WINDOW = 60 * NS_PER_MIN  # sweep lookback
+_RETEST_TTL = 30 * NS_PER_MIN
+_STRONG = 0.50  # C at or above this takes the second key level as the target
+FACTORS = ("h1", "h2", "h3", "l1", "l2", "l3", "k1", "k2", "k3")
+
+
+def premarket_strength(d: int, open_px: float, prior_close: float | None, prior_range: float | None) -> float:
+    """h2: the move from the prior RTH close to the 09:30 price, in half prior-day ranges, signed for d."""
+    if prior_close is None or not prior_range:
+        return 0.0
+    return _clamp(d * (open_px - prior_close) / (0.5 * prior_range))
+
+
+def overnight_strength(d: int, px: float, hi: float | None, lo: float | None, prior_range: float | None) -> float:
+    """h3: beyond the overnight extreme in d's direction +1 if the overnight range was coiled (<= 50% of the prior
+    RTH range) else +0.5; beyond the opposite extreme -1; inside d*(2*pos - 1)*0.5."""
+    if hi is None or lo is None:
+        return 0.0
+    if d * (px - (hi if d == 1 else lo)) > 0:
+        # spec: an unknown prior range counts as not coiled
+        return 1.0 if prior_range and hi - lo <= 0.5 * prior_range else 0.5
+    if d * (px - (lo if d == 1 else hi)) < 0:
+        return -1.0
+    pos = (px - lo) / (hi - lo) if hi > lo else 0.5
+    return d * (2 * pos - 1) * 0.5
+
+
+def keylevel_strength(d: int, candle, levels) -> float:
+    """k1: the trigger candle opened on one side of a key level and closed through it in direction d."""
+    return 1.0 if any(d * (lv - candle.open) > 0 and d * (candle.close - lv) > 0 for lv in levels) else 0.0
+
+
+def confidence_c(s: dict[str, float], w: list[float]) -> float:
+    mean = lambda ks: sum(s[k] for k in ks) / len(ks)
+    return w[0] * mean(FACTORS[:3]) + w[1] * mean(FACTORS[3:6]) + w[2] * mean(FACTORS[6:])
+
+
+def pick_target(d: int, entry: float, S: float, C: float, levels) -> float:
+    """C >= 0.50: the second key level beyond entry that is >= 1R away; else the first such; none: 2R."""
+    ahead = sorted(d * (lv - entry) for lv in levels if d * (lv - entry) >= S - _EPS)
+    dist = ahead[1] if C >= _STRONG - _EPS and len(ahead) > 1 else ahead[0] if ahead else 2 * S
+    return entry + d * dist
+
+
+@dataclass
+class V3(Flip):
+    c5: list = field(default_factory=list)  # RTH 5m candles of the day
+    _hi: float = float("-inf")  # RTH extremes so far
+    _lo: float = float("inf")
+    _day: object = None
+    _ctx: dict | None = None  # per-day: bias score, 09:30 price, prior RTH close / range, overnight high / low
+    _trig: object = None  # the 5m candle _check is judging
+    _live: dict | None = None  # the order the engine holds (or is about to place); cleared by release()
+
+    def on_trade(self, trade: Trade, day, log) -> None:
+        self._hi, self._lo, self._day = max(self._hi, trade.price), min(self._lo, trade.price), day
+        if self._ctx is None:
+            self._ctx = self._context(trade, day)
+        super().on_trade(trade, day, log)
+
+    def _context(self, trade: Trade, day) -> dict:
+        """Only data from before this first RTH print: bias at 09:00 from 1H bars, 1m bars up to 09:30."""
+        score, _ = day_bias(self.bars, day, self.cfg, self.memo)
+        ctx = {"score": score, "open": trade.price, "close": None, "range": None, "on_hi": None, "on_lo": None}
+        win = None if self.bars_1m is None else seed_window(day, self.bars_1m)
+        if win:
+            prev_open, today_open = win
+            prev_close = prev_open.replace(hour=16, minute=0)
+            rth = self.bars_1m.loc[prev_open:prev_close]
+            rth = rth[rth.index < prev_close]
+            ctx["close"], ctx["range"] = float(rth["close"].iloc[-1]), float(rth["high"].max() - rth["low"].min())
+            start = pd.Timestamp(datetime.combine(day - timedelta(days=1), time(18), tzinfo=ET))
+            on = self.bars_1m.loc[start:today_open]
+            on = on[on.index < today_open]  # bars closed by 09:30
+            if len(on):
+                ctx["on_hi"], ctx["on_lo"] = float(on["high"].max()), float(on["low"].min())
+        return ctx
+
+    def _check(self, c, c15, trade, log) -> None:
+        if trade is not None:  # seeded pre-open candles only mark swings spent; they have no aggressor volume
+            self.c5.append(c)
+        self._trig = c
+        super()._check(c, c15, trade, log)
+
+    def _strengths(self, d: int, side: str, px: float, S: float | None, levels, trade: Trade) -> dict[str, float]:
+        cfg, tick, cs, x = self.cfg, self.tick, self.c5, self._ctx
+        window = [c for c in cs if c.start_ns >= cs[-1].start_ns - _WINDOW + 5 * NS_PER_MIN]
+        hi, lo = day_range(self.bars, self._hi, self._lo, trade.ts_ns, self._day)
+        beyond = sorted(d * (lv - px) for lv in levels if d * (lv - px) >= 4 * tick - _EPS)
+        run = displacement(cs, len(cs) - 1, side, cfg.disp_min_run, cfg.disp_body_ratio, 0, cfg.fvg_min_ticks, tick)
+        return {"h1": bias_strength(x["score"], d),
+                "h2": premarket_strength(d, x["open"], x["close"], x["range"]),
+                "h3": overnight_strength(d, px, x["on_hi"], x["on_lo"], x["range"]),
+                "l1": 1.0 if run else 0.5,
+                "l2": sweep_strength(sweep_depth(levels, window, px, d, tick)[0]),
+                "l3": flow_strength(aggressor_ratio(cs[-3:], side)),
+                "k1": keylevel_strength(d, self._trig, levels),
+                "k2": premium_strength(px, lo, hi, d),
+                # a missing S (no stop) can't size a room; score it as no room rather than divide by nothing
+                "k3": room_strength(beyond[0] / S if beyond and S else None)}
+
+    def _limit(self, d: int, side: str) -> float:
+        """Retest entry: CE of the displacement's FVG, else 50% of the trigger candle (spec: high-low midpoint)."""
+        cs, cfg, tick = self.c5, self.cfg, self.tick
+        i, c = len(cs) - 1, self._trig
+        run = displacement(cs, i, side, cfg.disp_min_run, cfg.disp_body_ratio, 0, cfg.fvg_min_ticks, tick)
+        zone = run and next((z for k in range(max(run[0] + 1, 2), i + 1)
+                             if (z := fvg_at(cs, k, side, cfg.fvg_min_ticks, tick))), None)
+        return round((zone.ce if zone else (c.high + c.low) / 2) / tick) * tick
+
+    def _trigger(self, side: str, swing_px: float, trade: Trade, sw, log) -> None:
+        cfg, tick = self.cfg, self.tick
+        d, px = (1 if side == "long" else -1), trade.price
+        levels = list(d4h_levels(self.bars, self.memo, trade.ts_ns).values())
+        S = self._stop(d, px, sw)
+        s = self._strengths(d, side, px, S, levels, trade)
+        C = confidence_c(s, cfg.v3_w)
+        reason = ("position_open" if self._live else "no_stop" if S is None else "c_min" if C < cfg.v3_c_min - _EPS
+                  else "htf" if cfg.v3_htf and not (self._ctx["score"] * d >= 2 and s["h2"] >= 0) else None)
+        log({"phase": 1, "name": "v3", "ts_ns": trade.ts_ns, "side": side, "swing": swing_px, "S": S,
+             "strengths": s, "C": C, "fired": reason is None, "reason": reason})
+        if reason:
+            return
+        limit = self._limit(d, side) if cfg.v3_entry == "retest" else None
+        entry = px if limit is None else limit
+        if limit is not None:  # S and the target are measured from where the order actually fills
+            S = self._stop(d, entry, sw)
+            if S is None:
+                log({"phase": 2, "name": "skip", "ts_ns": trade.ts_ns, "reason": "no_stop", "side": side})
+                return
+        stop, target = entry - d * S, pick_target(d, entry, S, C, levels)
+        log({"phase": 2, "name": "entry", "ts_ns": trade.ts_ns, "side": side, "limit": limit, "stop": stop,
+             "target": target})
+        self._live = {"d": d, "entry": entry, "S": S, "target": target, "ts": trade.ts_ns, "be": False,
+                      "seen": set(), "n15": 0}
+        self.plan = Plan(side, limit, stop, target, {"strategy": "v3", "swing": swing_px, "S": S, "C": C,
+                                                     "strengths": s})
+
+    def cancel_reason(self, trade: Trade) -> str | None:
+        """A resting retest order: pulled after 30 min, or when price gets to the target before the fill."""
+        if (l := self._live) is None:
+            return None
+        if trade.ts_ns - l["ts"] >= _RETEST_TTL:
+            return "timeout"
+        return "target_first" if l["d"] * (trade.price - l["target"]) >= 0 else None
+
+    def release(self) -> None:
+        self._live = None
+
+    def manage(self, trade: Trade, pos) -> float | None:
+        """New stop for the open position, or None. +1R: breakeven. After that: 2 ticks beyond each newly confirmed
+        15m swing in the trade's direction, never loosening and never at or through the current price."""
+        l = self._live
+        if l is None:
+            return None
+        d, stop = l["d"], pos.stop
+        kind = "low" if d == 1 else "high"
+        if not l["be"]:
+            if d * (trade.price - l["entry"]) < l["S"] - _EPS:
+                return None
+            l["be"] = True
+            l["seen"] = {self.c15[s.index].start_ns for s in swings(self.c15, self.cfg.swing_n) if s.kind == kind}
+            l["n15"] = len(self.c15)
+            return l["entry"] if d * (l["entry"] - stop) > 0 else None
+        if len(self.c15) == l["n15"]:
+            return None
+        l["n15"] = len(self.c15)
+        out = stop
+        for s in swings(self.c15, self.cfg.swing_n):
+            key = self.c15[s.index].start_ns
+            if s.kind != kind or key in l["seen"]:
+                continue
+            l["seen"].add(key)
+            cand = s.price - d * self.cfg.stop_buffer_ticks * self.tick
+            if d * (cand - out) > 0 and d * (trade.price - cand) > 0:
+                out = cand
+        return out if out != stop else None

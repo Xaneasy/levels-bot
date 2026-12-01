@@ -13,6 +13,7 @@ from .keylevel import KeyLevel
 from .levels import prior_levels, rth_levels
 from .mmm import MMM
 from .flip import Flip
+from .v3 import V3
 from .sweep import Sweep
 from .sessions import ET, is_rth, trading_day
 from .types import Broker, ClosedTrade, Journal, Order, Trade
@@ -44,11 +45,11 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        strat = {"keylevel": KeyLevel, "sweep": Sweep, "confidence": Confidence, "flip": Flip}.get(config.strategy.setup, MMM)
+        strat = {"keylevel": KeyLevel, "sweep": Sweep, "confidence": Confidence, "flip": Flip, "v3": V3}.get(config.strategy.setup, MMM)
         # the confidence model prices costs in R, so it needs the contract's dollar maths
         slip_usd = config.slippage_ticks * self.inst.tick_size * self.inst.point_value
         extra = ({"point_value": self.inst.point_value, "cost_usd": 2 * self.inst.commission_per_side + slip_usd}
-                 if strat is Confidence else {"bars_1m": bars_1m} if strat is Flip else {})
+                 if strat is Confidence else {"bars_1m": bars_1m} if issubclass(strat, Flip) else {})
         self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache, **extra)
         self._reset_day()
 
@@ -74,11 +75,15 @@ class Engine:
             self.strat.on_trade(trade, day, self._phase)  # candles and phases advance even while a trade is open
 
         # Time-based cancel goes before the fill: a real order is pulled at kz_end, before any later print can fill it.
-        if self.broker.pending is not None and self.strat.cancel_reason(trade) == "killzone_end":
-            self.cancel_pending("killzone_end")
+        if self.broker.pending is not None and (why := self.strat.cancel_reason(trade)) in ("killzone_end", "timeout", "target_first"):
+            self.cancel_pending(why)
         closed = self.broker.on_trade(trade)
         self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
         self._exit(closed)
+        if rth and self.broker.position is not None and (manage := getattr(self.strat, "manage", None)):
+            if (stop := manage(trade, self.broker.position)) is not None:  # trade management: move the resting stop
+                self.broker.modify_stop(stop)
+                self.journal.record({"type": "stop_move", "ts_ns": trade.ts_ns, "stop": stop})
         if self.cfg.flatten <= ts.astimezone(ET).time() < _DAY_ROLL:
             self.flattened = True
             self.cancel_pending("flatten")
