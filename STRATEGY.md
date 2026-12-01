@@ -169,3 +169,4 @@ Combos that pass are checked once on 2026-09-27 → 11-27. The final yes/no uses
 4. Overnight range: does Asia + London (18:00–09:00) match the range you mark, or do you use a different window?
 5. "Recent 4H high/low" as the target: the nearest one within the last day? Or the last 4H swing point?
 6. Is there anything you check before entering that isn't in this file (volume, the DOM, news, day of week)?
+7. Displacement compares candle bodies with the previous 20 candles, but our trade data starts at 9:30, so 20 five-minute candles don't exist until about 11:10. Until then the bot compares with however many candles there are since 9:30. Is that OK, or should the opening range count differently?
