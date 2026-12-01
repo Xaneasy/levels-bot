@@ -170,3 +170,30 @@ Combos that pass are checked once on 2026-09-27 → 11-27. The final yes/no uses
 5. "Recent 4H high/low" as the target: the nearest one within the last day? Or the last 4H swing point?
 6. Is there anything you check before entering that isn't in this file (volume, the DOM, news, day of week)?
 7. Displacement compares candle bodies with the previous 20 candles, but our trade data starts at 9:30, so 20 five-minute candles don't exist until about 11:10. Until then the bot compares with however many candles there are since 9:30. Is that OK, or should the opening range count differently?
+
+### 8a. Trader's answers (2026-12-01, verbatim; lead's reading in brackets, to confirm next session)
+1. "Read swings on the 15 minute after confirmation of order block using (DOM) as a scale to find displacement in buy to sell ratio."
+   [Swings move from 5m to 15m and count only after an OB is confirmed. Displacement is judged by the buy:sell ratio of aggressive volume. Our trades data has the aggressor side, so this ratio can be computed without new data. A real DOM (resting orders) can't.]
+2. "Too strict, set displacement bodies to 5." [Unclear: 5 what? Five candles in the run, a body 5× the average, or 5 points? Ask.]
+3. "Depends on order (DOM)." [Sweep reclaim is decided by order flow, not a fixed 15 minutes. That needs a rule with numbers.]
+4. "Overnight windows will not matter due to new intra-week futures trading laws." [See 8c: the ES schedule hasn't changed. Ask what the range should be instead.]
+5. "Target the nearest 4h high/low if within current day session or target previous session high low."
+6. "For now focus strictly on volume and DOM data."
+7. "Update yourself on the new futures laws which allow for 24 hour trading during business days/week." [See 8c.]
+
+### 8b. Trader's overall notes (2026-12-01, verbatim)
+"Using the DOM, 4hr high/lows, previous month and week high/low/mid allows sight of stronger price points which are used as reversal or continuation levels by institutional sponsorship. Analyze price hitting any of these key levels and wait for a 30 minute candle close above or below level of interest. Enter trade and target the opposite side 1 hour high if level is respected or ongoing side 1 hour low if price level is disrespected. Position size interchangeable."
+Priority from the trader: **focus on getting great entries.**
+
+[Lead's reading: this is a key-level setup, separate from the Market Maker Model.
+- Levels: 4H high/low, plus the previous week's and previous month's high, low and mid. These come from the 1H bars we already have.
+- Trigger: price reaches a level, and a 30m candle closes beyond it ("disrespected", a continuation) or back on the near side ("respected", a reversal).
+- Target: the 1H high on the opposite side (respected), or the 1H low in the direction of travel (disrespected).
+- Not stated: the stop, the entry type (market at the close or a limit), and which 1H high/low counts.]
+
+### 8c. Trading hours, checked 2026-12-01
+ES/MES trade Sunday 18:00 to Friday 17:00 ET, with a daily halt from 17:00 to 18:00. That isn't new.
+- The 2026 change is 24/7 trading for CME crypto futures (from 2026-05-29).
+- A CFTC request for comment on 24/7 trading for other futures (2026-06-22) has no decision yet.
+- Our cache holds RTH trades only (09:30–16:00). Trading or measuring the overnight session needs full-session trades data, which is a new Databento cost (check `metadata.get_cost` first).
+- True DOM (the resting book) needs MBP-10 or MBO data, which is also a new cost.

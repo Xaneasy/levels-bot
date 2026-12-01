@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: build
-Current milestone: M10 — v2 grid and results (M7 waits only on trader sign-off of STRATEGY.md)
+Phase: scope
+Current milestone: none: re-scoping after the trader's 2026-12-01 answers (STRATEGY.md §8a-8c). M10 grid built but NOT run
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -57,6 +57,13 @@ Last updated: 2026-12-01
 - M7 build: 2a0e0c2 — M7 reviewed: 4e7a912 (2 rounds: displacement FVG may start before the run).
 
 ## Blockers
+- 2026-12-01 Trader answered §8 and added a new key-level/30m-close setup (STRATEGY.md §8a-8b). This changes scope. Before any build, the next session interviews the user (AskUserQuestion, max 4 per round) on:
+  1. Does the key-level setup replace the Market Maker Model, or sit next to it? The trader's priority is "great entries".
+  2. DOM: is the buy:sell ratio of aggressive trades (free, from the data we have) enough, or do we buy MBP-10 book data (cost check first)?
+  3. Overnight session: buy full-session trades (cost check), or stay RTH-only? (The ES hours haven't changed; see §8c)
+  4. Key-level setup gaps: stop placement, entry type (market at the 30m close or a limit), which 1H high/low is the target, what counts as "hitting" a level
+  5. §8a ambiguities: what "displacement bodies to 5" means; a numeric reclaim rule "by order flow"; the range definition if not overnight
+  6. Pass rules (§7) and the unreachable sweep_broken/zone_invalidated cancels (user said they want to clarify both)
 
 ## Deferred
 - grid CLI doesn't stop --end past 2026-11-27 (Dec data is the final holdout): run with --end 2026-11-27
@@ -81,3 +88,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M8 done: limit entries, shared account + blow-up, grid balance columns (194 tests); next M9
 - 2026-12-01 M9 done: mmm.py Market Maker Model + [strategy] config; real 03-10 day: bias +1 → no trade (228 tests); next M10
 - 2026-12-01 M10 T10.1 grid built + reviewed (233 tests); waiting on user: pass rules, cancel question, grid run
+- 2026-12-01 Trader answered §8 + added key-level 30m-close notes (STRATEGY.md §8a-8c); phase back to scope; questions in Blockers
