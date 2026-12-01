@@ -160,7 +160,7 @@ From the 1H bars, refreshed at each 30m close:
 - **Flip:** instead of the limit, wait for a print strictly through the level (the original limit would have filled) and enter the opposite side **at market** (+1 tick slippage). [user 2026-12-01]
 - **Stop `8` / `16`:** fixed 8 or 16 points from the entry instead of the candle extreme. For a flip, "entry" is the expected fill (through print +- slippage), not the level. [user 2026-12-01; fill reference lead]
 - **Target `1R` / `2R`:** 1 or 2 times the stop distance instead of the swing (no min R:R check). Measured from the same fill; with the candle stop, the distance is fill to candle stop. [user 2026-12-01; fill reference lead]
-- **Flip cancel barrier:** the original (unflipped) setup's own target, measured from the original limit, so a flipped trade is the original reversed: the original would have been cancelled there too. Falls back to the mirror of the flipped target if the original has none; kill-zone end also cancels. [lead]
+- **Flip cancel barrier:** the original (unflipped) setup's own target, measured from the original limit, so a flipped trade is the original reversed: the original would have been cancelled there too. If the original has no target there is no price barrier; kill-zone end still cancels. [lead]
 - If the stop is not beyond the fill, no swing target exists, or the swing R:R is under 2.0 at the fill, the flip is skipped (journalled `stop` / `no_target` / `rr`). [lead]
 
 ---
