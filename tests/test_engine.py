@@ -7,11 +7,13 @@ strategy that goes long on any buy-aggressor trade and short on any sell-aggress
 from datetime import datetime
 
 import pandas as pd
+import pytest
 
 from levels_bot import engine as engine_mod
 from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
 from levels_bot.engine import Engine, run
+from levels_bot.mmm import Plan
 from levels_bot.sessions import ET
 from levels_bot.types import ClosedTrade, ListFeed, Trade
 
@@ -504,3 +506,23 @@ def test_hook_runs_while_order_rests_so_strategy_can_cancel():
     assert seen[:3] == [101.0, 102.0, 103.0]
     assert [c["reason"] for c in j.of("cancel")] == ["target_first"] and not j.of("entry")
     assert len(j.of("signal")) == 1
+
+
+@pytest.mark.parametrize("trading, position, reason", [(False, None, "warmup"), (True, object(), "position_open")])
+def test_plan_the_engine_cannot_place_is_journalled_not_dropped(trading, position, reason):
+    # Regression: a v3 trigger on a contract's warm-up day logged an `entry` phase and then nothing at all.
+    class Strat:
+        plan = Plan("short", None, 110.0, 90.0, {"strategy": "t"})
+        released = False
+        def reset(self): pass
+        def on_trade(self, *a): pass
+        def release(self): self.released, self.plan = True, None
+    broker = FakeBroker()
+    eng = Engine(cfg(), broker, FakeJournal())
+    eng.trading = trading
+    eng.on_trade(buy())  # first print rolls the day (which flattens), so open the position after it
+    broker.position, eng.strat = position, Strat()
+    eng.on_trade(buy(21))
+    (sig,) = eng.journal.of("signal")
+    assert (sig["taken"], sig["reason"], sig["side"], sig["stop"], sig["target"]) == (False, reason, "short", 110.0, 90.0)
+    assert eng.strat.released and not broker.orders

@@ -92,8 +92,12 @@ class Engine:
         # zone invalidated, kill zone over); _enter refuses a second order.
         if self.trading and rth and not self.flattened and self.broker.position is None:
             self._checklist(trade, day)
-        elif self.strat.plan is not None:
-            self.strat.release()  # plan dropped (position open, warm-up, flat): don't leave the strategy armed
+        elif (p := self.strat.plan) is not None:
+            # Every plan must end in a fill or a journalled reason; warm-up/flatten/open position used to drop it silently.
+            reason = "warmup" if not self.trading else "position_open" if self.broker.position is not None else "flattened"
+            self.journal.record({**p.ctx, "type": "signal", "ts_ns": trade.ts_ns, "price": trade.price if p.limit is None else p.limit,
+                                 "side": p.side, "stop": p.stop, "target": p.target, "qty": 0, "taken": False, "reason": reason})
+            self.strat.release()  # don't leave the strategy armed
 
     def _checklist(self, trade: Trade, day) -> None:
         """Place the limit order the strategy planned, or cancel a resting one."""

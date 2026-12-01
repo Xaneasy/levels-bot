@@ -396,7 +396,7 @@ def test_engine_plan_dropped_while_position_open_does_not_lock_the_strategy():
     play(e, Trade(at(10, 1), 99.75, 1, "N"))  # filled long at 100, state armed
     assert e.broker.position is not None
     assert e.strat.state == "armed"
-    e.strat.on_trade = lambda *a: setattr(e.strat, "plan", object())  # a plan the engine cannot place now
+    e.strat.on_trade = lambda *a: setattr(e.strat, "plan", Plan("long", None, 99.0, 101.0, {}))  # a plan the engine cannot place now
     e.on_trade(Trade(at(10, 2), 100.5, 1, "N"))
     assert e.strat.state == "idle"
 
