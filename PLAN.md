@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: scope
-Current milestone: none — barebone models all lost; next step is the user's call
+Phase: build
+Current milestone: M15 — Separate models + confidence model
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -74,6 +74,11 @@ Last updated: 2026-12-01
   5. Sweep: price trades >= 1 tick beyond the prior day's high (low), then a 5m candle closes back inside → enter short (long) at market on the next print; stop 2 ticks beyond the sweep extreme; once per side per day.
 - [x] T14.1 Remove flip; add prior-day levels, bounce/break side option, next-level target; sweep strategy; `grid --strategy barebone` = exactly these 5 — files: keylevel.py, sweep.py (new), engine.py, config.py, config.default.toml, grid.py, __init__.py, tests, STRATEGY.md
 - [x] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
+
+### M15: Separate models + confidence model — done when: every model is its own preset file with its own output folder; confidence model (STRATEGY §10, locked) built, tested, reviewed, ready to run — [in progress]
+- [ ] T15.1 Model presets: models/<name>.toml for bounce, break, bounce_trend, break_trend, sweep, mmm, keylevel, confidence; `levels-bot run --model <name> --start --end` writes out/models/<name>/<start>_<end>/ (trades.csv, journal.jsonl, summary.txt), porting out/analysis/model_trades.py into src — files: models/*.toml, src/levels_bot/analysis.py, __init__.py, tests
+- [ ] T15.2 Confidence strategy per §10; engine accepts a per-trade $ risk from the strategy — files: confidence.py, engine.py, config.py, config.default.toml, tests
+- [ ] T15.3 Review; one run on 2026-05-27 → 11-27 once the user says go
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced

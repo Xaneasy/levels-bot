@@ -256,3 +256,38 @@ Five fixed models, rules locked before the run; no changes after seeing results.
 3. **Bounce + trend:** model 1, only if the trade side agrees with price vs the day's RTH open.
 4. **Break + trend:** model 2, same trend rule.
 5. **Sweep:** price trades >= 1 tick beyond the prior day's high (low), then a 5m candle closes back inside: enter short (long) at market on the next print; stop 2 ticks beyond the sweep extreme (most extreme print between the pierce and the reclaim close); once per side per day; the entry must be inside a kill zone.
+
+---
+
+## 10. Confidence model (locked 2026-12-01, draft weights by the lead; the trader may replace them only before a run, never after)
+
+One neuron scores every 5m close inside a kill zone, for long and for short. It fires only when the confidence clears `p_min`; the same number then sets the stop range, the take-profit and the size. Nothing here is fitted to past trades.
+
+### Factor strengths sᵢ ∈ [−1, +1] for side d (+1 long, −1 short)
+| # | Factor | Strength | "alone %" range (pessimistic used) |
+|---|---|---|---|
+| 1 | Daily bias | day_bias score (−5..+5) × d ÷ 5 | 62–70% |
+| 2 | Liquidity sweep | a key level (d4h set) on the far side was pierced ≥1 tick in the last 60 min and price is back across it: min(1, sweep depth ticks ÷ 8); else 0 | 58–65% |
+| 3 | Structure flip | last 60 min: a 5m close broke the latest 15m swing in direction d with displacement (§2.3, flow not required) = +1, without displacement = +0.5; latest break against d = −1; none = 0 | 58–65% |
+| 4 | PD array entry | price within 2 ticks of the CE of the FVG (else OB) left by that displacement = 1; inside the zone = 0.5; else 0 | 53–58% |
+| 5 | Premium / discount | pos = (price − range low) ÷ (range high − range low), range = trading day so far (from 18:00 ET, 1H bars + RTH prints); s = d × (1 − 2·pos) | 53–58% |
+| 6 | Order flow | aggressor ratio r of the last 3 5m candles for side d; s = clamp((r − 1) ÷ 0.23, −1, 1) if r ≥ 1 else −clamp((1/r − 1) ÷ 0.23, 0, 1) (1.23 = top 10% of real 5m candles) | 53–60% |
+| 7 | Room to target | b₁ = distance to the first key level ≥ 4 ticks beyond entry ÷ S; s = clamp((b₁ − 1) ÷ 2, −1, 1); no level = −1 | 52–55% |
+Kill zone is a gate, not a factor (§4 "When").
+
+### Equations
+```
+wᵢ = ln(aᵢ / (1 − aᵢ))            aᵢ = pessimistic "alone %" above
+z  = w₀ + Σ wᵢ·sᵢ                 w₀ = −0.6 (all factors half-strength ≈ 55%)
+p  = 1 / (1 + e^−z)               chance of +1R before the stop
+S  = max(structure stop, 0.5 × ATR(15m, 14))    structure stop = 2 ticks beyond the sweep extreme, else beyond the latest 15m swing against d
+P(b) = (1 − e^−z) / (1 − e^−z(1+b))             chance of +bR before −1R (b = 1 gives p)
+for the first two key levels beyond entry (≥ 4 ticks): bⱼ = (distance − 2 ticks) ÷ S
+c   = cost in R = ($1.50 + 1 tick) ÷ (S × $5 per point)
+EVⱼ = P(bⱼ)·bⱼ − (1 − P(bⱼ)) − c
+G(f, b) = P·ln(1 + f·b) + (1 − P)·ln(1 − f)
+fire if p ≥ p_min and max EVⱼ > 0; take-profit = the level with the highest G
+f = min(f_cap, λ · (P·b − (1 − P) − c) ÷ b)     risk = f × account balance
+contracts = floor(risk ÷ (S × $5 + $1.50))      0 contracts → skip
+```
+Settings: p_min = 0.58, λ = 0.5, f_cap = 0.10. Entry at market on the print after the 5m close. One position at a time; after an exit, no new entry on the same side for 30 min. Daily loss cap and max trades/day as §5. Every kill-zone evaluation is journalled (strengths, z, p) so calibration can be checked: do 65% calls win more than 58% calls?
