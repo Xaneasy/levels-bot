@@ -45,12 +45,13 @@ Last updated: 2026-12-01
 - Engine API for M9: `_checklist` runs every RTH print while flat (also while a limit rests); `_enter(trade, side, stop, target, limit=, risk_mult=, **ctx)`; `cancel_pending(reason)`; `broker.pending`; `_levels()`; ict.py/bias.py/candles.py pure helpers. Pass ict.order_block only the session's candles.
 - [x] T9.1 Range (overnight / 1H consolidation), sweep, MSS, PD-array entry, stop, targets, kill zones — files: mmm.py, engine.py, config, tests
 
-### M10: v2 grid and results — done when: grid axes set, pass rules confirmed, user runs grid, results page built — [todo]
-- [ ] T10.1 Grid axes: range def x target x entry zone (FVG/OB CE) x bias threshold x kill zones (~32) — files: grid.py, tests
-- [ ] T10.2 User runs grid; lead builds results page against the pass rules
+### M10: v2 grid and results — done when: grid axes set, pass rules confirmed, user runs grid, results page built — [in progress]
+- [x] T10.1 Grid axes: range def x target x entry zone (FVG/OB CE) x bias threshold x kill zones (~32) — files: grid.py, tests
+- [ ] T10.2 User confirms pass rules (§7, [grid] config), runs grid; lead builds results page. Waiting on user; lead builds results page against the pass rules
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
+- M10 grid build: 0dd526d — reviewed: 5fd7978 (resume meta check, memo test)
 - M9 build: 17f90da — M9 reviewed: 360797b (1 round: kill-zone cancel before fill, CE snap direction)
 - M8 build: 1526ca5 — M8 reviewed: 0d30d83 (2 rounds: resume guard, hook while pending, marketable limits)
 - M7 build: 2a0e0c2 — M7 reviewed: 4e7a912 (2 rounds: displacement FVG may start before the run).
@@ -58,6 +59,7 @@ Last updated: 2026-12-01
 ## Blockers
 
 ## Deferred
+- grid CLI doesn't stop --end past 2026-11-27 (Dec data is the final holdout): run with --end 2026-11-27
 - MMM sweep_broken/zone_invalidated cancels can't fire in sim (trade-through fills first); only target_hit/killzone_end do — user to confirm OK
 - MMM: one setup per day; 5m candles only (no 1m); daily_bias/target_4h regroup all 1H bars per call (cache if M10 grid is slow)
 - Skip-dedupe key omits limit price (journal detail only); a start balance < one trade's risk is only marked blown on the first signal
@@ -78,3 +80,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M7 code reviewed clean (4e7a912); STRATEGY.md awaits trader sign-off (§8, 7 questions); M8 started
 - 2026-12-01 M8 done: limit entries, shared account + blow-up, grid balance columns (194 tests); next M9
 - 2026-12-01 M9 done: mmm.py Market Maker Model + [strategy] config; real 03-10 day: bias +1 → no trade (228 tests); next M10
+- 2026-12-01 M10 T10.1 grid built + reviewed (233 tests); waiting on user: pass rules, cancel question, grid run
