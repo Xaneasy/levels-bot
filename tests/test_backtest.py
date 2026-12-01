@@ -26,6 +26,7 @@ def test_backtest_writes_journal_csv_and_summary(tmp_path):
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades))
     rows = list(csv.DictReader(open(tmp_path / "out" / "trades.csv")))
     assert len(rows) == 1 and rows[0]["reason"] == "target"
+    assert "End balance: $" in summary and "Blown: never" in summary
     events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
     assert [e["type"] for e in events if e["type"] != "signal"] == ["entry", "exit"]
     assert summary

@@ -384,8 +384,8 @@ def test_sizing_uses_limit_price_not_trade_price():
     feed(eng, [px(105.0, 0, "N")])  # print is far above the limit
     assert j.of("signal")[0]["price"] == 100.0
     assert b.pending.qty == 500 // ((1.0 + 0.5) * 50 + 5)  # 6
-    eng2, b2, j2 = limit_engine(limit=100.0, stop=99.0, target=100.0)  # no room from the LIMIT, though the print is below target
-    feed(eng2, [px(95.0, 0, "N")])
+    eng2, b2, j2 = limit_engine(limit=100.0, stop=99.0, target=100.0)  # no room from the LIMIT, though the print is above it
+    feed(eng2, [px(101.0, 0, "N")])
     assert j2.of("signal")[0]["reason"] == "no_room"
 
 
@@ -435,12 +435,15 @@ def test_balance_carries_across_engines_sharing_an_account():
     assert Hook(cfg(), FakeBroker(), FakeJournal()).account.balance == 3000.0  # default: own account
 
 
-def test_balance_caps_risk():
+def test_start_balance_below_one_trade_is_blown():
+    # review M8: blow-up was only checked after an exit, so a too-small start never counted as blown
     from levels_bot.engine import Account
 
-    b = FakeBroker()
-    feed(Hook(cfg(), b, FakeJournal(), account=Account(160.0)), [buy()])
-    assert b.orders[0].qty == 2  # 160 // 80, not 500 // 80
+    b, j = FakeBroker(), FakeJournal()
+    eng = Hook(cfg(), b, j, account=Account(160.0))
+    feed(eng, [buy()])
+    assert not b.orders and j.of("signal")[0]["reason"] == "blown" and eng.account.blown_on == eng._day
+    assert len(j.of("blown")) == 1
 
 
 def test_blow_up_stops_entries_and_journals_once():
@@ -469,3 +472,34 @@ def test_blow_up_cancels_pending_order():
     assert b.pending
     eng._exit(closed_trade(at(10, 0, 1), -300.0))
     assert b.pending is None and [c["reason"] for c in j.of("cancel")] == ["blown"]
+
+
+def test_marketable_limit_is_skipped():
+    # review M8: a long limit above the print would fill at once for real; the sim must not wait and fill worse
+    eng, b, j = limit_engine(limit=100.0, stop=99.0)
+    feed(eng, [px(98.0, 0, "N")])
+    assert b.pending is None and j.of("signal")[0]["reason"] == "limit_marketable"
+    eng, b, j = limit_engine(limit=100.0, stop=101.0, target=97.0, side="short")
+    feed(eng, [px(100.0, 0, "N")])  # at the limit counts as marketable too
+    assert b.pending is None and j.of("signal")[0]["reason"] == "limit_marketable"
+
+
+def test_hook_runs_while_order_rests_so_strategy_can_cancel():
+    # review M8: the hook was skipped while a limit rested, so "target hit first" could never cancel it
+    seen = []
+
+    class Manage(Engine):
+        def _checklist(self, trade, day):
+            seen.append(trade.price)
+            if len(seen) == 1:
+                assert self._enter(trade, "long", 99.0, 103.0, limit=100.0)
+            elif self.broker.pending is not None and trade.price >= 103.0:
+                self.cancel_pending("target_first")
+            elif self.broker.pending is not None:
+                assert not self._enter(trade, "long", 99.0, 103.0, limit=100.0)  # refused, not journalled
+
+    b, j = SimBroker(0.25, 50, 1, 2.5), FakeJournal()
+    feed(Manage(cfg(), b, j), [px(101.0, 0, "N"), px(102.0, 1, "N"), px(103.0, 2, "N"), px(99.5, 3)])
+    assert seen[:3] == [101.0, 102.0, 103.0]
+    assert [c["reason"] for c in j.of("cancel")] == ["target_first"] and not j.of("entry")
+    assert len(j.of("signal")) == 1

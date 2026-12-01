@@ -27,10 +27,14 @@ def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -
     out = Path(out)
     try:
         with JsonlJournal(out / "journal.jsonl") as journal:
-            run(trades, Engine(cfg, broker, journal, bars_1h))
+            engine = Engine(cfg, broker, journal, bars_1h)
+            run(trades, engine)
     finally:  # keep the trades closed before a mid-run feed error
         write_trades_csv(broker.closed, out / "trades.csv")
-    return format_summary(summarize(broker.closed))
+    acct = engine.account
+    return (format_summary(summarize(broker.closed))
+            + f"\nEnd balance: ${acct.balance:,.2f} (start ${cfg.account.start_balance:,.2f})"
+            + f"\nBlown: {acct.blown_on or 'never'}")
 
 
 def _rth_cmd(args) -> int:

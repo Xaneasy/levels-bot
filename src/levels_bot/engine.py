@@ -66,12 +66,13 @@ class Engine:
             self.flattened = True
             self.cancel_pending("flatten")
             self._exit(self.broker.flatten(trade))
-        if self.trading and rth and not self.flattened and self.broker.position is None \
-                and self.broker.pending is None:
+        # The hook also runs while a limit order rests, so the strategy can cancel it (target hit first,
+        # zone invalidated, kill zone over); _enter refuses a second order.
+        if self.trading and rth and not self.flattened and self.broker.position is None:
             self._checklist(trade, day)
 
     def _checklist(self, trade: Trade, day) -> None:
-        """Strategy hook: decide whether to enter on this trade, then call _enter. No strategy yet (M7)."""
+        """Strategy hook: enter (_enter) or manage a resting order (cancel_pending). No strategy yet (M9)."""
 
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:
@@ -79,12 +80,16 @@ class Engine:
         self.day_pnl += closed.pnl
         self.account.balance += closed.pnl
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
+        self._check_blown(closed.exit_ts_ns)
+
+    def _check_blown(self, ts_ns: int) -> bool:
+        """Blown = the balance can't fund a full-risk trade; trading stops for the rest of the run."""
         acct = self.account
         if acct.blown_on is None and acct.balance < self.cfg.risk.max_loss_per_trade:
             acct.blown_on = self._day
             self.cancel_pending("blown")
-            self.journal.record({"type": "blown", "ts_ns": closed.exit_ts_ns, "date": str(self._day),
-                                 "balance": acct.balance})
+            self.journal.record({"type": "blown", "ts_ns": ts_ns, "date": str(self._day), "balance": acct.balance})
+        return acct.blown_on is not None
 
     def _journal_fill(self, trade: Trade) -> None:
         fill = self.broker.pop_fill()
@@ -133,20 +138,24 @@ class Engine:
         """Risk-check, size and submit a market entry (or a resting limit one); `context` is journalled.
 
         A limit order is checked and sized at the limit price. risk_mult scales max_loss_per_trade (bias).
-        Returns True if an order was sent.
+        Returns True if an order was sent; False, without journalling, while another order rests.
         """
+        if self.broker.pending is not None:
+            return False
         tick, px = self.inst.tick_size, trade.price if limit is None else limit
         sign = 1 if side == "long" else -1
         # A stop only triggers on the tick grid: snap away from entry so sizing sees the loss the broker will fill.
         stop = (math.floor if sign == 1 else math.ceil)(stop / tick + sign * 1e-9) * tick
         qty, reason = 0, None
         risk = self.cfg.risk
-        if self.account.blown_on is not None:
+        if self._check_blown(trade.ts_ns):  # also catches a start balance below one trade's risk
             reason = "blown"
         elif self.trades_today >= risk.max_trades_per_day:
             reason = "max_trades"
         elif self.day_pnl <= -risk.max_daily_loss:
             reason = "max_daily_loss"
+        elif limit is not None and sign * (trade.price - limit) <= 0:
+            reason = "limit_marketable"  # a real broker fills at market at once; the sim would wait and fill worse
         elif sign * (target - px) <= self.cfg.slippage_ticks * tick + 1e-9:
             reason = "no_room"  # entry slippage would eat the whole move to target
         elif sign * (px - stop) <= 0:

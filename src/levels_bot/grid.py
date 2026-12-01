@@ -150,6 +150,9 @@ def _key(params: dict) -> tuple:
     return tuple(sorted((k, str(v)) for k, v in params.items()))
 
 
+_RESULT_COLS = ("end_balance", "blown_on", "is_blown", "oos_blown")
+
+
 def _resume(path: Path, combos: list) -> tuple[list, int]:
     """Drop combos already in results.csv; rewrite it without a row torn by a crash."""
     if not path.exists():
@@ -163,8 +166,9 @@ def _resume(path: Path, combos: list) -> tuple[list, int]:
         w = csv.DictWriter(f, cols)
         w.writeheader()
         w.writerows(rows)
-    params = [c for c in cols if not c.startswith(("is_", "oos_")) and c not in ("end_balance", "blown_on")]
-    if combos and set(params) != set(_flat(combos[0])):
+    params = [c for c in cols if not c.startswith(("is_", "oos_")) and c not in _RESULT_COLS]
+    # A file without the account columns predates M8: appending would misalign rows under its header.
+    if combos and (set(params) != set(_flat(combos[0])) or not set(_RESULT_COLS) <= set(cols)):
         raise RuntimeError(f"{path} is from a different grid (columns differ); use a new --out")
     done = {_key({k: row[k] for k in params}) for row in rows}
     return [c for c in combos if _key(_flat(c)) not in done], len(rows)

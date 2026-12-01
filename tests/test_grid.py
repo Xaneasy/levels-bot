@@ -166,3 +166,12 @@ def test_row_has_balance_and_blow_up_fields(tmp_path, monkeypatch):
     row = grid.run_combo({}, days, None, date(2024, 1, 5))
     assert (row["is_blown"], row["oos_blown"]) == (True, False)
     assert "" not in [str(v) for v in row.values()]  # _resume treats "" as a torn row
+
+
+def test_resume_refuses_pre_account_results(tmp_path):
+    # review M8: a results.csv without the account columns passed the check and got misaligned rows appended
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "results.csv").write_text("min_stop_ticks,risk.max_trades_per_day,is_count,oos_count\n2,5,1,1\n")
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid.run_grid([], None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:1])
