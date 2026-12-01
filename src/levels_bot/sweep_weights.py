@@ -208,14 +208,14 @@ def run_sweep(stage, dataset, symbols, start: date, end: date, bars, bars_1m, ou
 
 def write_report(out: Path, top: int) -> None:
     rows = sorted(_read(out / "final.csv"), key=lambda r: -float(r["train_net"]))[:top]
-    ok = lambda r: float(r["heldout_expectancy"]) > 0 and float(r["heldout_pf"]) >= PF_MIN
+    ok = lambda r: r["heldout_passes"] == "True"  # full §12 verdict, incl. never blown
     verdict = lambda r, p: ("PASS" if r[f"{p}_passes"] == "True" else "fail") + ("*" if r[f"{p}_few"] == "True" else "")
     lines = [f"{'name':<16}{'train net':>10}{'held n':>7}{'held net':>10}{'held exp':>9}{'held PF':>8}{'held':>6}{'all net':>9}  all",
              *(f"{r['name']:<16}{float(r['train_net']):>10,.0f}{r['heldout_trades']:>7}{float(r['heldout_net']):>10,.0f}"
                f"{float(r['heldout_expectancy']):>9,.2f}{float(r['heldout_pf']):>8.2f}{verdict(r, 'heldout'):>6}"
                f"{float(r['all_net']):>9,.0f}  {verdict(r, 'all')}" for r in rows),
              "(* = under 15 trades, too few to trust yet; PASS = section 12: never blown, expectancy > 0, PF >= 1.3)",
-             f"{sum(map(ok, rows))} of the top {len(rows)} also had held-out expectancy > 0 and PF >= {PF_MIN}.",
+             f"{sum(map(ok, rows))} of the top {len(rows)} also PASS on held-out (never blown, expectancy > 0, PF >= {PF_MIN}).",
              "Held-out warm-up: the held-out run is the last train day (trading off, warm-up like the first day of any run) "
              "followed by the held-out days, on a fresh account; no held-out day is lost to warm-up."]
     (out / "report.txt").write_text("\n".join(lines) + "\n")

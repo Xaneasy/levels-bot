@@ -10,7 +10,7 @@ for f in "$BARS" "$BARS1M"; do [ -f "$f" ] || { echo "missing cached file $f" >&
 {
   for stage in train final; do
     echo "$(date '+%F %T') start stage $stage"
-    caffeinate -i uv run levels-bot sweep --stage "$stage" --bars "$BARS" --bars-1m "$BARS1M" --workers 8 --top 15 2>&1 \
+    caffeinate -i uv run --frozen --offline levels-bot sweep --stage "$stage" --bars "$BARS" --bars-1m "$BARS1M" --workers 8 --top 15 2>&1 \
       | while IFS= read -r line; do echo "$(date '+%F %T') $line"; done
     echo "$(date '+%F %T') end stage $stage"
   done
