@@ -32,10 +32,10 @@ Last updated: 2026-12-01
 - M1-M6 done (v1: downloader, levels, engine/broker/report, replay, real data, strategy grid); details in PLAN-archive.md
 
 ### M7: ICT primitives — done when: STRATEGY.md signed off; bars/swings/MSS/displacement/FVG/OB/bias are pure functions with tests — [in progress]
-- [ ] T7.1 Write STRATEGY.md from the trader's doc (lead) — user signs off
-- [ ] T7.2 Candles from trades (1m/5m/15m) — files: candles.py, tests
-- [ ] T7.3 Structure: swings, BOS/MSS, displacement, FVG, OB + mitigation — files: ict.py, tests
-- [ ] T7.4 Daily bias score from 1H bars — files: bias.py, tests
+- [ ] T7.1 Write STRATEGY.md from the trader's doc (lead) — written 9877857; waiting for trader sign-off (§8 questions)
+- [x] T7.2 Candles from trades (1m/5m/15m) — files: candles.py, tests
+- [x] T7.3 Structure: swings, BOS/MSS, displacement, FVG, OB + mitigation — files: ict.py, tests
+- [x] T7.4 Daily bias score from 1H bars — files: bias.py, tests
 
 ### M8: Broker and account — done when: limit entries fill/cancel correctly; balance and blow-up tracked; report shows them — [todo]
 - [ ] T8.1 SimBroker limit orders (trade-through fill, cancel) — files: broker.py, types.py, tests
@@ -50,6 +50,7 @@ Last updated: 2026-12-01
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
+- M7 build: 2a0e0c2 (not pushed: push blocked by permission check, user pushes)
 
 ## Blockers
 
@@ -66,3 +67,4 @@ Last updated: 2026-12-01
 ## Log
 - 2026-12-01 v1 failed grid 2 (0/594 pass, no entry edge); v1 wiped (4478ced); v2 scoped from the trader's ICT notes: intraday Market Maker Model on MES, 5-point bias, $3k/$400 account
 - 2026-12-01 Scope v2 + M7-M10 approved by user
+- 2026-12-01 M7 built: candles.py, ict.py, bias.py (174 tests); in review
