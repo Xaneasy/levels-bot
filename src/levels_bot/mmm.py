@@ -34,7 +34,7 @@ class Plan:
 
 
 def _et(ts_ns: int) -> datetime:
-    return pd.Timestamp(ts_ns, tz="UTC").tz_convert(ET).to_pydatetime()
+    return pd.Timestamp(ts_ns // 1000, unit="us", tz="UTC").tz_convert(ET).to_pydatetime()
 
 
 def kill_zone(cfg: StrategyCfg, t: time) -> tuple[time, time] | None:

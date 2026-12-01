@@ -6,7 +6,7 @@ low 88 at 06:00, so the 4H levels are 100 and 105 (plus 112 / 88 from bins that 
 a path of prints at 1 minute spacing plus two flow prints at the candle's end (buy / sell volume).
 """
 
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 
 import pandas as pd
@@ -21,6 +21,7 @@ from levels_bot.data import load
 from levels_bot.engine import Engine, run
 from levels_bot.feed import HistoricalFeed
 from levels_bot.keylevel import KeyLevel, key_levels
+from levels_bot.mmm import Plan
 from levels_bot.sessions import ET
 from levels_bot.types import Trade
 
@@ -398,6 +399,44 @@ def test_engine_plan_dropped_while_position_open_does_not_lock_the_strategy():
     e.strat.on_trade = lambda *a: setattr(e.strat, "plan", object())  # a plan the engine cannot place now
     e.on_trade(Trade(at(10, 2), 100.5, 1, "N"))
     assert e.strat.state == "idle"
+
+
+def test_levels_cache_does_not_mix_modes_on_a_shared_memo():
+    memo = {}
+    now = pd.Timestamp("2026-03-04 10:00", tz=ET).tz_convert("UTC")
+    t = Trade(int(now.value), 100.0, 1, "N")
+    got = {}
+    for mode in ("4h", "wm"):
+        m = KeyLevel(cfg(kl_levels=mode), 0.25, bars_1h(), memo)
+        m.on_trade(t, DAY, lambda e: None)
+        got[mode] = m._levels
+    assert got["4h"] == key_levels(bars_1h(), now, "4h") and got["wm"] == key_levels(bars_1h(), now, "wm")
+    assert got["4h"] != got["wm"]
+
+@pytest.mark.parametrize("print_, reason", [(Trade(at(10, 31), 89.75, 1, "N"), "target_hit"),
+                                            (Trade(at(11, 5), 96.0, 1, "N"), "killzone_end")])
+def test_plan_made_on_the_print_that_stops_out_the_old_trade_is_still_cancelled(print_, reason):
+    # strat.on_trade arms a new plan, then the same print stops the old long and _exit used to idle the strategy,
+    # so the resting order had no cancel reason left (target / kill zone) and could fill outside the zone.
+    e, j = engine()
+    play(e, Trade(at(10, 1), 99.75, 1, "N"))
+    k, orig = e.strat, e.strat.on_trade
+    stop = e.broker.position.stop
+
+    def arm_on_stop_print(t, day, log):
+        orig(t, day, log)
+        k.state, k._s, k._target, k._kz_end = "armed", -1, 90.0, time(11, 0)
+        k.plan = Plan("short", 100.0, 102.0, 90.0, {"strategy": "keylevel"})
+
+    k.on_trade = arm_on_stop_print
+    e.on_trade(Trade(at(10, 30), stop - 0.25, 1, "N"))
+    k.on_trade = orig
+    assert [x["reason"] for x in j.of("exit")] and e.broker.pending is not None and k.state == "armed"
+    e.on_trade(print_)
+    (c,) = j.of("cancel")
+    assert c["reason"] == reason and e.broker.pending is None
+    e.on_trade(Trade(at(11, 6), 100.25, 1, "N"))
+    assert len(j.of("entry")) == 1  # only the original long
 
 
 # -- real data ----------------------------------------------------------------------------------

@@ -98,7 +98,8 @@ class Engine:
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:
             return
-        self.strat.release()
+        if self.strat.plan is None:  # a plan made on this same print still goes through _checklist, which releases on reject
+            self.strat.release()
         self.day_pnl += closed.pnl
         self.account.balance += closed.pnl
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
