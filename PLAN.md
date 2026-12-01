@@ -76,9 +76,10 @@ Last updated: 2026-12-01
 - [x] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
 
 ### M15: Separate models + confidence model — done when: every model is its own preset file with its own output folder; confidence model (STRATEGY §10, locked) built, tested, reviewed, ready to run — [in progress]
-- [ ] T15.1 Model presets: models/<name>.toml for bounce, break, bounce_trend, break_trend, sweep, mmm, keylevel, confidence; `levels-bot run --model <name> --start --end` writes out/models/<name>/<start>_<end>/ (trades.csv, journal.jsonl, summary.txt), porting out/analysis/model_trades.py into src — files: models/*.toml, src/levels_bot/analysis.py, __init__.py, tests
-- [ ] T15.2 Confidence strategy per §10; engine accepts a per-trade $ risk from the strategy — files: confidence.py, engine.py, config.py, config.default.toml, tests
-- [ ] T15.3 Review; one run on 2026-05-27 → 11-27 once the user says go
+- [x] T15.1 Model presets: models/<name>.toml for bounce, break, bounce_trend, break_trend, sweep, mmm, keylevel, confidence; `levels-bot run --model <name> --start --end` writes out/models/<name>/<start>_<end>/ (trades.csv, journal.jsonl, summary.txt), porting out/analysis/model_trades.py into src — files: models/*.toml, src/levels_bot/analysis.py, __init__.py, tests
+- [x] T15.2 Confidence strategy per §10; engine accepts a per-trade $ risk from the strategy — files: confidence.py, engine.py, config.py, config.default.toml, tests
+- [x] T15.3a Reviewed (2 rounds: sizing slippage, noblow balance) — 0f29aa3
+- [ ] T15.3 One run on 2026-05-27 → 11-27 once the user says go
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -94,6 +95,7 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- tests/test_models.py noblow replay test can't catch a regression (fixture never blows); engine-level test is the real guard
 - Confidence ATR / 15m swings reset daily (RTH prints only), so S is larger and structure absent until ~10:45-13:00
 - Confidence sweep factor ignores event order: a trend through a level within the hour scores as a sweep (flag to trader)
 - Confidence cooldown is keyed on the exit timestamp (the print that releases the order), not the entry
@@ -130,3 +132,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M13: 72-combo in-sample grid 7 pass (all trend with_open + fixed 8/16 pt stop + 1R/2R). One-shot OOS (09-27→11-27, out/oos/): all 7 lose, 3 blown; best in-sample (+$4,610) went 0/7. Sep 27-Nov 27 is now spent for these ideas; only Dec 2026+ is clean
 - 2026-12-01 M14: 5 locked barebone models run once 07-28→11-27 (out/analysis/barebone/): all lose. bounce 17 tr -$2,603; break 11 -$688; bounce_trend 10 -$866; break_trend 6 -$801; sweep 35 tr 71% win -$382 (reward:risk 0.19). Lead found after the fact (not locked): sweep with day move 15 tr 93% win +$424
 - 2026-12-01 Barebone 5 run on all 6 months, trades + journals saved in out/trades/ (normal account and _noblow). No blow-up stop: bounce 51 tr +$99 (PF 1.01, one $1,629 trade); break 17 -$702; bounce_trend 18 -$423; break_trend 11 -$430; sweep 58 tr 69% win -$1,869. Sweep with day move 19/20 won +$652 (both windows). All models: better entry within 30 min on every trade; winners keep 16-39% of the move
+- 2026-12-01 M15 built + reviewed: models/*.toml + `levels-bot run`, confidence model §10 (448 tests). Ready to run on user's go
