@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M7 — ICT primitives
+Current milestone: M8 — Broker and account (M7 waits only on trader sign-off of STRATEGY.md)
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -37,7 +37,7 @@ Last updated: 2026-12-01
 - [x] T7.3 Structure: swings, BOS/MSS, displacement, FVG, OB + mitigation — files: ict.py, tests
 - [x] T7.4 Daily bias score from 1H bars — files: bias.py, tests
 
-### M8: Broker and account — done when: limit entries fill/cancel correctly; balance and blow-up tracked; report shows them — [todo]
+### M8: Broker and account — done when: limit entries fill/cancel correctly; balance and blow-up tracked; report shows them — [in progress]
 - [ ] T8.1 SimBroker limit orders (trade-through fill, cancel) — files: broker.py, types.py, tests
 - [ ] T8.2 Account balance, $400 risk sizing, blow-up stop; bias half-risk — files: engine.py, config, report.py, tests
 
@@ -50,11 +50,12 @@ Last updated: 2026-12-01
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
-- M7 build: 2a0e0c2 (not pushed: push blocked by permission check, user pushes)
+- M7 build: 2a0e0c2 — M7 reviewed: 4e7a912 (2 rounds: displacement FVG may start before the run). Not pushed: push blocked by permission check, user pushes
 
 ## Blockers
 
 ## Deferred
+- ict.order_block search has no floor (caller passes session candles); CandleBuilder accepts float minutes like 2.5 (no caller does)
 - SMT divergence, Silver Bullet, breakers, OTE, NQ: after MMM is measured
 - fetch_rth: quote phase has no retry; partial-stream billing unchecked; hard kill leaves .part files
 - backtest/replay CLI don't skip HALF_DAYS (grid does)
@@ -68,3 +69,4 @@ Last updated: 2026-12-01
 - 2026-12-01 v1 failed grid 2 (0/594 pass, no entry edge); v1 wiped (4478ced); v2 scoped from the trader's ICT notes: intraday Market Maker Model on MES, 5-point bias, $3k/$400 account
 - 2026-12-01 Scope v2 + M7-M10 approved by user
 - 2026-12-01 M7 built: candles.py, ict.py, bias.py (174 tests); in review
+- 2026-12-01 M7 code reviewed clean (4e7a912); STRATEGY.md awaits trader sign-off (§8, 7 questions); M8 started
