@@ -85,8 +85,19 @@ def _init(bars, bars_1m):
     _CTX.update(bars=load(bars).to_df(), bars_1m=load(bars_1m).to_df())
 
 
-def _cfg(w: dict):
-    return load_config(MODELS_DIR / "v3_base.toml", {"strategy": {"v3_fw": [w[f] for f in FACTORS]}})
+# section 13b: each weight set runs under 5 model types; job name = "<type>__<weight set>"
+TYPES = {"mkt": {}, "rt": {"v3_entry": "retest"}, "mkt_htf": {"v3_htf": True},
+         "rt_htf": {"v3_entry": "retest", "v3_htf": True}, "mkt_c40": {"v3_c_min": 0.40}}
+
+
+def jobs() -> dict[str, dict[str, float]]:
+    """The 750 section 13b jobs, name -> weights."""
+    return {f"{t}__{n}": w for t in TYPES for n, w in weight_sets().items()}
+
+
+def _cfg(name: str, w: dict):
+    return load_config(MODELS_DIR / "v3_base.toml",
+                       {"strategy": {"v3_fw": [w[f] for f in FACTORS], **TYPES[name.split("__")[0]]}})
 
 
 def _work(job):
@@ -94,7 +105,7 @@ def _work(job):
     name, w, windows, keep = job
     out = {}
     for win, days in windows.items():
-        rows, ev = replay(_cfg(w), days, _CTX["bars"], bars_1m=_CTX["bars_1m"])
+        rows, ev = replay(_cfg(name, w), days, _CTX["bars"], bars_1m=_CTX["bars_1m"])
         out[win] = stats(rows, ev)
         if keep and win == "all":  # finalists only: the 150 train runs would fill the disk
             d = Path(keep) / name
@@ -153,18 +164,18 @@ def _run_jobs(jobs: list, workers: int, bars, bars_1m, on_result) -> None:
             pool.terminate()
 
 
-def run_sweep(stage, dataset, symbols, start: date, end: date, bars, bars_1m, out, workers=8, top=15, limit=None) -> None:
+def run_sweep(stage, dataset, symbols, start: date, end: date, bars, bars_1m, out, workers=8, top=75, limit=None) -> None:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    sets = weight_sets()
+    sets = jobs()
     days, missing = find_days(dataset, symbols, start, end)
     if not days:
         raise RuntimeError("no cached days in range (run fetch-rth first)")
     train, held = split_days(days)
     print(f"{len(days)} days ({missing} weekdays without a file): train {train[0][0]}..{train[-1][0]} ({len(train)}), "
           f"held-out {held[1][0]}..{held[-1][0]} ({len(held) - 1}, warm-up day {held[0][0]})", flush=True)
-    _check_meta(out, {"days": [str(days[0][0]), str(days[-1][0]), len(days)], "train_frac": TRAIN_FRAC})
-    _write(out / "weights.csv", ["name", *FACTORS], [{"name": n, **w} for n, w in sets.items()])
+    _check_meta(out, {"days": [str(days[0][0]), str(days[-1][0]), len(days)], "train_frac": TRAIN_FRAC, "jobs": len(sets)})
+    _write(out / "weights.csv", ["name", *FACTORS], [{"name": n, **w} for n, w in weight_sets().items()])
     tpath = out / "train.csv"
     tcols = ["name", *FACTORS, *STAT_COLS]
     if stage == "train":

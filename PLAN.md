@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M20 — §13b (750 runs + trade context) being built
+Current milestone: M20 — 750-run sweep running overnight (scripts/overnight_weights.sh)
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -97,7 +97,7 @@ Last updated: 2026-12-02
 ### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [done: htf leads]
 
 ### M20: v3 weight sweep — done when: per-factor weights in v3 (§12 output unchanged by default); 150 weight sets per §13; `levels-bot sweep` train → top 10% → held-out + all; scripts/overnight_weights.sh; tests; user runs it overnight — [in progress]
-- [ ] T20.2 §13b: 5 model types × 150 weights (750), top 75, per-weight robustness count, trade context files — files: sweep_weights.py, __init__.py, scripts/overnight_weights.sh, tests
+- [x] T20.2 §13b: 5 model types × 150 weights (750), top 75 (lead, quick build). Deferred to after the run: per-weight robustness section in report, trade context files (built from finalists' journals + 1m cache, no rerun) — files: sweep_weights.py, __init__.py, scripts/overnight_weights.sh, tests
 - [x] T20.1 per-factor weights + sweep command + overnight script — files: v3.py, config.py, config.default.toml, src/levels_bot/sweep_weights.py (new), __init__.py, scripts/overnight_weights.sh, tests
 
 ## Checkpoints

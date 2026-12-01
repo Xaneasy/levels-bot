@@ -158,7 +158,7 @@ def main(argv=None) -> int:
     sw.add_argument("--dataset", default="GLBX.MDP3")
     sw.add_argument("--out", default="out/sweep")
     sw.add_argument("--workers", type=int, default=8)
-    sw.add_argument("--top", type=int, default=15, help="final stage: how many of the best train sets to run")
+    sw.add_argument("--top", type=int, default=75, help="final stage: how many of the best train sets to run")
     sw.add_argument("--limit", type=int, help=argparse.SUPPRESS)  # smoke/timing runs: only the first N sets
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
     r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")

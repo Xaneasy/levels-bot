@@ -92,14 +92,26 @@ def test_resume_skips_done_rows_and_drops_a_torn_one(tmp_path, monkeypatch):
     monkeypatch.setattr(sw, "_run_jobs", fake_jobs)
     args = ("train", "GLBX.MDP3", ["ES.v.0"], date(2026, 1, 1), date(2026, 1, 10), "b", "m", tmp_path)
     sw.run_sweep(*args, limit=3)
-    assert ran == ["base", "heavy_h1", "heavy_h2"]
+    assert ran == ["mkt__base", "mkt__heavy_h1", "mkt__heavy_h2"]
     assert len((tmp_path / "weights.csv").read_text().splitlines()) == 151
     with open(tmp_path / "train.csv", "a") as f:
-        f.write("heavy_h3,0.1\n")  # torn by a crash
+        f.write("mkt__heavy_h3,0.1\n")  # torn by a crash
     ran.clear()
     sw.run_sweep(*args, limit=5)
-    assert ran == ["heavy_h3", "heavy_l1"]
+    assert ran == ["mkt__heavy_h3", "mkt__heavy_l1"]
     with open(tmp_path / "train.csv", newline="") as f:
-        assert [r["name"] for r in csv.DictReader(f)] == ["base", "heavy_h1", "heavy_h2", "heavy_h3", "heavy_l1"]
+        assert [r["name"] for r in csv.DictReader(f)] == ["mkt__base", "mkt__heavy_h1", "mkt__heavy_h2", "mkt__heavy_h3", "mkt__heavy_l1"]
     with pytest.raises(RuntimeError, match="finish --stage train"):
         sw.run_sweep("final", *args[1:])
+
+
+def test_13b_jobs_are_150_sets_times_5_types_with_the_right_config():
+    j = sw.jobs()
+    assert len(j) == 750 and len(set(j)) == 750
+    w = j["mkt__base"]
+    want = {"mkt": ("market", False, 0.30), "rt": ("retest", False, 0.30), "mkt_htf": ("market", True, 0.30),
+            "rt_htf": ("retest", True, 0.30), "mkt_c40": ("market", False, 0.40)}
+    for t, (entry, htf, cmin) in want.items():
+        st = sw._cfg(f"{t}__base", w).strategy
+        assert (st.v3_entry, st.v3_htf, st.v3_c_min) == (entry, htf, cmin)
+        assert list(st.v3_fw) == [w[f] for f in sw.FACTORS]
