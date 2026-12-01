@@ -32,7 +32,7 @@ class Account:
 class Engine:
     def __init__(self, config: Config, broker: Broker, journal: Journal,
                  bars_1h: pd.DataFrame | None = None, prior_cache: dict | None = None,
-                 account: Account | None = None) -> None:
+                 account: Account | None = None, bars_1m: pd.DataFrame | None = None) -> None:
         self.cfg, self.broker, self.journal, self.bars = config, broker, journal, bars_1h
         self.prior_cache = prior_cache  # clock hour -> prior_levels, shared across engines on the same bars
         self.account = account if account is not None else Account(config.account.start_balance)
@@ -48,7 +48,7 @@ class Engine:
         # the confidence model prices costs in R, so it needs the contract's dollar maths
         slip_usd = config.slippage_ticks * self.inst.tick_size * self.inst.point_value
         extra = ({"point_value": self.inst.point_value, "cost_usd": 2 * self.inst.commission_per_side + slip_usd}
-                 if strat is Confidence else {})
+                 if strat is Confidence else {"bars_1m": bars_1m} if strat is Flip else {})
         self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache, **extra)
         self._reset_day()
 

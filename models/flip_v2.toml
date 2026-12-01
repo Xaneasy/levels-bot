@@ -1,0 +1,12 @@
+# flip v2: section 11 plus the overnight / prior-day seed from ES 1-minute bars (STRATEGY.md section 11b, locked
+# 2026-12-02 before the unseen run). Needs --bars-1m.
+[strategy]
+setup = "flip"
+model = "flip_v2"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+
+[risk]
+max_loss_per_trade = 150

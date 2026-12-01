@@ -47,14 +47,16 @@ def model_config(name: str):
     return load_config(path)
 
 
-def replay(cfg, days, bars_all, noblow=False):
+def replay(cfg, days, bars_all, noblow=False, bars_1m=None):
     """days: [(date, npz, instrument_id)]. Returns (rows, journal events)."""
     i = cfg.instrument
     br = SimBroker(i.tick_size, i.point_value, cfg.slippage_ticks, i.commission_per_side)
     j, acct, cur, prints = J(), Account(cfg.account.start_balance, never_blow=noblow), None, {}
     for d, npz, iid in days:
         if iid != cur:
-            eng = Engine(cfg, br, j, bars_all[bars_all["instrument_id"] == iid], {}, acct)
+            # same-contract 1m bars only: a roll shifts prices, which would fake swings in the seeded series
+            b1 = None if bars_1m is None else bars_1m[bars_1m["instrument_id"] == iid]
+            eng = Engine(cfg, br, j, bars_all[bars_all["instrument_id"] == iid], {}, acct, b1)
             cur, eng.trading = iid, False  # first day of a contract is warm-up only
         else:
             eng.trading = True
@@ -146,13 +148,16 @@ def summary(name, rows):
     return "\n".join(out) + "\n"
 
 
-def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=False, root="out/models", dataset="GLBX.MDP3"):
+def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=False, root="out/models", dataset="GLBX.MDP3",
+              bars_1m=None):
     """Replay one model over cached RTH days; writes trades.csv, journal.jsonl, summary.txt. Returns (summary, dir)."""
     cfg = model_config(name)
+    if cfg.strategy.flip_seed != "off" and not bars_1m:
+        raise RuntimeError(f"model {name!r} needs --bars-1m (cached ES ohlcv-1m .dbn.zst)")
     days, _ = find_days(dataset, list(symbols), start, end)
     if not days:
         raise RuntimeError("no cached days in range (run fetch-rth first)")
-    rows, events = replay(cfg, days, load(bars).to_df(), noblow)
+    rows, events = replay(cfg, days, load(bars).to_df(), noblow, load(bars_1m).to_df() if bars_1m else None)
     out = Path(root) / name / f"{start}_{end}{'_noblow' if noblow else ''}"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "journal.jsonl", "w") as f:  # every event the bot logged, for later analysis

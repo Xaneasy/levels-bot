@@ -75,6 +75,7 @@ conf_w0 = -0.6            # confidence model: neuron bias (all factors at half s
 # confidence model: pessimistic "alone" hit rate of each factor, in order bias, sweep, structure flip, PD array,
 # premium/discount, order flow, room to target (weight = ln(a / (1 - a)); ranges in STRATEGY.md section 10)
 conf_alone = [0.62, 0.58, 0.58, 0.53, 0.53, 0.53, 0.52]
+flip_seed = "off"         # flip model: off (v1) | overnight (v2: seed the 15m series from ES 1m bars, STRATEGY.md 11b)
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

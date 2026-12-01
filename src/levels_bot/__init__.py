@@ -67,9 +67,9 @@ def _rth_cmd(args) -> int:
 def _run_one(job):
     from levels_bot.analysis import run_model
 
-    name, start, end, bars, syms, noblow = job
+    name, start, end, bars, syms, noblow, bars_1m = job
     try:
-        return name, run_model(name, start, end, bars, syms, noblow)[0], None
+        return name, run_model(name, start, end, bars, syms, noblow, bars_1m=bars_1m)[0], None
     except Exception as e:  # one failing model must not hide the others' results under --model all
         return name, None, str(e)
 
@@ -88,7 +88,7 @@ def _run_cmd(args) -> int:
     if args.model != "all" and args.model not in known:
         raise RuntimeError(f"unknown model {args.model!r}; known: {known}")
     syms = tuple(s.strip() for s in args.symbols.split(","))
-    jobs = [(n, start, end, args.bars, syms, args.noblow) for n in names]
+    jobs = [(n, start, end, args.bars, syms, args.noblow, args.bars_1m) for n in names]
     if len(jobs) == 1:
         results = [_run_one(jobs[0])]
     else:
@@ -132,6 +132,7 @@ def main(argv=None) -> int:
     ru.add_argument("--start", required=True, help="YYYY-MM-DD")
     ru.add_argument("--end", required=True, help="YYYY-MM-DD, inclusive; at most 2026-11-27")
     ru.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
+    ru.add_argument("--bars-1m", help="cached ES ohlcv-1m .dbn.zst; required by models with flip_seed (flip_v2)")
     ru.add_argument("--symbols", default="ES.v.0")
     ru.add_argument("--noblow", action="store_true", help="analysis only: same sizing, account never blows")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")

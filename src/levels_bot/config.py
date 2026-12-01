@@ -77,6 +77,7 @@ class StrategyCfg:
     f_cap: float  # max fraction of the account risked per trade
     conf_w0: float  # neuron bias
     conf_alone: list  # 7 pessimistic "alone" hit rates: bias, sweep, flip, pd array, premium/discount, flow, room
+    flip_seed: str  # off | overnight: flip model v2 seeds the 15m series from 1-minute bars (section 11b)
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
@@ -85,7 +86,7 @@ class StrategyCfg:
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
                          ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
-                         ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level"))):
+                         ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
         if not 0 < self.p_min < 1:

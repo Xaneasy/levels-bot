@@ -5,8 +5,9 @@ low (96); it is confirmed only once candle 6 has closed, i.e. on the first print
 """
 
 import math
-from datetime import date
+from datetime import date, datetime, timedelta
 
+import pandas as pd
 import pytest
 
 from levels_bot import grid
@@ -14,7 +15,9 @@ from levels_bot.broker import SimBroker
 from levels_bot.confidence import atr
 from levels_bot.config import load_config
 from levels_bot.engine import Engine, run
-from levels_bot.flip import Flip
+from levels_bot.flip import Flip, seed_window
+from levels_bot.ict import swings
+from levels_bot.sessions import ET
 from levels_bot.types import Trade
 
 from test_engine import FakeJournal, at
@@ -212,3 +215,187 @@ def test_contracts_formula_on_a_tight_stop():
     e._day = DAY
     assert e._enter(Trade(at(13, 50), 111.5, 1, "N"), "long", 108.5, 114.5)
     assert j.of("entry")[0]["qty"] == math.floor(150 / (3 * 5 + 2.5 + 1.5)) == 7
+
+
+# -- T16.1b: gaps in the v1 tests (each pinned by a mutation of flip.py) ------------------------------------------
+
+# two swing highs (110 then the NEWER, lower 108) and two swing lows (95 then the newer, higher 96); confirmed by 14:15
+TWO = [(101, 99, 100), (102, 98.5, 100), (110, 95, 100), (103, 98.5, 100), (102, 99, 100), (104, 99, 100),
+       (108, 96, 100), (105, 98.5, 100), (104, 98.5, 100)]
+T14_15 = 14 * 60 + 15
+
+
+def test_trigger_uses_the_most_recent_swing_not_an_older_higher_one():
+    for flip in (False, True):
+        m, log, (p,) = run_flip(TWO, tail=[(0, 100), (1, 109), (5, 109.5)], flip=flip, start=T14_15)
+        assert p.ctx["swing"] == (92 if flip else 108)  # 109 is below the older 110 and must still trigger
+
+
+def test_opposite_stop_uses_the_most_recent_swing():
+    for flip, entry in ((False, 109.5), (True, 90.5)):
+        m, log, (p,) = run_flip(TWO, tail=[(0, 100), (1, 109), (5, 109.5)], flip=flip, start=T14_15)
+        S = 14  # 2 ticks beyond the newer opposite swing (96 / 104), not the older one (95 / 105 -> 15)
+        d = -1 if flip else 1
+        assert p.stop == entry - d * S and p.target == entry + d * S
+
+
+def test_only_confirmed_swings_count_while_the_right_hand_candle_is_open():
+    # 105 (idx 2) is confirmed; 110 (idx 6) still has candle 8 open at 14:00-14:05, so it is no swing yet. A 5m close
+    # at 108 is beyond 105 and below 110: it triggers on 105 (a bug that counts the open candle would use 110: no trigger)
+    c = [(101, 99, 100), (102, 98.5, 100), (105, 99, 100), (103, 98, 100), (102, 97.5, 100), (104, 98.5, 100),
+         (110, 99, 100), (106, 100, 100)]
+    pts = build(c) + [(14 * 60 + o, p) for o, p in ((0, 100), (1, 108), (5, 108.5))]
+    log, plans = play(mk(), tr(pts))
+    (p,) = plans
+    assert p.ctx["swing"] == 105
+
+
+@pytest.mark.parametrize("end,fires", [((13, 30), True), ((11, 0), False), ((15, 30), False), ((10, 55), True),
+                                       ((15, 25), True)])
+def test_kill_zone_is_judged_on_the_trigger_candle_end(end, fires):
+    # the break 5m candle ends at `end`: 13:25-13:30, 10:50-10:55 and 15:20-15:25 count; 10:55-11:00 and 15:25-15:30 don't
+    shift = end[0] * 60 + end[1] - 5 - T13_45
+    pts = [(mm + shift, p) for mm, p in build(CANDLES)] + [(T13_45 + shift + o, p) for o, p in BREAK_UP]
+    assert bool(play(mk(), tr(pts))[1]) is fires
+
+
+# -- v2 (STRATEGY.md 11b): seeding from 1-minute bars ---------------------------------------------------------------
+
+DAY2 = date(2026, 3, 5)
+
+
+def ts(day, h, m):
+    return pd.Timestamp(datetime(day.year, day.month, day.day, h, m, tzinfo=ET)).tz_convert("UTC")
+
+
+def bars_1m(candles, day=DAY, start=(7, 30), extra=()):
+    """1-minute bars of consecutive 15m candles from `start` (ET): minute 1 prints the high, minute 2 the low."""
+    t0, rows = ts(day, *start), []
+    for k, (hi, lo, mid) in enumerate(candles):
+        for j in range(15):
+            p = hi if j == 1 else lo if j == 2 else mid
+            rows.append((t0 + timedelta(minutes=15 * k + j), mid, max(mid, p), min(mid, p), mid))
+    rows += list(extra)
+    df = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close"]).set_index("ts").sort_index()
+    df["volume"] = 1
+    return df
+
+
+SEED = CANDLES + [(106, 100, 101)]  # eight 15m candles 07:30 -> 09:30
+
+
+def mk2(bars, **kw):
+    return Flip(cfg(flip_seed="overnight", **kw).strategy, 0.25, bars_1m=bars)
+
+
+def open_prints(day=DAY, pts=((0, 100), (1, 111), (5, 111.5))):
+    return [Trade(int(ts(day, 9, 30).value) + o * 60 * 10**9, p, 1, "N") for o, p in pts]
+
+
+def play2(m, trades, day=DAY):
+    log, plans = [], []
+    for t in trades:
+        m.on_trade(t, day, log.append)
+        if m.plan:
+            plans.append(m.plan)
+    return log, plans
+
+
+def test_seed_gives_confirmed_swings_and_atr_at_the_open():
+    m = mk2(bars_1m(SEED))
+    log, _ = play2(m, open_prints()[:1])  # the very first RTH print
+    assert [c.high for c in m.c15[:7]] == [h for h, _, _ in CANDLES]
+    assert len(m.c15) == 8  # the first RTH candle is still open
+    assert {(s.kind, s.price) for s in swings(m.c15)} >= {("high", 110), ("low", 96)}
+    assert atr(m.c15) is not None
+    (e,) = [e for e in log if e["name"] == "seed"]
+    assert e["c15"] == 8 and e["spent"] == 0
+
+
+def test_v2_triggers_at_0935_on_a_seeded_swing():
+    log, (p,) = play2(mk2(bars_1m(SEED)), open_prints())
+    trig = next(e for e in log if e["name"] == "trigger")
+    assert trig["ts_ns"] == int(ts(DAY, 9, 35).value) and p.ctx["swing"] == 110 and p.side == "long"
+    assert p.stop == 111.5 - (111.5 - 95.5)  # structure stop off the seeded swing low
+
+
+def test_v1_ignores_the_bars_and_does_not_trade_at_0935():
+    log, plans = play2(Flip(cfg().strategy, 0.25, bars_1m=bars_1m(SEED)), open_prints())
+    assert not plans and not [e for e in log if e["phase"] == 0]  # flip_seed off: the bars are ignored
+
+
+def test_only_bars_closed_before_the_open_inside_the_window_are_used():
+    prev = DAY - timedelta(days=1)
+    px = lambda d, h, m, v: (ts(d, h, m), v, v, v, v)
+    df = bars_1m([], extra=[px(prev, 9, 29, 500), px(prev, 9, 30, 101), px(DAY, 9, 29, 102), px(DAY, 9, 30, 999)])
+    m = mk2(df)
+    play2(m, open_prints()[:1])
+    assert [c.start_ns for c in m.c15] == [int(ts(prev, 9, 30).value), int(ts(DAY, 9, 15).value)]
+    assert [c.high for c in m.c15] == [101, 102]  # 09:29 today closes at 09:30: in; 09:30 today and 09:29 prev day: out
+
+
+def test_pre_open_5m_close_beyond_a_swing_spends_it_and_never_trades():
+    # the 09:15-09:20 candle closes at 111, above the confirmed 110 swing, before the open
+    m = mk2(bars_1m(CANDLES + [(111, 100, 111)]))
+    log, plans = play2(m, open_prints())
+    assert not plans and not [e for e in log if e["name"] in ("trigger", "entry")]
+    assert [e for e in log if e["name"] == "seed"][0]["spent"] == 1
+
+
+def test_seed_judges_each_close_against_the_swings_confirmed_at_that_time():
+    # candle 6 exceeds 110, so swing 4 is never confirmed; its close at 111 must not spend anything
+    m = mk2(bars_1m(CANDLES[:6] + [(111, 100, 111), (106, 100, 101)]))
+    log, plans = play2(m, open_prints())
+    assert [e for e in log if e["name"] == "seed"][0]["spent"] == 0 and not plans
+
+
+def test_day_reset_rebuilds_the_seed_and_leaks_nothing():
+    m = mk2(pd.concat([bars_1m(CANDLES + [(111, 100, 111)]), bars_1m(SEED, DAY2)]))
+    assert not play2(m, open_prints())[1]  # day 1: swing spent pre-open
+    m.reset()
+    log, (p,) = play2(m, open_prints(DAY2), DAY2)
+    assert p.ctx["swing"] == 110 and m._spent == {("high", m.c15[4].start_ns)}
+    assert len(m.c15) == 8 and m.c15[0].start_ns == int(ts(DAY2, 7, 30).value)
+
+
+@pytest.mark.parametrize("bars", [None, bars_1m(SEED, DAY2)])  # no frame at all / none inside today's window
+def test_missing_1m_data_falls_back_to_v1_and_says_so(bars):
+    m = mk2(bars)
+    pts = build(CANDLES) + [(T13_45 + o, p) for o, p in BREAK_UP]
+    log, plans = play2(m, tr(pts))
+    assert len(plans) == 1 and plans[0].ctx["swing"] == 110  # exactly the v1 outcome
+    (e,) = [e for e in log if e["name"] == "seed_missing"]
+    assert e["reason"] == "no_1m_bars"
+
+
+def test_seed_window_skips_the_weekend():
+    lo, hi = seed_window(date(2026, 3, 9))  # Monday
+    assert (lo, hi) == (ts(date(2026, 3, 6), 9, 30), ts(date(2026, 3, 9), 9, 30))  # Friday (EST) -> Monday (EDT)
+
+
+def test_flip_v2_model_loads_and_the_engine_trades_the_seed():
+    c = load_config(grid.MODELS_DIR / "flip_v2.toml")
+    assert (c.strategy.setup, c.strategy.flip_seed) == ("flip", "overnight")
+    assert load_config(grid.MODELS_DIR / "flip.toml").strategy.flip_seed == "off"
+    j = FakeJournal()
+    e = Engine(c, SimBroker(0.25, 5, 1, 0.75), j, None, bars_1m=bars_1m(SEED))
+    for t in open_prints():
+        e.on_trade(t)
+    (entry,) = j.of("entry")
+    assert entry["side"] == "long" and entry["stop"] == 95.5
+    assert j.of("phase")[0]["name"] == "seed"
+
+
+def test_run_model_requires_bars_1m_for_a_seeded_model():
+    from levels_bot import analysis
+    with pytest.raises(RuntimeError, match="--bars-1m"):
+        analysis.run_model("flip_v2", DAY, DAY, "unused.dbn.zst")
+
+
+def test_seed_judges_each_close_only_against_swings_confirmed_by_then():
+    # 105 (idx 2) is confirmed when idx 5 closes at 107 (beyond it): spent. The 110 swing (idx 6) is not known yet
+    # then; judging against the final swings instead would find 110 and spend nothing
+    c = [(101, 99, 100), (102, 98.5, 100), (105, 99, 100), (103, 98, 100), (102, 97.5, 100), (108, 100, 107),
+         (110, 99, 100), (106, 100, 100), (104, 99, 100)]
+    log, plans = play2(mk2(bars_1m(c, start=(7, 15))), open_prints()[:1])
+    assert [e for e in log if e["name"] == "seed"][0]["spent"] == 1
