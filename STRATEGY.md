@@ -330,7 +330,7 @@ Test protocol: v1 and v2 each run ONCE on the unseen 2025-11-24 → 2026-05-26 d
 
 ---
 
-## 12. v3: top-down confidence on the structure flip (DRAFT 2026-12-02, lead; user/trader sign-off before lock)
+## 12. v3: top-down confidence on the structure flip (locked 2026-12-02, signed off by user)
 
 Purpose (user 2026-12-02): rules only, nothing fitted. Read the big picture first (weekly/daily bias, pre-market move, overnight consolidation), then the 15m/5m price action, then the Key Trading Points methods; trade only when they agree. 5 small variations of one base show which direction to focus on. Run on the year we own (seen data: exploratory, ranks directions); the winning direction is confirmed later on fresh data.
 
@@ -370,4 +370,4 @@ Trade when C ≥ c_min. (Why a weighted score and not §10's logistic: §10's p 
 | v3_premarket | weights H 0.60, L 0.25, K 0.15 |
 
 ### Reading the results (user 2026-12-02)
-Never blown, expectancy > 0 after costs, PF ≥ 1.3, win rate ≥ 55% [lead: question, see below]. No minimum trade count; under 15 trades is flagged "too few to trust yet". Every trigger is journalled with all 9 strengths and C, fired or not.
+Never blown, expectancy > 0 after costs, PF ≥ 1.3. No win-rate rule (user: a 20% win rate is fine if the wins are big enough). No minimum trade count; under 15 trades is flagged "too few to trust yet". Every trigger is journalled with all 9 strengths and C, fired or not.
