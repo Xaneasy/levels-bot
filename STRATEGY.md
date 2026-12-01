@@ -1,4 +1,4 @@
-# levels-bot v2 strategy: intraday Market Maker Model
+# levels-bot v2 strategy: Market Maker Model + key-level 30m close
 
 Source: the trader's ICT notes ("Key Trading Points.md", chapters 01–17). This file turns them into rules
 a program can follow. Every number here is a config default the grid or the trader can change.
@@ -15,34 +15,38 @@ Long setup = Market Maker Buy Model. Short = Market Maker Sell Model: the same r
 
 | What | From | Used for |
 |---|---|---|
-| 1m / 5m / 15m candles | built from the cached trades, clock-aligned in ET | 5m: sweep, structure flip, displacement, FVG, OB. 1m: entry fills |
-| 1H candles | cached ES.FUT 1H bars (all 24 hours) | overnight range, consolidation range |
-| 4H / daily / weekly | 1H resampled; the trading day starts 18:00 ET | targets, daily bias |
+| 1m / 5m / 15m / 30m candles | built from the cached trades, clock-aligned in ET; each carries aggressive buy and sell volume | 15m: swings. 5m: sweep, displacement, FVG, OB. 30m: key-level close |
+| 1H candles | cached ES.FUT 1H bars (all 24 hours) | consolidation range, key-level targets |
+| 4H / daily / weekly / monthly | 1H resampled; the trading day starts 18:00 ET | targets, daily bias, key levels |
 
 Instrument: **MES** (same prices as ES, $5 a point, $0.75 commission per side). **[lead]**
 
-Trades are only cached for regular hours (9:30–16:00 ET), so entries happen only then.
+Trades are only cached for regular hours (9:30–16:00 ET), so entries happen only then. User 2026-12-01: stay RTH-only (no full-session or book data purchase).
+
+**Order flow ("DOM")** [user 2026-12-01]: the trader's "DOM" is measured as the **aggressor ratio**: aggressive buy volume ÷ aggressive sell volume (or the inverse for shorts) over the candles in question, from the trades' aggressor side. Threshold is a grid option: **1.5** or **2.0**. A real resting book (MBP-10) is not used.
 
 ---
 
 ## 2. Building blocks
 
 ### 2.1 Swing high / swing low [doc]
-- Swing high: a candle whose high is higher than the high of the **2** candles on each side. Swing low: the mirror. **[lead]** The doc says "both sides" and "significant swings only", so 2 each side, not 1.
+- Swing high: a **15m** candle whose high is higher than the high of the **2** candles on each side. Swing low: the mirror. [trader 8a.1: swings on 15m]
 - A swing is only known once the 2 candles after it have closed.
 
 ### 2.2 Break of structure and structure flip (MSS) [doc]
 - Break of structure (BOS): a candle **closes** beyond the most recent swing in the direction of the trend. A wick doesn't count.
-- Structure flip (MSS / change of character): the **first** close beyond the most recent swing *against* the current direction. For a long: the first 5m close above the most recent 5m swing high (the last lower high).
+- Structure flip (MSS / change of character): the **first** close beyond the most recent swing *against* the current direction. For a long: the first 5m close above the most recent 15m swing high (the last lower high).
 - An MSS only counts if a displacement made it (2.3). An MSS without displacement means no trade. [doc]
 
 ### 2.3 Displacement [doc]
-All three must hold, on 5m candles:
-1. 3 or more candles in a row in the same direction (close > open for up). [doc]
+All must hold, on 5m candles:
+1. 3 or more candles in a row in the same direction (close > open for up). [trader 2026-12-01: "3 candles of 5 minutes as confirmation"]
 2. Each candle's body is at least **70%** of its high–low range. [doc]
 3. The run leaves at least one fair value gap (2.4). [doc] The gap's first candle (C1) may be the candle just before the run, as in the classic order block → displacement picture.
 
-Plus one **[lead]** rule for "bodies significantly larger than recent candles": the average body of the run is at least **1.5×** the average body of the 20 candles before it.
+4. Order flow: the run's aggressor ratio in its direction is at least the grid threshold (1.5 or 2.0). [trader 8a.1]
+
+The old "average body ≥ 1.5× the previous 20 candles" rule is **dropped** (trader: too strict).
 
 ### 2.4 Fair value gap (FVG) [doc]
 - Bullish: in three candles C1, C2, C3, the low of C3 is above the high of C1. Zone = C1 high to C3 low.
@@ -87,13 +91,12 @@ Grid option: require |score| ≥ 4 (strong only) or ≥ 2 (strong and moderate).
 ## 4. The Market Maker setup (long; short is the mirror) [doc ch. 09]
 
 ### Phase 1: range (consolidation)
-Grid option, one of:
-- **Overnight range:** high and low of the 1H bars from 18:00 ET the evening before up to 09:00 ET. [lead] It stops at 09:00 because only hourly bars exist before 9:30.
+- The overnight range is **dropped** (trader 8a.4; user chose RTH-only).
 - **Recent 1H consolidation:** high and low of the last **3** completed 1H bars, used only if that range is no wider than **1.5×** the average 1H bar range of the last 24 bars, so it is a real sideways range. **[lead]** Recomputed each hour.
 
 ### Phase 2: sweep of the range low
 - During regular hours, price trades at least 1 tick **below** the range low. [doc]
-- It's a sweep, not a breakdown, only if a 5m candle closes back **above** the range low within **3** candles (15 minutes) of the first pierce. **[lead]** Otherwise the setup is off for that side of the range today.
+- It's a sweep, not a breakdown, only if a 5m candle closes back **above** the range low, inside the same kill zone, and that reclaim candle's aggressor ratio (buy ÷ sell) is at least the grid threshold. [trader 8a.3: "depends on DOM"; numbers are lead's] Otherwise the setup is off for that side of the range today.
 - Sweep low = the lowest price from the pierce until the MSS.
 
 ### Phase 3: structure flip with displacement
@@ -106,6 +109,7 @@ Grid option, one of:
 - The CE must sit in the **lower half** of the move from the sweep low to the displacement high (buy in discount). [doc] Otherwise skip.
 - Fill rule: filled only when a trade prints **below** the limit price (traded through), because a touch may not reach the back of the queue.
 - Cancel the order if: the kill zone ends; price reaches the target first; a 5m candle closes below the zone's far edge; or price trades below the sweep low.
+- In the sim only the first two can fire: price must trade through the limit to reach the zone's far edge or the sweep low, which fills it first. A real resting limit behaves the same. [user 2026-12-01: accepted]
 
 ### Stop
 - **2 ticks below the sweep low.** [doc] says "below the sweep low"; the 2-tick buffer is **[lead]**.
@@ -113,7 +117,7 @@ Grid option, one of:
 ### Phase 5: target
 Grid option, one of:
 - **Other side of the range:** the range high. [doc T1]
-- **Recent 4H high:** the nearest high above the entry among the last **6** completed 4H bars (about one day). **[lead]** This is the trader's "recent 4H highs or lows". If none is above the entry, there is no trade.
+- **Nearest 4H high, else previous session high:** the nearest high above the entry among the completed 4H bars of the current trading day (from 18:00 ET); if none is above the entry, the previous session's high; if that is not above the entry either, no trade. [trader 8a.5]
 
 Reward-to-risk check: (target − entry) ÷ (entry − stop) must be at least **2.0**, or there is no trade. [doc]
 
@@ -123,6 +127,32 @@ Reward-to-risk check: (target − entry) ÷ (entry − stop) must be at least **
   - NY PM: **13:30–15:30 ET**
 - Grid option: AM only, or AM and PM.
 - Each side of a range can be traded once per day. **[lead]**
+
+---
+
+## 4b. Key-level 30m-close setup [trader 8b, user 2026-12-01: runs alongside MMM]
+
+Priority from the trader: great entries.
+
+### Levels
+From the 1H bars, refreshed at each 30m close:
+- **4H:** high and low of each completed 4H bar of the current and previous trading day.
+- **Week / month:** previous week's and previous month's high, low and mid (50%).
+- Grid option: 4H only · week/month only · all.
+
+### Trigger
+- **Hit:** a trade prints within 1 tick of a level. **[lead]**
+- Within the next **2** 30m candles **[lead]**, a 30m candle closes:
+  - back on the near side → **respected** (reversal: long off a level hit from above, short off one hit from below), or
+  - at least 1 tick beyond it → **disrespected** (continuation in the direction of travel).
+- Order flow: that 30m candle's aggressor ratio in the trade's direction ≥ grid threshold.
+
+### Entry, stop, target
+- **Limit at the level** once the 30m candle closes (retest entry). [user 2026-12-01] Same trade-through fill rule as MMM. Cancel at kill-zone end or if price reaches the target first.
+- **Stop:** 2 ticks beyond the trigger 30m candle's extreme. **[lead]**
+- **Target:** the nearest 1H swing high (long) / low (short) beyond the entry, over the last 24 1H bars. [trader 8b reads "opposite side 1 hour high" / "ongoing side 1 hour low"; lead reads both as the next 1H swing in the trade's direction]
+- Reward-to-risk ≥ 2.0, else no trade. Kill zones, sizing, daily limits and account: as MMM (§5).
+- Each level can trigger once per day.
 
 ---
 
@@ -141,17 +171,26 @@ Reward-to-risk check: (target − entry) ÷ (entry − stop) must be at least **
 
 ---
 
-## 6. Grid (32 combos)
+## 6. Grids
 
+### MMM (32 combos)
 | Setting | Options |
 |---|---|
-| Range | overnight · recent 1H consolidation |
-| Target | other side of range · recent 4H high/low |
+| Order flow threshold | 1.5 · 2.0 |
+| Target | other side of range · nearest 4H / previous session high/low |
 | Entry zone | FVG CE · OB CE |
 | Bias strictness | \|score\| ≥ 4 · \|score\| ≥ 2 |
 | Kill zones | AM only · AM + PM |
 
-## 7. Pass rules (fixed before the grid runs)
+### Key-level (24 combos)
+| Setting | Options |
+|---|---|
+| Level set | 4H · week/month · all |
+| Order flow threshold | 1.5 · 2.0 |
+| Bias filter | off · \|score\| ≥ 2 |
+| Kill zones | AM only · AM + PM |
+
+## 7. Pass rules (fixed before the grid runs; confirmed by user 2026-12-01)
 Judged on in-sample data (2026-05-27 → 09-26) only:
 1. The account never blows up.
 2. Expectancy > $0 per trade after costs.
@@ -162,7 +201,7 @@ Combos that pass are checked once on 2026-09-27 → 11-27. The final yes/no uses
 
 ---
 
-## 8. Questions for the trader
+## 8. Questions for the trader (answered 2026-12-01, see 8a; still to check: every [lead] item, especially §4b)
 1. Swing = 2 candles each side on 5m. Is that what "significant" means to you, or do you read swings on 15m?
 2. Displacement bodies 1.5× the recent average: too strict or too loose?
 3. Sweep must close back inside within 15 minutes: does that match what you see?
