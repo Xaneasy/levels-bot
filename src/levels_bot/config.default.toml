@@ -35,7 +35,7 @@ commission_per_side = 0.75
 
 [strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
 setup = "mmm"             # mmm | keylevel (section 4b)
-flow_min = 1.5            # aggressor buy:sell ratio (inverse for shorts) for displacement and sweep reclaim; grid: 1.5 | 2.0
+flow_min = 1.23           # aggressor buy:sell ratio (inverse for shorts); 0 = off. MMM (5m): top 10% of real candles = 1.23; key-level (30m): 1.10
 target = "range"          # range | 4h_session
 zone = "fvg"              # fvg | ob
 bias_min = 2              # 2 (strong and moderate) | 4 (strong only) | 0 (off: key-level only, any side, full risk)

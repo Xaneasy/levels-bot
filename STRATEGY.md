@@ -23,7 +23,7 @@ Instrument: **MES** (same prices as ES, $5 a point, $0.75 commission per side). 
 
 Trades are only cached for regular hours (9:30–16:00 ET), so entries happen only then. User 2026-12-01: stay RTH-only (no full-session or book data purchase).
 
-**Order flow ("DOM")** [user 2026-12-01]: the trader's "DOM" is measured as the **aggressor ratio**: aggressive buy volume ÷ aggressive sell volume (or the inverse for shorts) over the candles in question, from the trades' aggressor side. Threshold is a grid option: **1.5** or **2.0**. A real resting book (MBP-10) is not used.
+**Order flow ("DOM")** [user 2026-12-01]: the trader's "DOM" is measured as the **aggressor ratio**: aggressive buy volume ÷ aggressive sell volume (or the inverse for shorts) over the candles in question, from the trades' aggressor side. Threshold is a grid option: **off** or the **top 10%** of real candles (measured 2026-12-01 on 40 in-sample days: 5m median 1.08, top 10% 1.23; 30m median 1.04, top 10% 1.10). The first guesses, 1.5 and 2.0, were reached by 0.8% / 0.1% of 5m and 0% of 30m candles, so they blocked every trade. A real resting book (MBP-10) is not used.
 
 ---
 
@@ -177,7 +177,7 @@ From the 1H bars, refreshed at each 30m close:
 ### MMM (32 combos)
 | Setting | Options |
 |---|---|
-| Order flow threshold | 1.5 · 2.0 |
+| Order flow threshold | off · 1.23 (5m top 10%) |
 | Target | other side of range · nearest 4H / previous session high/low |
 | Entry zone | FVG CE · OB CE |
 | Bias strictness | \|score\| ≥ 4 · \|score\| ≥ 2 |
@@ -187,7 +187,7 @@ From the 1H bars, refreshed at each 30m close:
 | Setting | Options |
 |---|---|
 | Level set | 4H · week/month · all |
-| Order flow threshold | 1.5 · 2.0 |
+| Order flow threshold | off · 1.10 (30m top 10%) |
 | Bias filter | off · \|score\| ≥ 2 |
 | Kill zones | AM only · AM + PM |
 

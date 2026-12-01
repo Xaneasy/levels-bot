@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M11 — Key-level strategy (in review)
+Current milestone: M12 — Grids and results (user runs grids)
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -52,15 +52,17 @@ Last updated: 2026-12-01
 - [x] T10.3 Review round 2 High: test that _flip's displacement uses cfg.flow_min (in-gap ratio, 1.5 → mss, 2.0 → none) — files: tests/test_mmm.py (after M11 coder finishes)
 - [x] T10.2 MMM: 15m swings for MSS, displacement + flow, reclaim + flow, drop overnight range, target per §4 Phase 5; grid axes per §6 — files: mmm.py, grid.py, config.default.toml, tests
 
-### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [in progress]
+### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [done]
 - [x] T11.1 keylevel.py strategy + config + engine hook — files: keylevel.py, levels.py?, engine.py, config, tests
 
 ### M12: Grids and results — done when: `levels-bot grid --strategy mmm|keylevel` writes results.csv with pass columns; user runs both; results page shows each combo vs pass rules — [todo]
-- [ ] T12.1 Key-level grid (24 combos) + --strategy flag — files: grid.py, cli, tests
+- [x] T12.1 Key-level grid (24 combos) + --strategy flag — files: grid.py, cli, tests
 - [ ] T12.2 User runs both grids (in-sample only); lead builds results page
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
+- M11 build: 730e0ff — reviewed: 60bba9d (3 rounds: strategy stuck armed, close-on-level waits, same-print release race)
+- M12 grid: see Log
 - M10 build: da4c4e9 — review fixes: 0fce912
 - old M10 grid build: 0dd526d — reviewed: 5fd7978 (resume meta check, memo test)
 - M9 build: 17f90da — M9 reviewed: 360797b (1 round: kill-zone cancel before fill, CE snap direction)
@@ -97,3 +99,4 @@ Last updated: 2026-12-01
 - 2026-12-01 Trader answered §8 + added key-level 30m-close notes (STRATEGY.md §8a-8c); phase back to scope; questions in Blockers
 - 2026-12-01 Re-scoped: key-level setup alongside MMM, aggressor ratio as DOM, RTH-only, limit retest, displacement = 3x5m + flow, pass rules confirmed; M10-M12 re-planned
 - 2026-12-01 M10 done: MMM on 15m swings + aggressor-ratio flow, consolidation range, session 4H target (292 tests); M11 built 730e0ff, in review
+- 2026-12-01 M11 done (318 tests). Real flow ratios ~1.0-1.2 so 1.5/2.0 blocked every trade; user chose flow axis off vs top-10% (5m 1.23, 30m 1.10). 20-day check: key-level flow-off 12 trades, MMM ranges rare

@@ -54,3 +54,11 @@ def test_keylevel_options_validated():
 def test_bias_filter_off_only_for_keylevel():
     with pytest.raises(ValueError, match="bias_min 0"):
         load_config(None, {"strategy": {"setup": "mmm", "bias_min": 0}})
+
+
+def test_flow_min_is_off_or_a_ratio_of_at_least_one():
+    for ok in (0.0, 1.0, 1.1, 1.23):
+        assert load_config(None, {"strategy": {"flow_min": ok}}).strategy.flow_min == ok
+    for bad in (0.5, -1.0):
+        with pytest.raises(ValueError, match="flow_min"):
+            load_config(None, {"strategy": {"flow_min": bad}})

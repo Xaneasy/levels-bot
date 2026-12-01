@@ -39,7 +39,7 @@ class GridCfg:
 class StrategyCfg:
     """STRATEGY.md section 6 grid options, then the numeric rule parameters (section 2-5)."""
     setup: str  # mmm | keylevel: which strategy the engine runs
-    flow_min: float  # 1.5 | 2.0
+    flow_min: float  # 0 = filter off, else a ratio >= 1.0 (grid uses each candle size's top-10% ratio)
     target: str  # range | 4h_session
     zone: str  # fvg | ob
     bias_min: int  # 2 | 4 (0 = bias filter off, key-level only)
@@ -69,7 +69,9 @@ class StrategyCfg:
     kl_target_bars: int  # completed 1H bars searched for the target swing
 
     def __post_init__(self) -> None:
-        for name, ok in (("flow_min", (1.5, 2.0)), ("target", ("range", "4h_session")),
+        if not (self.flow_min == 0 or self.flow_min >= 1.0):
+            raise ValueError(f"strategy.flow_min must be 0 (off) or >= 1.0, got {self.flow_min!r}")
+        for name, ok in (("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
                          ("setup", ("mmm", "keylevel")), ("kl_levels", ("4h", "wm", "all"))):
             if getattr(self, name) not in ok:
