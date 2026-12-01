@@ -27,8 +27,8 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
 def test_grid_axes_per_strategy():
     mmm, kl = grid.grid_for("mmm"), grid.grid_for("keylevel")
     for combos, n, keys in ((mmm, 32, ("setup", "flow_min", "target", "zone", "bias_min", "killzones")),
-                            (kl, 72, ("setup", "kl_levels", "flow_min", "bias_min", "killzones",
-                                  "kl_trend", "kl_flip", "kl_stop", "kl_target"))):
+                            (kl, 36, ("setup", "kl_levels", "flow_min", "bias_min", "killzones",
+                                  "kl_trend", "kl_stop", "kl_target"))):
         flat = [grid._key(grid._flat(c)) for c in combos]
         assert len(flat) == len(set(flat)) == n
         assert {k for c in combos for k in grid._flat(c)} == {f"strategy.{k}" for k in keys}
@@ -36,6 +36,21 @@ def test_grid_axes_per_strategy():
             load_config(None, c)  # every combo passes config validation
     assert {c["strategy"]["setup"] for c in mmm} == {"mmm"} and {c["strategy"]["setup"] for c in kl} == {"keylevel"}
     assert {c["strategy"]["bias_min"] for c in kl} == {0}
+
+
+def test_barebone_grid_is_exactly_the_five_locked_models():
+    combos = grid.grid_for("barebone")
+    cfgs = [load_config(None, c).strategy for c in combos]  # all valid
+    assert len({tuple(grid._flat(c)) for c in combos}) == 1  # one results.csv header
+    got = [(s.model, s.setup, s.kl_side, s.kl_trend) for s in cfgs]
+    assert got == [("bounce", "keylevel", "respected", "off"), ("break", "keylevel", "disrespected", "off"),
+                   ("bounce_trend", "keylevel", "respected", "with_open"),
+                   ("break_trend", "keylevel", "disrespected", "with_open"), ("sweep", "sweep", "both", "off")]
+    for s in cfgs:
+        assert (s.kl_levels, s.kl_stop, s.kl_target, s.flow_min, s.bias_min, s.killzones) == ("d4h", "8", "level", 0, 0, "ampm")
+    cfg = load_config(None, combos[0])  # common risk/account settings stay at the locked defaults
+    assert (cfg.account.start_balance, cfg.risk.max_loss_per_trade, cfg.risk.max_trades_per_day,
+            cfg.risk.max_daily_loss, cfg.flatten.strftime("%H:%M")) == (3000, 400, 2, 800, "15:55")
 
 
 def test_cli_strategy_flag(monkeypatch, capsys):
@@ -47,6 +62,7 @@ def test_cli_strategy_flag(monkeypatch, capsys):
     base = ["grid", "--symbols", "ES.v.0", "--start", "2026-05-27", "--end", "2026-09-26", "--bars", "b", "--split", "2026-09-27"]
     assert main(base) == 0 and seen == {"out": "out/grid-mmm", "strategy": "mmm"}
     assert main(base + ["--strategy", "keylevel"]) == 0 and seen == {"out": "out/grid-keylevel", "strategy": "keylevel"}
+    assert main(base + ["--strategy", "barebone"]) == 0 and seen == {"out": "out/grid-barebone", "strategy": "barebone"}
     with pytest.raises(SystemExit):
         main(base + ["--strategy", "nope"])
     assert main(base[:6] + ["2026-12-01"] + base[7:]) == 1  # past the holdout boundary

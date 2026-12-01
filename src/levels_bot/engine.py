@@ -11,6 +11,7 @@ from .config import Config
 from .keylevel import KeyLevel
 from .levels import prior_levels, rth_levels
 from .mmm import MMM
+from .sweep import Sweep
 from .sessions import ET, is_rth, trading_day
 from .types import Broker, ClosedTrade, Journal, Order, Trade
 
@@ -40,9 +41,8 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        strat = KeyLevel if config.strategy.setup == "keylevel" else MMM
-        extra = (config.slippage_ticks,) if strat is KeyLevel else ()  # KeyLevel plans flips from the real fill
-        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache, *extra)
+        strat = {"keylevel": KeyLevel, "sweep": Sweep}.get(config.strategy.setup, MMM)
+        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
         self._reset_day()
 
     def _reset_day(self) -> None:

@@ -88,7 +88,7 @@ def main(argv=None) -> int:
     g.add_argument("--end", required=True)
     g.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
     g.add_argument("--split", required=True, help="YYYY-MM-DD: before = in-sample, from = out-of-sample")
-    g.add_argument("--strategy", choices=("mmm", "keylevel"), default="mmm")
+    g.add_argument("--strategy", choices=("mmm", "keylevel", "barebone"), default="mmm")
     g.add_argument("--out", help="default out/grid-<strategy>")
     g.add_argument("--workers", type=int)
     g.add_argument("--limit", type=int, help="only the first N combos (smoke run)")

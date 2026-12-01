@@ -27,7 +27,7 @@ _HOUR = pd.Timedelta(hours=1)
 @dataclass
 class Plan:
     side: str
-    limit: float
+    limit: float | None  # None = market entry
     stop: float
     target: float
     ctx: dict

@@ -34,7 +34,8 @@ commission_per_side = 0.75
 
 
 [strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
-setup = "mmm"             # mmm | keylevel (section 4b)
+setup = "mmm"             # mmm | keylevel (section 4b) | sweep (section 9)
+model = ""                # label only: the barebone grid names each model here so results.csv shows it
 flow_min = 1.23           # aggressor buy:sell ratio (inverse for shorts); 0 = off. MMM (5m): top 10% of real candles = 1.23; key-level (30m): 1.10
 target = "range"          # range | 4h_session
 zone = "fvg"              # fvg | ob
@@ -59,14 +60,14 @@ min_rr = 2.0
 consol_bars = 3
 consol_max_mult = 1.5
 consol_avg_bars = 24
-kl_levels = "all"         # key-level setup: 4h | wm | all
+kl_levels = "all"         # key-level setup: 4h | wm | all | d4h (prior day high/low + 4H)
 kl_hit_ticks = 1          # a print within this many ticks of a level is a hit
 kl_confirm_bars = 2       # 30m candles (hit candle included) to close respected / disrespected
 kl_target_bars = 24       # completed 1H bars searched for the target swing
 kl_trend = "off"          # off | with_open: only trade the side of the move since the 09:30 open
-kl_flip = false           # true: enter the opposite side at market when price trades through the level
+kl_side = "both"          # both | respected (bounces only) | disrespected (breaks only)
 kl_stop = "candle"        # candle | "8" | "16": trigger-candle extreme, or fixed points from the entry
-kl_target = "swing"       # swing (1H swing, min_rr applies) | "1R" | "2R" (multiple of the stop distance)
+kl_target = "swing"       # swing (1H swing, min_rr applies) | "1R" | "2R" (multiple of the stop distance) | "level" (2 ticks before the next key level >= 4 ticks away)
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

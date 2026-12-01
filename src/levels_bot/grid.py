@@ -31,19 +31,30 @@ _AXES: dict[str, dict[str, tuple]] = {
         "strategy.bias_min": (2, 4),
         "strategy.killzones": ("am", "ampm"),
     },
-    "keylevel": {  # 2*2*3*3*2 = 72 combos; bias_min 0 (filter off) is only valid for keylevel
+    "keylevel": {  # 2*3*3*2 = 36 combos; bias_min 0 (filter off) is only valid for keylevel
         "strategy.setup": ("keylevel",),
         "strategy.kl_levels": ("4h",),
         "strategy.flow_min": (0.0,),
         "strategy.bias_min": (0,),
         "strategy.kl_trend": ("off", "with_open"),
-        "strategy.kl_flip": (False, True),
         "strategy.kl_stop": ("candle", "8", "16"),
         "strategy.kl_target": ("swing", "1R", "2R"),
         "strategy.killzones": ("am", "ampm"),
     },
 }
-STRATEGIES = tuple(_AXES)
+# The 5 locked barebone models (PLAN.md M14, STRATEGY.md section 9): fixed combos, not a product of axes.
+_COMMON = {"strategy.setup": "keylevel", "strategy.kl_levels": "d4h", "strategy.kl_trend": "off",
+           "strategy.kl_stop": "8", "strategy.kl_target": "level", "strategy.flow_min": 0.0,
+           "strategy.bias_min": 0, "strategy.killzones": "ampm"}
+_BAREBONE = [
+    {**_COMMON, "strategy.model": "bounce", "strategy.kl_side": "respected"},
+    {**_COMMON, "strategy.model": "break", "strategy.kl_side": "disrespected"},
+    {**_COMMON, "strategy.model": "bounce_trend", "strategy.kl_side": "respected", "strategy.kl_trend": "with_open"},
+    {**_COMMON, "strategy.model": "break_trend", "strategy.kl_side": "disrespected", "strategy.kl_trend": "with_open"},
+    # same keys as the others (one results.csv header); the kl_* values are inert for the sweep except levels = d4h
+    {**_COMMON, "strategy.model": "sweep", "strategy.setup": "sweep", "strategy.kl_side": "both"},
+]
+STRATEGIES = (*_AXES, "barebone")
 
 
 def _nest(flat: dict) -> dict:
@@ -58,6 +69,8 @@ def _nest(flat: dict) -> dict:
 
 
 def grid_for(strategy: str) -> list[dict]:
+    if strategy == "barebone":
+        return [_nest(c) for c in _BAREBONE]
     axes = _AXES[strategy]
     return [_nest(dict(zip(axes, vals))) for vals in itertools.product(*axes.values())]
 

@@ -155,13 +155,13 @@ From the 1H bars, refreshed at each 30m close:
 - Reward-to-risk ≥ 2.0, else no trade. Kill zones, sizing, daily limits and account: as MMM (§5).
 - Each level can trigger once per day.
 
-### Options (M13, grid dimensions; defaults reproduce the rules above)
-- **Trend `with_open`:** only trade a side that agrees with the day's first RTH print (long above it, short below). Judged on the side actually traded, after any flip. [user 2026-12-01]
-- **Flip:** instead of the limit, wait for a print strictly through the level (the original limit would have filled) and enter the opposite side **at market** (+1 tick slippage). [user 2026-12-01]
-- **Stop `8` / `16`:** fixed 8 or 16 points from the entry instead of the candle extreme. For a flip, "entry" is the expected fill (through print +- slippage), not the level. [user 2026-12-01; fill reference lead]
-- **Target `1R` / `2R`:** 1 or 2 times the stop distance instead of the swing (no min R:R check). Measured from the same fill; with the candle stop, the distance is fill to candle stop. [user 2026-12-01; fill reference lead]
-- **Flip cancel barrier:** the original (unflipped) setup's own target, measured from the original limit, so a flipped trade is the original reversed: the original would have been cancelled there too. If the original has no target there is no price barrier; kill-zone end still cancels. [lead]
-- If the stop is not beyond the fill, no swing target exists, or the swing R:R is under 2.0 at the fill, the flip is skipped (journalled `stop` / `no_target` / `rr`). [lead]
+### Options (M13/M14, grid dimensions; defaults reproduce the rules above)
+- **Levels `d4h`:** the prior trading day's high/low (18:00-18:00 ET, from 1H bars closed by now) plus the 4H levels. [M14]
+- **Side `respected` / `disrespected`:** trade only bounces or only breaks; the other kind is skipped (`side`). [M14]
+- **Target `level`:** 2 ticks before the nearest key level in the trade's direction that is >= 4 ticks beyond the entry; none = skip `no_target`; no R:R check. [M14]
+- **Trend `with_open`:** only trade a side that agrees with the day's first RTH print (long above it, short below). [user 2026-12-01]
+- **Stop `8` / `16`:** fixed 8 or 16 points from the entry instead of the candle extreme. [user 2026-12-01]
+- **Target `1R` / `2R`:** 1 or 2 times the stop distance instead of the swing (no min R:R check). Measured from the limit; with the candle stop, the distance is limit to candle stop. [user 2026-12-01]
 
 ---
 
@@ -245,3 +245,14 @@ ES/MES trade Sunday 18:00 to Friday 17:00 ET, with a daily halt from 17:00 to 18
 - A CFTC request for comment on 24/7 trading for other futures (2026-06-22) has no decision yet.
 - Our cache holds RTH trades only (09:30–16:00). Trading or measuring the overnight session needs full-session trades data, which is a new Databento cost (check `metadata.get_cost` first).
 - True DOM (the resting book) needs MBP-10 or MBO data, which is also a new cost.
+
+---
+
+## 9. Barebone models (locked 2026-12-01)
+Five fixed models, rules locked before the run; no changes after seeing results. `levels-bot grid --strategy barebone` runs exactly these.
+- Common: MES, $3,000 account, $400 risk per trade, kill zones 9:30-11:00 + 13:30-15:30 ET, max 2 trades/day, $800 daily loss cap, flat 15:55. Levels = prior trading day high/low + 4H highs/lows (current + previous trading day). Stop = 8 pts from entry (sweep: 2 ticks beyond the sweep extreme). Target = 2 ticks before the next key level in the trade's direction that is >= 4 ticks beyond the entry; no level = no trade. No flip, no flow ratio, no bias score, no R:R filter.
+1. **Bounce:** price hits a level, a 30m candle closes >= 1 tick back on the near side within 2 candles, limit at the level.
+2. **Break:** price hits a level, a 30m candle closes >= 1 tick through it within 2 candles, limit at the level (retest).
+3. **Bounce + trend:** model 1, only if the trade side agrees with price vs the day's RTH open.
+4. **Break + trend:** model 2, same trend rule.
+5. **Sweep:** price trades >= 1 tick beyond the prior day's high (low), then a 5m candle closes back inside: enter short (long) at market on the next print; stop 2 ticks beyond the sweep extreme (most extreme print between the pierce and the reclaim close); once per side per day; the entry must be inside a kill zone.
