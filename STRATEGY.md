@@ -320,6 +320,7 @@ Break-even win rate at 1:1 after costs ≈ 54–55% (costs ≈ 8–10% of R on a
 
 ### 11b. Structure flip v2: overnight and prior-day context (locked 2026-12-02, before the unseen run)
 Identical to §11 except where the 15m candles come from:
+- "Previous trading day" = the most recent earlier day with ES 1-minute bars between 09:30 and 16:00 ET (so holidays are skipped and half-day sessions count) [lead 2026-12-02, decided before the unseen run].
 - Before 09:30 ET each day, the 15m series is seeded with 15m candles built from ES 1-minute bars (ohlcv-1m, ES.v.0) covering the previous trading day's 09:30 → today's 09:30 ET (prior RTH + overnight Globex). Only 1-minute bars that have fully closed before 09:30 are used; the 17:00–18:00 halt is simply a gap.
 - From 09:30 the series continues with 15m candles built from RTH trades, as in v1.
 - Swings (confirmed only) and ATR(15m, 14) use the combined series, so both exist at the open.
