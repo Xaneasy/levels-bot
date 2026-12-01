@@ -63,6 +63,9 @@ class Engine:
             vol[trade.price] = vol.get(trade.price, 0) + trade.size
             self.mmm.on_trade(trade, day, self._phase)  # candles and phases advance even while a trade is open
 
+        # Time-based cancel goes before the fill: a real order is pulled at kz_end, before any later print can fill it.
+        if self.broker.pending is not None and self.mmm.cancel_reason(trade) == "killzone_end":
+            self.cancel_pending("killzone_end")
         closed = self.broker.on_trade(trade)
         self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
         self._exit(closed)

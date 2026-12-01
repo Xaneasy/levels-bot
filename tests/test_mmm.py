@@ -3,7 +3,7 @@ data, except test_real_day_* which replays the 2026-03-10 ES fixture.
 
 Long scenario (overnight range 100-120, 5m candles from 09:30), mirrored for short with p -> 220 - p:
 swing high 105 (c2) -> c5 sweeps 99.5 and closes back above 100 -> c6-c8 displace up, leaving the FVG
-102-103.8 (CE 102.9, limit 103.0) -> stop 99.0 (2 ticks below the sweep) -> target 120 = range high (RR 4.25).
+102-103.8 (CE 102.9, limit 102.75: snapped toward the better price) -> stop 99.0 (2 ticks below the sweep) -> target 120 = range high (RR 4.6).
 """
 
 from datetime import date
@@ -18,7 +18,7 @@ from levels_bot.config import load_config
 from levels_bot.data import load
 from levels_bot.engine import Engine, run
 from levels_bot.feed import HistoricalFeed
-from levels_bot.mmm import MMM, consolidation_range, kill_zone
+from levels_bot.mmm import MMM, ce_limit, consolidation_range, kill_zone
 from levels_bot.sessions import ET
 from levels_bot.types import ListFeed, Trade
 
@@ -104,9 +104,9 @@ def test_sweep_then_full_plan(side):
     sweep = log[1]
     assert sweep["extreme"] == f(99.5) and sweep["level"] == f(100)
     p = m.plan
-    assert (p.side, p.limit, p.stop, p.target) == (side, f(103), f(99), f(120))
-    assert p.ctx["zone"] == "fvg" and p.ctx["rr"] == pytest.approx(4.25) and m.state == "armed"
-    assert log[-1]["rr"] == pytest.approx(4.25) and log[2]["ts_ns"] == trig.ts_ns
+    assert (p.side, p.limit, p.stop, p.target) == (side, f(102.75), f(99), f(120))
+    assert p.ctx["zone"] == "fvg" and p.ctx["rr"] == pytest.approx(4.6) and m.state == "armed"
+    assert log[-1]["rr"] == pytest.approx(4.6) and log[2]["ts_ns"] == trig.ts_ns
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
@@ -142,7 +142,7 @@ def test_mss_after_window_times_out():
 
 
 def test_rr_below_min_skips():
-    m = mk(min_rr=5.0)  # RR is 4.25
+    m = mk(min_rr=5.0)  # RR is 4.6
     log, _ = drive(m, LONG)
     assert log[-1]["name"] == "skip" and log[-1]["reason"] == "rr" and m.plan is None
 
@@ -178,6 +178,12 @@ def test_4h_target_none_above_entry_skips():
     m = mk(bars=b, target="4h", min_rr=1.0)
     log, _ = drive(m, LONG)
     assert log[-1]["reason"] == "no_target" and m.plan is None
+
+
+def test_ce_limit_snaps_half_ticks_toward_better_price():
+    # regression: round() went half-to-even, so 100.125 -> 100.0 but 100.375 -> 100.5
+    assert [ce_limit(x, 0.25, 1) for x in (100.125, 100.375, 100.25)] == [100.0, 100.25, 100.25]
+    assert [ce_limit(x, 0.25, -1) for x in (100.125, 100.375, 100.25)] == [100.25, 100.5, 100.25]
 
 
 def test_kill_zones():
@@ -273,9 +279,9 @@ def test_engine_places_limit_with_context_and_half_risk(bias):
         e, j = engine()
         for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N")]:
             e.on_trade(t)
-        assert e.broker.pending.limit == 103.0
+        assert e.broker.pending.limit == 102.75
         (sig,) = j.of("signal")
-        assert sig["taken"] and sig["zone"] == "fvg" and sig["sweep_extreme"] == 99.5 and sig["rr"] == pytest.approx(4.25)
+        assert sig["taken"] and sig["zone"] == "fvg" and sig["sweep_extreme"] == 99.5 and sig["rr"] == pytest.approx(4.6)
         qty[score] = e.broker.pending.qty
         assert [p["name"] for p in j.of("phase")] == ["bias", "range", "sweep", "mss", "entry", "target"]
     assert qty[2] == qty[4] // 2 and qty[4] > 0
@@ -284,15 +290,16 @@ def test_engine_places_limit_with_context_and_half_risk(bias):
 def test_engine_fill_then_no_second_setup_today(bias):
     bias(4)
     e, j = engine()
-    for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N"), Trade(at(10, 16), 102.75, 1, "N")]:
+    for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N"), Trade(at(10, 16), 102.5, 1, "N")]:
         e.on_trade(t)
     (entry,) = j.of("entry")
-    assert entry["price"] == 103.0 and entry["zone"] == "fvg" and e.broker.position is not None
+    assert entry["price"] == 102.75 and entry["zone"] == "fvg" and e.broker.position is not None
 
 
 @pytest.mark.parametrize("print_, reason", [
     (Trade(at(10, 16), 120.25, 1, "N"), "target_hit"),
     (Trade(at(11, 0, 1), 106.0, 1, "N"), "killzone_end"),
+    (Trade(at(11, 0, 1), 102.5, 1, "N"), "killzone_end"),  # regression: first print past kz_end trades through the limit
 ])
 def test_engine_cancels_resting_limit(bias, print_, reason):
     bias(4)

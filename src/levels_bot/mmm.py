@@ -5,6 +5,7 @@ bias -> 1 range -> 2 sweep (pierce, reclaim) -> 3 MSS + displacement -> 4 entry 
 One setup per day (the bias side only), so a cancelled order is never re-armed.
 """
 
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, time
 
@@ -71,6 +72,15 @@ def target_4h(bars: pd.DataFrame, now, side: str, entry: float, cfg: StrategyCfg
         return float(above.min()) if len(above) else None
     below = h4["low"][h4["low"] < entry]
     return float(below.max()) if len(below) else None
+
+
+def ce_limit(ce: float, tick: float, s: int) -> float:
+    """Snap the CE onto the tick grid toward the better price (down for longs, up for shorts).
+
+    round() would go half-to-even, so a half-tick CE would land deeper or shallower depending on the tick count.
+    """
+    n = ce / tick
+    return (math.floor(n + _EPS) if s == 1 else math.ceil(n - _EPS)) * tick
 
 
 @dataclass
@@ -198,7 +208,7 @@ class MMM:
         if kz is None or kill_zone(cfg, _et(c.start_ns).time()) is None:
             return log({"phase": 3, "name": "mss", **ev, "skip": "outside_killzone"})
         tick = self.tick
-        entry = round(zone.ce / tick) * tick
+        entry = ce_limit(zone.ce, tick, s)
         far = max(x.high for x in cs[run[0]:i + 1]) if s == 1 else min(x.low for x in cs[run[0]:i + 1])
         log({"phase": 3, "name": "mss", **ev, "zone": zone.kind, "zone_low": zone.low, "zone_high": zone.high,
              "disp_extreme": far})
