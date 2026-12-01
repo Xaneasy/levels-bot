@@ -50,7 +50,7 @@ Roll rule: each day's contract = its trades' instrument_id; a new contract start
 - [x] T6.2 `fetch-rth` (one total quote + one y/n for a date range, per-day cached files) + `grid` (day loader, roll segments, multiprocessing over combos, in/out-of-sample summaries incl. avg ticks/trade, results.csv) — files: data.py, grid.py, __init__.py, tests — parallel-safe
 - [x] T6.3a Data pulled (128 RTH days 2026-05-27→11-27 + ES.FUT 1h bars); grid resume + progress bar (b2e74ed)
 - [ ] T6.4 Exit plans (user 2026-12-01): stop fixed 4/8 | structure (2 past next level behind) | ratio2/ratio3 (stop = ½ or ⅓ of distance to next level); target next level | 1:2 | 1:3; min stop 4 ticks. Grid → 594 (drops 2-tick stop: −$67k on tuning data; drops past_band)
-- [ ] T6.5 User runs grid overnight (`--out out/grid2`); lead builds results page
+- [x] T6.5 User runs grid overnight (`--out out/grid2`); lead builds results page
 Pass rules (user agreed 2026-12-01, set before results; is_* only): expectancy > $0 after costs; profit factor >= 1.3; max DD <= $5,000; neighbouring influx window/strength combos also expectancy > 0. No min trade count (user wants low vs high frequency): bucket by is_count <30 / 30-100 / >100, top 5 passing per bucket go to OOS check (oos still profitable after costs = pass); flag <30 as small sample. Also (user 2026-12-01): top 2% = 12 combos by is_net_pnl shown with full stats + per-rule pass/fail, and their oos revealed alongside the bucket picks. Survivors: stress test at 2-tick slippage, then final test on Dec 2026+.
 Holdout rule (user agreed 2026-12-01): tune and explore on is_* (05-27→09-26) only; look at oos_* (09-27→11-27) once, for final candidates; final yes/no on Dec 2026+ data (pull or forward replay), looked at once, nothing changed after.
 
@@ -104,3 +104,5 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 Finish M1–M4: 107 tests green, final review no Crit/High; fixed skip-dedupe hiding a new skip reason. M5 waits for the user
 - 2026-11-30 M5 started (interactive): cache key on UTC instants; trader decisions: target needs trade-through, nearest level ahead is target (skip `no_room` if slippage eats it), median = range midpoint
 - 2026-11-30 M6 built (3abf8ab, a86b51c); review: 0 Crit, 1 High (dead_day keyed by name not price) fixed; half-sessions skipped
+- 2026-12-01 Grid 2 (594 combos) scored: 0 pass (best IS PF 1.09, min DD $7,183); top 12 by IS P&L all lose OOS. OOS window spent. Results page: https://claude.ai/artifact/PVmgiuv973SUU2XM94ejC4
+- 2026-12-01 Grid 2 diagnosis (IS days only, 4 combos re-run with trade capture): entries have no directional edge (fwd move 10s–30m ≈ 0 ticks, ~50% up); ~2 ticks slippage + comm per round trip ≈ whole loss on tight stops; ~half of trades at 1H levels. Next: check rules vs trader on real trades
