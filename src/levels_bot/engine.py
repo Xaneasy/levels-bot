@@ -41,7 +41,8 @@ class Engine:
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
         strat = KeyLevel if config.strategy.setup == "keylevel" else MMM
-        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
+        extra = (config.slippage_ticks,) if strat is KeyLevel else ()  # KeyLevel plans flips from the real fill
+        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache, *extra)
         self._reset_day()
 
     def _reset_day(self) -> None:

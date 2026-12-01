@@ -48,8 +48,8 @@ def cfg(**strategy):
     return load_config(None, {"strategy": {"setup": "keylevel", "kl_levels": "4h", "bias_min": 0, **strategy}}).strategy
 
 
-def mk(bars=None, **strategy):
-    return KeyLevel(cfg(**strategy), 0.25, bars_1h() if bars is None else bars)
+def mk(bars=None, slip=1, **strategy):
+    return KeyLevel(cfg(**strategy), 0.25, bars_1h() if bars is None else bars, None, slip)
 
 
 def candle(hh, mm, path, buy=1, sell=1):
@@ -517,8 +517,9 @@ def test_flip_short_original_enters_long_on_a_print_above_the_level():
 
 
 @pytest.mark.parametrize("stop, target, exp_stop, exp_target", [
-    ("candle", "1R", 102.5, 97.5), ("candle", "2R", 102.5, 95),
-    ("8", "1R", 108, 92), ("8", "2R", 108, 84), ("16", "1R", 116, 84), ("16", "2R", 116, 68),
+    # the through print 99.75 fills short at 99.5 (1 tick slippage): fixed stops and R targets measure from there
+    ("candle", "1R", 102.5, 96.5), ("candle", "2R", 102.5, 93.5),
+    ("8", "1R", 107.5, 91.5), ("8", "2R", 107.5, 83.5), ("16", "1R", 115.5, 83.5), ("16", "2R", 115.5, 67.5),
     ("candle", "swing", 102.5, 88),
 ])
 def test_flip_stop_and_target_sides(stop, target, exp_stop, exp_target):
@@ -538,8 +539,10 @@ def test_no_flip_fixed_stop_and_r_target_from_the_limit(stop, target, exp_stop, 
 
 
 def test_swing_target_still_checks_min_rr_with_a_fixed_stop():
-    log, plans = v21_play(mk(kl_flip=True, kl_stop="8"), LONG_PATH)  # short 100 -> 88 over 8 = 1.5R < 2
-    assert not plans and log[-1]["reason"] == "rr"
+    m, log = mk(kl_flip=True, kl_stop="8"), []
+    v21_play(m, LONG_PATH)
+    m.on_trade(Trade(at(10, 1, 0), 99.75, 1, "N"), DAY, log.append)  # short 99.5 -> 88 over 8 = 1.44R < 2
+    assert not m.plan and log[-1]["reason"] == "rr" and m.state == "idle"
 
 
 def test_stop_not_beyond_entry_is_skipped():
@@ -568,4 +571,64 @@ def test_flip_engine_enters_at_market_with_slippage():
                                                                        Trade(at(10, 1, 0), 99.75, 1, "N")]
     run(prints, e)
     (entry,) = [r for r in j.events if r["type"] == "entry"]
-    assert (entry["side"], entry["price"], entry["stop"], entry["target"]) == ("short", 99.5, 116, 84)
+    assert (entry["side"], entry["price"], entry["stop"], entry["target"]) == ("short", 99.5, 115.5, 83.5)
+
+
+@pytest.mark.parametrize("stop", ["candle", "8", "16"])
+@pytest.mark.parametrize("target, mult", [("1R", 1), ("2R", 2)])
+def test_flip_r_target_is_measured_from_the_engine_fill(stop, target, mult):
+    c = load_config(None, {"strategy": {"setup": "keylevel", "kl_levels": "4h", "bias_min": 0, "kl_flip": True,
+                                        "kl_stop": stop, "kl_target": target}})
+    j = FakeJournal()
+    e = Engine(c, SimBroker(0.25, 5, c.slippage_ticks, 0.75), j, bars_1h())
+    run(candle(9, 30, LONG_PATH, buy=17, sell=10) + [Trade(at(10, 0, 0), 101, 1, "N"), Trade(at(10, 1, 0), 99.75, 1, "N")], e)
+    (en,) = [r for r in j.events if r["type"] == "entry"]
+    assert en["price"] == 99.75 - c.slippage_ticks * 0.25
+    risk = en["stop"] - en["price"]
+    assert risk > 0 and en["price"] - en["target"] == pytest.approx(mult * risk)
+    if stop != "candle":
+        assert risk == float(stop)
+
+
+def test_flip_cancel_barrier_is_the_original_trades_own_target():
+    m = mk(kl_flip=True, kl_stop="8", kl_target="1R")  # original long limit 100, stop 92: its 1R target is 108, not the flip's
+    v21_play(m, LONG_PATH)
+    assert not v21_poke(m, 108.25, 99.5) and m.state == "idle"
+    m = mk(kl_flip=True, kl_stop="8", kl_target="1R")
+    v21_play(m, LONG_PATH)
+    assert not v21_poke(m, 107.75) and m.state == "await"  # the mirror (flip target distance) would have cancelled at 107.5
+    assert v21_poke(m, 99.75)
+
+
+def test_flip_with_trend_judges_the_final_flipped_side():
+    # long respected, closes 101 under the open 102: an unflipped long fails the trend, the flipped short passes
+    m = mk(kl_flip=True, kl_trend="with_open")
+    v21_play(m, [102, 100.25, 99.5, 101])
+    assert m.state == "await"
+    # flipped short whose close 101.5 is above the open 100.5 trades against it: skipped
+    log, _ = v21_play(mk(kl_flip=True, kl_trend="with_open"), [100.5, 100.25, 99.5, 101.5])
+    assert log[-1]["reason"] == "trend"
+
+
+def test_flip_position_cancels_on_its_own_target_not_the_original_side():
+    m = mk(kl_flip=True)
+    v21_play(m, LONG_PATH)
+    (p,) = v21_poke(m, 99.75)
+    log = []
+    m.on_trade(Trade(at(10, 2, 0), 112.25, 1, "N"), DAY, log.append)  # the original side's target: irrelevant now
+    assert m.cancel_reason(None) is None
+    m.on_trade(Trade(at(10, 3, 0), p.target, 1, "N"), DAY, log.append)
+    assert m.cancel_reason(None) == "target_hit"
+
+
+def test_flip_logs_await_then_entry_or_cancel():
+    m, log = mk(kl_flip=True), []
+    for t in candle(9, 30, LONG_PATH, buy=17, sell=10) + [Trade(at(10, 0, 0), 101, 1, "N")]:
+        m.on_trade(t, DAY, log.append)
+    assert names(log) == ["level_hit", "trigger", "await"]
+    m.on_trade(Trade(at(10, 1, 0), 99.75, 1, "N"), DAY, log.append)
+    assert names(log)[-1] == "entry" and log[-1]["flip"] is True
+    m, log = mk(kl_flip=True), []
+    for t in candle(9, 30, LONG_PATH, buy=17, sell=10) + [Trade(at(10, 0, 0), 101, 1, "N"), Trade(at(10, 1, 0), 112.25, 1, "N")]:
+        m.on_trade(t, DAY, log.append)
+    assert names(log)[-2:] == ["await", "cancel"] and log[-1]["reason"] == "target_hit"
