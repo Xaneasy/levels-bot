@@ -1,6 +1,6 @@
 """Market Maker Model (STRATEGY.md sections 3-4): per-day state machine, long and mirrored short.
 
-Candle-level phases run on closed 5m candles; the engine places/cancels the limit order. Phases:
+Candle-level phases run on closed 5m candles (MSS swings from 15m); the engine places/cancels the limit order. Phases:
 bias -> 1 range -> 2 sweep (pierce, reclaim) -> 3 MSS + displacement -> 4 entry plan -> 5 target / R:R.
 One setup per day (the bias side only), so a cancelled order is never re-armed.
 """
@@ -14,9 +14,10 @@ import pandas as pd
 from .bars import period_key, resample
 from .bias import bias_action, daily_bias
 from .candles import NS_PER_MIN, CandleBuilder
+from .levels import prior_levels
 from .config import StrategyCfg
-from .ict import displacement, fvg_at, invalidated, mss, order_block
-from .sessions import ET
+from .ict import aggressor_ratio, displacement, fvg_at, invalidated, mss, order_block
+from .sessions import ET, trading_day
 from .types import Trade
 
 _EPS = 1e-9
@@ -41,14 +42,6 @@ def kill_zone(cfg: StrategyCfg, t: time) -> tuple[time, time] | None:
     return next(((a, b) for a, b in zones if a <= t < b), None)
 
 
-def overnight_range(bars: pd.DataFrame, day, cfg: StrategyCfg) -> tuple[float, float] | None:
-    """(high, low) of the 1H bars from 18:00 ET the evening before to bias_time."""
-    start = datetime.combine(day, time(18), tzinfo=ET) - pd.Timedelta(days=1)
-    end = datetime.combine(day, cfg.bias_time, tzinfo=ET)
-    b = bars[(bars.index >= start) & (bars.index < end)]
-    return (float(b["high"].max()), float(b["low"].min())) if len(b) else None
-
-
 def consolidation_range(bars: pd.DataFrame, now, cfg: StrategyCfg) -> tuple[float, float] | None:
     """(high, low) of the last consol_bars closed 1H bars if tighter than consol_max_mult x the average bar."""
     done = bars[bars.index + _HOUR <= now]
@@ -60,18 +53,23 @@ def consolidation_range(bars: pd.DataFrame, now, cfg: StrategyCfg) -> tuple[floa
     return (hi, lo) if hi - lo <= cfg.consol_max_mult * avg else None
 
 
-def target_4h(bars: pd.DataFrame, now, side: str, entry: float, cfg: StrategyCfg) -> float | None:
-    """Nearest completed-4H high above entry (long) / low below it (short) among the last target_4h_bars."""
+def target_4h_session(bars: pd.DataFrame, now, side: str, entry: float) -> float | None:
+    """Nearest high above entry (long) / low below it (short) among today's completed 4H bars, else the prior session's.
+
+    "Today" is the trading day that began at 18:00 ET. The result may still not be beyond the entry (the
+    prior-session fallback is returned as is); the caller rejects that.
+    """
     done = bars[bars.index + _HOUR <= now]
     if done.empty:
         return None
     h4 = resample(done, "4H")
-    h4 = h4[[period_key(ts, "4H") < period_key(now, "4H") for ts in h4.index]].tail(cfg.target_4h_bars)
-    if side == "long":
-        above = h4["high"][h4["high"] > entry]
-        return float(above.min()) if len(above) else None
-    below = h4["low"][h4["low"] < entry]
-    return float(below.max()) if len(below) else None
+    today = [trading_day(ts) == trading_day(now) and period_key(ts, "4H") < period_key(now, "4H") for ts in h4.index]
+    h4 = h4[today]
+    col = "high" if side == "long" else "low"
+    beyond = h4[col][h4[col] > entry] if side == "long" else h4[col][h4[col] < entry]
+    if len(beyond):
+        return float(beyond.min() if side == "long" else beyond.max())
+    return prior_levels(done, now).get(f"D_{col}")
 
 
 def ce_limit(ce: float, tick: float, s: int) -> float:
@@ -94,10 +92,13 @@ class MMM:
     side: str | None = None
     risk_mult: float = 0.0
     candles: list = field(default_factory=list)
+    candles15: list = field(default_factory=list)  # closed 15m candles: swings for the MSS reference
     _b5: CandleBuilder = field(default_factory=lambda: CandleBuilder(5))
+    _b15: CandleBuilder = field(default_factory=lambda: CandleBuilder(15))
     _range: tuple[float, float] | None = None
     _range_hour: int | None = None
     _pierce: int = 0
+    _pierce_kz: tuple[time, time] | None = None  # kill zone the pierce happened in; the reclaim must land in it
     _ext: float = 0.0  # sweep extreme: lowest low (long) / highest high (short) since the pierce
     _zone = None
     _target: float = 0.0
@@ -116,6 +117,8 @@ class MMM:
         self.plan = None
         if self.state == "new":
             self._bias(trade, day, log)
+        if c15 := self._b15.update(trade):
+            self.candles15.append(c15)
         c = self._b5.update(trade)
         if c is None or self.state in ("new", "done"):
             return
@@ -167,31 +170,37 @@ class MMM:
     def _watch_range(self, c, i, trade, day, log) -> None:
         cfg, bars, now = self.cfg, self.bars, pd.Timestamp(trade.ts_ns, tz="UTC")
         hour = trade.ts_ns // (60 * NS_PER_MIN)
-        if bars is not None and (self._range is None or cfg.range == "consolidation") and hour != self._range_hour:
-            self._range_hour = hour  # overnight never changes intraday; consolidation is recomputed hourly
-            rng = overnight_range(bars, day, cfg) if cfg.range == "overnight" else consolidation_range(bars, now, cfg)
+        if bars is not None and hour != self._range_hour:
+            self._range_hour = hour  # the consolidation is recomputed hourly
+            rng = consolidation_range(bars, now, cfg)
             if rng != self._range:
                 self._range = rng
-                log({"phase": 1, "name": "range", "ts_ns": trade.ts_ns, "kind": cfg.range,
-                     "high": rng and rng[0], "low": rng and rng[1]})
+                log({"phase": 1, "name": "range", "ts_ns": trade.ts_ns, "high": rng and rng[0], "low": rng and rng[1]})
         if self._range is None:
             return
         hi, lo = self._range
         pierce = self.cfg.sweep_pierce_ticks * self.tick - _EPS
         if (self.side == "long" and c.low <= lo - pierce) or (self.side == "short" and c.high >= hi + pierce):
             self.state, self._pierce, self._ext = "sweep", i, c.low if self.side == "long" else c.high
+            self._pierce_kz = kill_zone(cfg, _et(c.start_ns).time())
 
     def _sweep(self, c, i, log) -> None:
         hi, lo = self._range
         level, s = (lo if self.side == "long" else hi), self._s
         self._ext = min(self._ext, c.low) if s == 1 else max(self._ext, c.high)
-        if s * (c.close - level) > 0:
+        kz = kill_zone(self.cfg, _et(c.start_ns).time())
+        same_kz = kz is not None and kz == self._pierce_kz
+        reclaimed = s * (c.close - level) > 0
+        if same_kz and not reclaimed:
+            return  # still below the level: keep waiting until the kill zone ends
+        if same_kz and aggressor_ratio([c], self.side) >= self.cfg.flow_min:
             self.state = "mss"
             log({"phase": 2, "name": "sweep", "ts_ns": self.candles[self._pierce].start_ns, "level": level,
                  "extreme": self._ext, "reclaim_ts_ns": c.start_ns})
-        elif (i - self._pierce) * 5 >= self.cfg.sweep_reclaim_minutes:
+        else:
             self.state = "done"
-            log({"phase": 2, "name": "sweep_failed", "ts_ns": c.start_ns, "level": level, "extreme": self._ext})
+            log({"phase": 2, "name": "sweep_failed", "ts_ns": c.start_ns, "level": level, "extreme": self._ext,
+                 "reason": "flow" if same_kz else "killzone"})
 
     def _flip(self, c, i, trade, day, log) -> None:
         cfg, s, cs = self.cfg, self._s, self.candles
@@ -201,10 +210,9 @@ class MMM:
             self.state = "done"
             log({"phase": 3, "name": "mss_timeout", "ts_ns": c.start_ns})
             return
-        run = displacement(cs, i, self.side, cfg.disp_min_run, cfg.disp_body_ratio, cfg.disp_body_mult,
-                           cfg.disp_lookback, cfg.fvg_min_ticks, self.tick)
-        if run is None or run[0] < self._pierce or not any(
-                mss(cs, k, self.side, cfg.swing_n) for k in range(run[0], i + 1)):
+        run = displacement(cs, i, self.side, cfg.disp_min_run, cfg.disp_body_ratio, cfg.flow_min,
+                           cfg.fvg_min_ticks, self.tick)
+        if run is None or run[0] < self._pierce or not any(self._mss15(k) for k in range(run[0], i + 1)):
             return
         self.state = "done"  # one attempt: every exit below is final unless the order is armed
         ev = {"ts_ns": trade.ts_ns, "disp_start_ns": cs[run[0]].start_ns, "disp_end_ns": c.start_ns}
@@ -238,6 +246,12 @@ class MMM:
             "strategy": "mmm", "zone": zone.kind, "zone_low": zone.low, "zone_high": zone.high,
             "sweep_extreme": self._ext, "rr": rr, "range_high": self._range[0], "range_low": self._range[1]})
 
+    def _mss15(self, k) -> bool:
+        """5m candle k is the first close beyond the latest swing among the 15m candles closed by its end."""
+        cs, end = self.candles, self.candles[k].start_ns + 5 * NS_PER_MIN
+        ref = [x for x in self.candles15 if x.start_ns + 15 * NS_PER_MIN <= end]
+        return mss(cs, k, self.side, self.cfg.swing_n, ref)
+
     def _pick_zone(self, run, i):
         if self.cfg.zone == "ob":
             return order_block(self.candles, run[0], self.side)
@@ -247,5 +261,5 @@ class MMM:
     def _pick_target(self, entry, trade, day) -> float | None:
         hi, lo = self._range
         t = (hi if self.side == "long" else lo) if self.cfg.target == "range" else (
-            target_4h(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), self.side, entry, self.cfg))
+            target_4h_session(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), self.side, entry))
         return t if t is not None and self._s * (t - entry) > 0 else None

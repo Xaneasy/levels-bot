@@ -22,8 +22,8 @@ from levels_bot.types import Trade
 
 # Dotted config key -> values to try: STRATEGY.md section 6, 2^5 = 32 combos.
 _AXES: dict[str, tuple] = {
-    "strategy.range": ("overnight", "consolidation"),
-    "strategy.target": ("range", "4h"),
+    "strategy.flow_min": (1.5, 2.0),
+    "strategy.target": ("range", "4h_session"),
     "strategy.zone": ("fvg", "ob"),
     "strategy.bias_min": (2, 4),
     "strategy.killzones": ("am", "ampm"),

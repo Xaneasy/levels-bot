@@ -25,9 +25,11 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
 
 
 def test_grid_is_the_32_v2_combos():
+    assert grid._AXES == {"strategy.flow_min": (1.5, 2.0), "strategy.target": ("range", "4h_session"),
+                          "strategy.zone": ("fvg", "ob"), "strategy.bias_min": (2, 4), "strategy.killzones": ("am", "ampm")}
     flat = [grid._key(grid._flat(c)) for c in grid.GRID]
     assert len(flat) == len(set(flat)) == 32
-    assert {k for c in grid.GRID for k in grid._flat(c)} == {f"strategy.{k}" for k in ("range", "target", "zone", "bias_min", "killzones")}
+    assert {k for c in grid.GRID for k in grid._flat(c)} == {f"strategy.{k}" for k in ("flow_min", "target", "zone", "bias_min", "killzones")}
 
 
 G = load_config().grid
@@ -71,7 +73,7 @@ def test_end_to_end_real_fixtures(tmp_path):
     out = tmp_path / "out"
     assert grid.run_grid(days, bars, date(2026, 3, 11), out, workers=1, combos=grid.GRID[:3]) == 3
     rows = list(csv.DictReader(open(out / "results.csv")))
-    want = {f"strategy.{k}" for k in ("range", "target", "zone", "bias_min", "killzones")}
+    want = {f"strategy.{k}" for k in ("flow_min", "target", "zone", "bias_min", "killzones")}
     for pre in ("is", "oos"):
         want |= {f"{pre}_{k}" for k in ("count", "win_rate", "expectancy", "profit_factor", "net_pnl", "max_drawdown", "end_balance", "blown")}
     want |= {"blown_on", "is_small_sample", "is_pass_no_blow", "is_pass_expectancy", "is_pass_pf", "is_pass"}
@@ -205,6 +207,15 @@ def test_resume_refuses_results_from_a_different_grid(tmp_path):
     import pytest
     with pytest.raises(RuntimeError, match="different grid"):
         grid.run_grid([], None, date(2024, 1, 4), out, workers=1, limit=1)
+
+
+def test_resume_refuses_results_with_the_old_range_axis(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    cols = "strategy.range,strategy.target,strategy.zone,strategy.bias_min,strategy.killzones,blown_on,is_count,oos_count"
+    (out / "results.csv").write_text(cols + "\novernight,range,fvg,2,am,,1,1\n")
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid.run_grid([], None, date(2024, 1, 4), out, workers=1)
 
 
 def test_row_has_balance_and_blow_up_fields(tmp_path, monkeypatch):

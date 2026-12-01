@@ -30,6 +30,22 @@ def test_candle_closes_when_next_bucket_starts():  # hand-built, not market data
     assert b.flush() is None
 
 
+def test_buy_sell_volume_ignores_none_side():  # hand-built, not market data
+    b = CandleBuilder(5)
+    for t in (tr(0, 10, 3, "B"), tr(1, 11, 2, "A"), tr(2, 12, 7, "N"), tr(3, 11, 4, "B")):
+        b.update(t)
+    c = b.flush()
+    assert (c.volume, c.buy_vol, c.sell_vol) == (16, 7, 2)  # the 7 lots of "N" are in neither
+    assert b.update(tr(9, 1, 5, "A")) is None and b.flush().sell_vol == 5  # first print of a candle counts too
+
+
+def test_30m_candles_align_to_the_half_hour():  # hand-built, not market data
+    b = CandleBuilder(30)
+    b.update(tr(29, 10))
+    c = b.update(tr(30, 11))
+    assert c.start_ns == 0 and b.flush().start_ns == 30 * NS_PER_MIN
+
+
 def test_gap_minutes_make_no_candle():  # hand-built, not market data
     b = CandleBuilder(1)
     b.update(tr(0, 1))

@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: plan
-Current milestone: M10 — MMM rules update (waiting for the user's OK on M10-M12)
+Phase: build
+Current milestone: M10 — MMM rules update
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -12,14 +12,14 @@ Last updated: 2026-12-01
 - Must have:
   - Candles built from trades (1m/5m/15m) plus the cached 1H bars; swings, BOS/CHoCH-MSS, displacement, FVG, OB with mitigation/invalidation
   - Daily bias: 5-point score (weekly structure, weekly premium/discount, daily order flow, draw on liquidity, prior-day close); |score| 4-5 full risk, 2-3 half risk, 0-1 no trade
-  - MMM setup: Phase 1 range (overnight 18:00-09:00 from 1H bars, or a recent 1H consolidation), Phase 2 sweep, Phase 3 MSS with displacement, Phase 4 limit entry at FVG CE or OB CE, stop beyond the sweep extreme, Phase 5 target; skip if reward:risk < 2:1
+  - MMM setup: Phase 1 range (recent 1H consolidation; overnight dropped 2026-12-01), Phase 2 sweep, Phase 3 MSS with displacement, Phase 4 limit entry at FVG CE or OB CE, stop beyond the sweep extreme, Phase 5 target; skip if reward:risk < 2:1
   - Limit-order entries in SimBroker (fill only when traded through; cancel on window end or invalidation)
   - Account model: $3,000 start, $400 risk per trade, trading stops when the balance can't cover a trade (reported as a blow-up)
   - Key-level setup: 4H / prior week / prior month levels, 30m close respected/disrespected, aggressor-ratio filter, limit retest at the level
   - Grids: MMM 32 combos, key-level 24 combos; journal records every phase that fired
 - Out of scope (v2.0): MBP-10/DOM book data, full-session trades, SMT divergence (needs NQ), Silver Bullet, breaker/mitigation-block setups, OTE fib entries, news calendar, London/Asia trading, live feed
 - Defaults (lead's call, change if wrong): instrument MES (ES prices, $5/pt, $0.75/side) since one ES contract caps a $400 stop at ~7 pts; swing = higher high/lower low than the 2 candles on each side (5m); displacement = 3+ same-direction candles, body >= 70% of range, leaves an FVG; kill zones for entries 9:30-11:00 and 13:30-15:30 ET; max daily loss $800, max 2 trades/day; slippage 1 tick, flat 15:55
-- Data: cached ES RTH trades 2026-05-27 -> 11-27 + ES.FUT 1H bars ($0 new spend). Shortcut: overnight range from 1H bars ends at 09:00 (09:00-09:30 not in it)
+- Data: cached ES RTH trades 2026-05-27 -> 11-27 + ES.FUT 1H bars ($0 new spend)
 - Holdout (user 2026-12-01): tune on is_* (05-27 -> 09-26); finalists checked once on oos_* (09-27 -> 11-27); final yes/no on Dec 2026+ data
 - Pass rules (confirmed by user 2026-12-01): never blows up; expectancy > $0 after costs; profit factor >= 1.3; flag < 30 in-sample trades as small sample
 - Done when:
@@ -46,10 +46,10 @@ Last updated: 2026-12-01
 - Engine API for M9: `_checklist` runs every RTH print while flat (also while a limit rests); `_enter(trade, side, stop, target, limit=, risk_mult=, **ctx)`; `cancel_pending(reason)`; `broker.pending`; `_levels()`; ict.py/bias.py/candles.py pure helpers. Pass ict.order_block only the session's candles.
 - [x] T9.1 Range (overnight / 1H consolidation), sweep, MSS, PD-array entry, stop, targets, kill zones — files: mmm.py, engine.py, config, tests
 
-### M10: MMM rules update — done when: 15m swings, flow-ratio displacement (3x5m, no 1.5x rule), flow-ratio sweep reclaim, 1H-consolidation range only, trader target rule; grid axes swapped (range → flow 1.5/2.0); tests green — [todo]
+### M10: MMM rules update — done when: 15m swings, flow-ratio displacement (3x5m, no 1.5x rule), flow-ratio sweep reclaim, 1H-consolidation range only, trader target rule; grid axes swapped (range → flow 1.5/2.0); tests green — [in progress]
 - (T10.1 old grid built 0dd526d/5fd7978, never run; reused here)
-- [ ] T10.1 Candles carry aggressive buy/sell volume; 30m candles; aggressor-ratio helper — files: candles.py, ict.py, tests
-- [ ] T10.2 MMM: 15m swings for MSS, displacement + flow, reclaim + flow, drop overnight range, target per §4 Phase 5; grid axes per §6 — files: mmm.py, grid.py, config.default.toml, tests
+- [x] T10.1 Candles carry aggressive buy/sell volume; 30m candles; aggressor-ratio helper — files: candles.py, ict.py, tests
+- [x] T10.2 MMM: 15m swings for MSS, displacement + flow, reclaim + flow, drop overnight range, target per §4 Phase 5; grid axes per §6 — files: mmm.py, grid.py, config.default.toml, tests
 
 ### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [todo]
 - [ ] T11.1 keylevel.py strategy + config + engine hook — files: keylevel.py, levels.py?, engine.py, config, tests
@@ -69,6 +69,7 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- MMM 15m swings come from RTH trades only, so the first swing confirms ~10:45 and the AM zone (to 11:00) barely trades; fix = seed swings from 1H/overnight bars if the grid shows AM starved. 'Previous session' = prior 18:00-18:00 day
 - grid CLI doesn't stop --end past 2026-11-27 (Dec data is the final holdout): run with --end 2026-11-27
 - MMM: one setup per day; 5m candles only (no 1m); daily_bias/target_4h regroup all 1H bars per call (cache if M10 grid is slow)
 - Skip-dedupe key omits limit price (journal detail only); a start balance < one trade's risk is only marked blown on the first signal

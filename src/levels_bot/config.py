@@ -38,8 +38,8 @@ class GridCfg:
 @dataclass(frozen=True, slots=True)
 class StrategyCfg:
     """STRATEGY.md section 6 grid options, then the numeric rule parameters (section 2-5)."""
-    range: str  # overnight | consolidation
-    target: str  # range | 4h
+    flow_min: float  # 1.5 | 2.0
+    target: str  # range | 4h_session
     zone: str  # fvg | ob
     bias_min: int  # 2 | 4
     killzones: str  # am | ampm
@@ -54,21 +54,17 @@ class StrategyCfg:
     swing_n: int
     disp_min_run: int
     disp_body_ratio: float
-    disp_body_mult: float
-    disp_lookback: int
     fvg_min_ticks: int
     sweep_pierce_ticks: int
-    sweep_reclaim_minutes: int
     mss_window_minutes: int
     stop_buffer_ticks: int
     min_rr: float
     consol_bars: int
     consol_max_mult: float
     consol_avg_bars: int
-    target_4h_bars: int
 
     def __post_init__(self) -> None:
-        for name, ok in (("range", ("overnight", "consolidation")), ("target", ("range", "4h")),
+        for name, ok in (("flow_min", (1.5, 2.0)), ("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (2, 4)), ("killzones", ("am", "ampm"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")

@@ -1,9 +1,11 @@
 """Market Maker Model tests (STRATEGY.md section 4). All sequences and 1H bars are HAND-BUILT, not market
 data, except test_real_day_* which replays the 2026-03-10 ES fixture.
 
-Long scenario (overnight range 100-120, 5m candles from 09:30), mirrored for short with p -> 220 - p:
-swing high 105 (c2) -> c5 sweeps 99.5 and closes back above 100 -> c6-c8 displace up, leaving the FVG
-102-103.8 (CE 102.9, limit 102.75: snapped toward the better price) -> stop 99.0 (2 ticks below the sweep) -> target 120 = range high (RR 4.6).
+Long scenario (1H consolidation range 100-120, 5m candles from 09:30, 15m = three 5m candles), mirrored for short
+with p -> 220 - p: 15m swing high 106 (c7) -> c12 pierces to 99.5 -> c13 reclaims above 100 on buy flow -> c14-c16
+displace up (closing above 106 at c16) and leave the FVG 100.8-103 (CE 101.9, limit 101.75: snapped toward the
+better price) -> stop 99.0 (2 ticks below the sweep) -> target 120 = range high (RR 6.6). Every print has the
+aggressor side of the trade direction (buy for long, sell for short) unless a test says otherwise.
 """
 
 from datetime import date
@@ -27,9 +29,16 @@ from test_engine import FakeJournal, at
 DAY = date(2026, 3, 4)
 FIX = Path(__file__).parent / "fixtures"
 LONG = [  # (open, high, low, close)
-    (102.5, 103.5, 102, 103), (103, 104, 102.5, 103.5), (103.5, 105, 103, 104), (104, 104.5, 102, 102.5), (102.5, 103, 101, 101.5),
-    (101.5, 102, 99.5, 101), (101, 104, 100.9, 103.9), (103.9, 108, 103.8, 107.8), (107.8, 111, 107.5, 110.8),
-]
+    (103, 104, 102.5, 103.5), (103.5, 104.5, 103, 104), (104, 105, 103.5, 104.5),
+    (104.5, 105, 103.5, 104), (104, 104.5, 103, 103.5), (103.5, 104, 102.5, 103),
+    (103, 104, 102.5, 103.5), (103.5, 106, 103, 105), (105, 105.5, 104, 104.5),
+    (104.5, 105, 103, 103.5), (103.5, 104, 101.5, 102), (102, 102.5, 100.5, 101),
+    (101, 101.5, 99.5, 99.8), (99.8, 100.8, 99.6, 100.5),
+    (100.5, 103, 100.5, 103), (103, 105.5, 103, 105.5), (105.5, 108, 105.5, 108),
+]  # c12 pierces, c13 reclaims, c14-c16 displace; g2 (c6-c8) holds the 15m swing high 106
+
+
+RR = (120 - 101.75) / (101.75 - 99)
 
 
 def mirror_rows(rows):
@@ -37,11 +46,12 @@ def mirror_rows(rows):
 
 
 def bars_1h(extra=(), mirror=False):
-    """Overnight 1H bars: range high 120, low 100; the 09:00 bar must be ignored; `extra` = (ET time, hi, lo)."""
-    rows = [("2026-03-04 03:00", 120, 105), ("2026-03-04 08:00", 115, 100), ("2026-03-04 09:00", 999, 1), *extra]
-    idx = pd.DatetimeIndex([pd.Timestamp(t, tz=ET) for t, *_ in rows]).tz_convert("UTC")
-    hi = [220 - r[2] if mirror else r[1] for r in rows]
-    lo = [220 - r[1] if mirror else r[2] for r in rows]
+    """Hourly bars 03-03 18:00 .. 03-04 15:00, all (high 120, low 100); `extra` = (ET time, hi, lo) overrides."""
+    rows = {t: (120, 100) for t in pd.date_range("2026-03-03 18:00", "2026-03-04 15:00", freq="h", tz=ET)}
+    rows.update({pd.Timestamp(t, tz=ET): (h, lo) for t, h, lo in extra})
+    idx = pd.DatetimeIndex(list(rows)).tz_convert("UTC")
+    hi = [220 - lo if mirror else h for h, lo in rows.values()]
+    lo = [220 - h if mirror else lo for h, lo in rows.values()]
     return pd.DataFrame({"open": lo, "high": hi, "low": lo, "close": hi, "volume": 1}, index=idx).sort_index()
 
 
@@ -55,13 +65,19 @@ def mk(side="long", bars=None, **strategy):
     return m
 
 
-def drive(m, rows, start=(9, 30), tail=None):
-    """Feed candle rows as 4 prints each (o, l, h, c), then one print in the next bucket to close the last."""
+def drive(m, rows, start=(9, 30), tail=None, agg="B"):
+    """Feed candle rows as 4 prints each (o, l, h, c), then one print in the next bucket to close the last.
+
+    `agg`: aggressor sides of the 4 prints, for all candles or a per-candle list (cycled; "B"/"A" are swapped
+    for a short so the same string means "with the trade"). The closing print is "N".
+    """
     log, base = [], start[0] * 60 + start[1]
+    flip = str.maketrans("BA", "AB") if m.side == "short" else {}
     for n, (o, h, l, c) in enumerate(rows):
+        sides = (agg[n] if isinstance(agg, list) else agg).translate(flip)
         for k, p in enumerate((o, l, h, c)):
             t = base + 5 * n
-            m.on_trade(Trade(at(t // 60, t % 60, k * 10), p, 1, "N"), DAY, log.append)
+            m.on_trade(Trade(at(t // 60, t % 60, k * 10), p, 1, sides[k % len(sides)]), DAY, log.append)
     t = base + 5 * len(rows)
     trig = Trade(at(t // 60, t % 60), rows[-1][3] if tail is None else tail, 1, "N")
     m.on_trade(trig, DAY, log.append)
@@ -76,11 +92,11 @@ def scen(side):
     return (LONG if side == "long" else mirror_rows(LONG)), (lambda p: p if side == "long" else 220 - p)
 
 
-def test_overnight_range_ignores_0900_bar_and_is_journalled():
+def test_range_is_the_1h_consolidation_and_is_journalled():
     m = mk()
     log, _ = drive(m, LONG[:1])
     (r,) = log
-    assert (r["name"], r["high"], r["low"], r["kind"]) == ("range", 120, 100, "overnight")
+    assert (r["name"], r["high"], r["low"]) == ("range", 120, 100) and "kind" not in r
 
 
 def test_consolidation_range_tight_vs_wide():
@@ -104,9 +120,9 @@ def test_sweep_then_full_plan(side):
     sweep = log[1]
     assert sweep["extreme"] == f(99.5) and sweep["level"] == f(100)
     p = m.plan
-    assert (p.side, p.limit, p.stop, p.target) == (side, f(102.75), f(99), f(120))
-    assert p.ctx["zone"] == "fvg" and p.ctx["rr"] == pytest.approx(4.6) and m.state == "armed"
-    assert log[-1]["rr"] == pytest.approx(4.6) and log[2]["ts_ns"] == trig.ts_ns
+    assert (p.side, p.limit, p.stop, p.target) == (side, f(101.75), f(99), f(120))
+    assert p.ctx["zone"] == "fvg" and p.ctx["rr"] == pytest.approx(RR) and m.state == "armed"
+    assert log[-1]["rr"] == pytest.approx(RR) and log[2]["ts_ns"] == trig.ts_ns
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
@@ -114,25 +130,92 @@ def test_ob_zone_entry(side):
     rows, f = scen(side)
     m = mk(side, zone="ob")
     drive(m, rows)
-    # OB = c5 (last down candle before the run, low 99.5 high 102); CE 100.75
-    assert m.plan.limit == f(100.75) and m.plan.ctx["zone"] == "ob"
+    # OB = c12 (last down candle before the run: low 99.5, high 101.5); CE 100.5
+    assert m.plan.limit == f(100.5) and m.plan.ctx["zone"] == "ob"
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
-def test_sweep_without_reclaim_is_off(side):
+def test_pierce_outside_any_kill_zone_is_off(side):
     rows, _ = scen(side)
-    down = [(101.5, 102, 99.5, 99.8)] * 5  # pierces and keeps closing below 100 for more than 15 minutes
-    rows = (rows[:5] + (down if side == "long" else mirror_rows(down)))
     m = mk(side)
-    log, _ = drive(m, rows)
-    assert names(log) == ["range", "sweep_failed"] and m.state == "done" and m.plan is None
+    log, _ = drive(m, rows[:13], start=(10, 0))  # c12 starts 11:00: between the zones
+    assert names(log) == ["range", "sweep_failed"] and log[-1]["reason"] == "killzone" and m.state == "done"
 
 
-def test_no_displacement_no_plan():
-    weak = [(101, 102, 100.9, 101.8), (101.8, 102.8, 101.7, 102.6), (102.6, 103.6, 102.5, 103.4)]  # strong but small
-    m = mk()
-    log, _ = drive(m, LONG[:6] + weak)
+@pytest.mark.parametrize("side", ["long", "short"])
+def test_reclaim_after_kill_zone_end_fails(side):
+    rows, _ = scen(side)
+    wait = [(99.8, 100, 99.5, 99.8)] * 6  # c12 (pierce, 10:30) .. c17 (10:55) all close below 100
+    wait = wait if side == "long" else mirror_rows(wait)
+    m = mk(side)
+    log, _ = drive(m, rows[:12] + wait + [rows[13]])  # reclaim candle starts 11:00, after the AM zone
+    assert names(log) == ["range", "sweep_failed"] and log[-1]["reason"] == "killzone" and m.plan is None
+
+
+@pytest.mark.parametrize("side", ["long", "short"])
+def test_reclaim_needs_flow(side):
+    rows, _ = scen(side)
+    for sides, ok in (("BBBA", True), ("BBAA", False), ("A", False), ("N", False)):  # ratio 3, 1, 0, 0/0
+        agg = ["B"] * 17
+        agg[13] = sides
+        m = mk(side)
+        log, _ = drive(m, rows, agg=agg)
+        assert ("sweep" in names(log)) == ok, sides
+        if not ok:
+            assert log[-1]["name"] == "sweep_failed" and log[-1]["reason"] == "flow" and m.state == "done"
+
+
+@pytest.mark.parametrize("side", ["long", "short"])
+def test_reclaim_flow_threshold_follows_config(side):
+    rows, _ = scen(side)
+    agg = ["B"] * 17
+    agg[13] = "BBBA"  # ratio 3.0: passes both grid thresholds
+    for fm in (1.5, 2.0):
+        m = mk(side, flow_min=fm)
+        drive(m, rows, agg=agg)
+        assert m.plan is not None
+
+
+@pytest.mark.parametrize("side", ["long", "short"])
+def test_displacement_without_flow_no_plan(side):
+    rows, _ = scen(side)
+    agg = ["B"] * 17
+    agg[14:] = ["BBAA"] * 3  # strong bodies and an FVG, but buyers only match sellers (ratio 1.0)
+    m = mk(side)
+    log, _ = drive(m, rows, agg=agg)
     assert names(log) == ["range", "sweep"] and m.plan is None and m.state == "mss"
+
+
+def test_two_candle_run_no_plan():
+    m = mk()
+    log, _ = drive(m, LONG[:16])
+    assert names(log) == ["range", "sweep"] and m.plan is None
+
+
+def _high_15m_rows(last_close):
+    """15m swing high 108 (c7) while a lower 5m swing high 105 (c10) sits between it and the displacement."""
+    rows = list(LONG)
+    rows[7], rows[8], rows[9], rows[10] = (103.5, 108, 103, 105), (105, 104.5, 104, 104.2), (104.2, 104.6, 103, 103.5), (103.5, 105, 101.5, 102)
+    rows[16] = (105.5, last_close, 105.5, last_close)
+    return rows
+
+
+def test_mss_uses_15m_swings_not_5m():
+    # c15 closes 105.5, above the 5m swing (105) but not the 15m swing (108): not an MSS
+    m = mk()
+    log, _ = drive(m, _high_15m_rows(108))  # c16 closes exactly at the 15m swing: still no break
+    assert names(log) == ["range", "sweep"] and m.plan is None and m.state == "mss"
+    m = mk()
+    drive(m, _high_15m_rows(108.5))
+    assert m.plan is not None
+
+
+def test_mss_waits_for_the_15m_swing_to_be_confirmed():
+    # the sweep and run are over by c16, but a 15m swing needs 2 closed 15m candles after it: with the run
+    # one 15m candle earlier (a swing at g2 not yet confirmed) there is nothing to break
+    m = mk()
+    log, _ = drive(m, LONG[:13] + [(99.8, 100.8, 99.6, 100.5), (100.5, 106.5, 100.5, 106.5)] * 1)
+    assert m.plan is None and "mss" not in names(log)
 
 
 def test_mss_after_window_times_out():
@@ -142,40 +225,63 @@ def test_mss_after_window_times_out():
 
 
 def test_rr_below_min_skips():
-    m = mk(min_rr=5.0)  # RR is 4.6
+    m = mk(min_rr=7.0)  # RR is 6.6
     log, _ = drive(m, LONG)
     assert log[-1]["name"] == "skip" and log[-1]["reason"] == "rr" and m.plan is None
 
 
 def test_entry_not_in_discount_skips():
     rows = list(LONG)
-    rows[5] = (101.5, 102, 90, 101)  # deep sweep: sweep-to-high midpoint is 100.5, CE 103 is above it
+    rows[12] = (101, 101.5, 90, 99.8)  # deep sweep: sweep-to-high midpoint is 99, CE 101.9 is above it
     log, _ = drive(mk(), rows)
     assert log[-1]["reason"] == "not_in_discount"
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
-def test_4h_target_is_nearest_completed_high(side):
-    # 4H bins (ET): 18-22 high 108, 22-02 high 112, 02-06 high 120, 06-10 high 115 (done by the 10:15 MSS)
-    extra = [("2026-03-03 19:00", 108, 101), ("2026-03-03 23:00", 112, 101)]
+def test_4h_session_target_is_nearest_completed_high(side):
+    # today's 4H bins (ET): 18-22 high 108, 22-02 high 112, 02-06 and 06-10 high 120 (10-14 is still open at the MSS)
+    extra = [(f"2026-03-03 {h}:00", 108, 101) for h in (18, 19, 20, 21)] + [
+        (f"2026-03-0{d} {h:02d}:00", 112, 101) for d, h in ((3, 22), (3, 23), (4, 0), (4, 1))]
     rows, f = scen(side)
-    m = mk(side, bars_1h(extra, mirror=side == "short"), target="4h", min_rr=1.0)
+    m = mk(side, bars_1h(extra, mirror=side == "short"), target="4h_session", min_rr=1.0)
     log, _ = drive(m, rows)
-    assert m.plan.target == f(108) and log[-1]["target_kind"] == "4h"
+    assert m.plan.target == f(108) and log[-1]["target_kind"] == "4h_session"
 
 
-def test_4h_target_ignores_the_open_bin():
-    b = bars_1h().iloc[:2]  # 03:00 (02-06 bin, high 120) and 08:00 (06-10 bin, high 115)
-    c = cfg()
-    assert mmm_mod.target_4h(b, pd.Timestamp("2026-03-04 09:55", tz=ET), "long", 103, c) == 120  # 06-10 still open
-    assert mmm_mod.target_4h(b, pd.Timestamp("2026-03-04 10:15", tz=ET), "long", 103, c) == 115
-    assert mmm_mod.target_4h(b, pd.Timestamp("2026-03-04 10:15", tz=ET), "short", 112, c) == 105  # nearest low below entry
+def _session_bars():
+    rows = [("2026-03-03 10:00", 130, 90),  # previous session (trading day 03-03): its high/low are the fallback
+            ("2026-03-03 19:00", 108, 101), ("2026-03-03 23:00", 112, 101), ("2026-03-04 03:00", 110, 95)]
+    idx = pd.DatetimeIndex([pd.Timestamp(t, tz=ET) for t, *_ in rows]).tz_convert("UTC")
+    return pd.DataFrame({"open": 100, "high": [r[1] for r in rows], "low": [r[2] for r in rows], "close": 100, "volume": 1}, index=idx)
 
 
-def test_4h_target_none_above_entry_skips():
+@pytest.mark.parametrize("side, entry, want", [
+    ("long", 103, 108), ("long", 111, 112),  # nearest completed 4H high above the entry
+    ("long", 120, 130),  # none above among today's bars -> previous session high
+    ("short", 100, 95), ("short", 94, 90),  # same, mirrored
+])
+def test_target_4h_session_nearest_then_previous_session(side, entry, want):
+    now = pd.Timestamp("2026-03-04 10:15", tz=ET)
+    assert mmm_mod.target_4h_session(_session_bars(), now, side, entry) == want
+
+
+def test_target_4h_session_ignores_the_open_bin_and_prior_session_bars():
+    b, now = _session_bars(), pd.Timestamp("2026-03-04 09:55", tz=ET)
+    assert mmm_mod.target_4h_session(b, pd.Timestamp("2026-03-03 19:30", tz=ET), "long", 103) == 130  # 18-22 still open
+    assert mmm_mod.target_4h_session(b, now, "long", 125) == 130  # 03-03 10:00 bin (high 130) is not "today"
+
+
+@pytest.mark.parametrize("side, entry", [("long", 140), ("short", 85)])
+def test_4h_session_target_beyond_neither_is_no_trade(side, entry):
+    m = mk(side, bars=_session_bars(), target="4h_session")
+    m._range = (120, 100)
+    assert m._pick_target(entry, Trade(at(10, 15), 100, 1, "N"), DAY) is None  # prior session 130/90 is not beyond
+
+
+def test_4h_session_no_target_skips_the_plan():
     b = bars_1h()
-    b["high"] = b["high"].clip(upper=101)  # every completed 4H high is below the 103 entry
-    m = mk(bars=b, target="4h", min_rr=1.0)
+    b["high"] = b["high"].clip(upper=101)  # every completed 4H high and the prior session sit below the 101.75 entry
+    m = mk(bars=b, target="4h_session", min_rr=1.0)
     log, _ = drive(m, LONG)
     assert log[-1]["reason"] == "no_target" and m.plan is None
 
@@ -194,19 +300,24 @@ def test_kill_zones():
 
 
 def test_mss_outside_kill_zone_is_no_trade_and_pm_needs_ampm():
-    m = mk(killzones="am")
-    log, _ = drive(m, LONG, start=(13, 40))
-    assert log[-1]["skip"] == "outside_killzone" and m.plan is None
+    # start 09:45: pierce 10:45 and reclaim 10:50 are inside AM, but the MSS candle (11:00-11:05) is not
     m = mk(killzones="ampm")
-    drive(m, LONG, start=(13, 40))
+    log, _ = drive(m, LONG, start=(9, 45))
+    assert log[-1]["skip"] == "outside_killzone" and m.plan is None
+    # a pierce in the PM zone only counts when PM is enabled
+    m = mk(killzones="am")
+    log, _ = drive(m, LONG, start=(13, 30))
+    assert names(log)[-1] == "sweep_failed" and m.plan is None
+    m = mk(killzones="ampm")
+    drive(m, LONG, start=(13, 30))
     assert m.plan is not None and m._kz_end.hour == 15 and m._kz_end.minute == 30
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
 def test_cancel_reasons_and_quiet_otherwise(side):
     rows, f = scen(side)
-    for want, t, price in ((None, at(10, 16), 105), ("target_hit", at(10, 16), 120.25),
-                           ("sweep_broken", at(10, 16), 99.25), ("killzone_end", at(11, 0, 1), 105)):
+    for want, t, price in ((None, at(10, 56), 105), ("target_hit", at(10, 56), 120.25),
+                           ("sweep_broken", at(10, 56), 99.25), ("killzone_end", at(11, 0, 1), 105)):
         m = mk(side)
         drive(m, rows)
         assert m.cancel_reason(Trade(t, f(price), 1, "N")) == want
@@ -217,11 +328,11 @@ def test_cancel_zone_invalidated(side):
     rows, f = scen(side)
     m = mk(side)
     drive(m, rows)
-    # the next 5m candle closes beyond the far edge of the FVG (102): below for long, above for short
-    for k, p in enumerate((f(104), f(101.5), f(101.5))):
-        m.on_trade(Trade(at(10, 15, 10 + k), p, 1, "N"), DAY, lambda e: None)
-    m.on_trade(Trade(at(10, 20), f(105), 1, "N"), DAY, lambda e: None)
-    assert m.cancel_reason(Trade(at(10, 20, 1), f(105), 1, "N")) == "zone_invalidated"
+    # the next 5m candle closes beyond the far edge of the FVG (100.8): below for long, above for short
+    for k, p in enumerate((f(104), f(100.5), f(100.5))):
+        m.on_trade(Trade(at(10, 55, 10 + k), p, 1, "N"), DAY, lambda e: None)
+    m.on_trade(Trade(at(11, 0), f(105), 1, "N"), DAY, lambda e: None)
+    assert m.cancel_reason(Trade(at(11, 0, 1), f(105), 1, "N")) == "zone_invalidated"
 
 
 def test_bias_gate_and_risk_mult(monkeypatch):
@@ -273,7 +384,7 @@ def prints(rows, start=(9, 30)):
     for n, (o, h, l, c) in enumerate(rows):
         for k, p in enumerate((o, l, h, c)):
             t = base + 5 * n
-            out.append(Trade(at(t // 60, t % 60, k * 10), p, 1, "N"))
+            out.append(Trade(at(t // 60, t % 60, k * 10), p, 1, "B"))
     return out
 
 
@@ -289,11 +400,11 @@ def test_engine_places_limit_with_context_and_half_risk(bias):
     for score in (4, 2):
         bias(score)
         e, j = engine()
-        for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N")]:
+        for t in prints(LONG) + [Trade(at(10, 55), 110.5, 1, "N")]:
             e.on_trade(t)
-        assert e.broker.pending.limit == 102.75
+        assert e.broker.pending.limit == 101.75
         (sig,) = j.of("signal")
-        assert sig["taken"] and sig["zone"] == "fvg" and sig["sweep_extreme"] == 99.5 and sig["rr"] == pytest.approx(4.6)
+        assert sig["taken"] and sig["zone"] == "fvg" and sig["sweep_extreme"] == 99.5 and sig["rr"] == pytest.approx(RR)
         qty[score] = e.broker.pending.qty
         assert [p["name"] for p in j.of("phase")] == ["bias", "range", "sweep", "mss", "entry", "target"]
     assert qty[2] == qty[4] // 2 and qty[4] > 0
@@ -302,21 +413,21 @@ def test_engine_places_limit_with_context_and_half_risk(bias):
 def test_engine_fill_then_no_second_setup_today(bias):
     bias(4)
     e, j = engine()
-    for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N"), Trade(at(10, 16), 102.5, 1, "N")]:
+    for t in prints(LONG) + [Trade(at(10, 55), 110.5, 1, "N"), Trade(at(10, 56), 101.5, 1, "N")]:
         e.on_trade(t)
     (entry,) = j.of("entry")
-    assert entry["price"] == 102.75 and entry["zone"] == "fvg" and e.broker.position is not None
+    assert entry["price"] == 101.75 and entry["zone"] == "fvg" and e.broker.position is not None
 
 
 @pytest.mark.parametrize("print_, reason", [
-    (Trade(at(10, 16), 120.25, 1, "N"), "target_hit"),
+    (Trade(at(10, 56), 120.25, 1, "N"), "target_hit"),
     (Trade(at(11, 0, 1), 106.0, 1, "N"), "killzone_end"),
-    (Trade(at(11, 0, 1), 102.5, 1, "N"), "killzone_end"),  # regression: first print past kz_end trades through the limit
+    (Trade(at(11, 0, 1), 101.5, 1, "N"), "killzone_end"),  # regression: first print past kz_end trades through the limit
 ])
 def test_engine_cancels_resting_limit(bias, print_, reason):
     bias(4)
     e, j = engine()
-    for t in prints(LONG) + [Trade(at(10, 15), 110.5, 1, "N"), print_]:
+    for t in prints(LONG) + [Trade(at(10, 55), 110.5, 1, "N"), print_]:
         e.on_trade(t)
     (c,) = j.of("cancel")
     assert c["reason"] == reason and e.broker.pending is None and not j.of("entry")
@@ -346,10 +457,9 @@ def test_real_day_bias_blocks_trading():
 
 
 @pytest.mark.parametrize("score, side", [(4, "long"), (-4, "short")])
-def test_real_day_forced_bias_stops_at_range(monkeypatch, score, side):
-    # Bias is forced (labelled) to see how far the real 09:30-10:30 tape gets: overnight range 6762.5-6833.5 is
-    # wider than the session (6765-6806), so price never pierces a side and nothing but bias + range fires.
+def test_real_day_forced_bias_has_no_consolidation_range(monkeypatch, score, side):
+    # Bias is forced (labelled). The real 1H bars before 09:30-10:30 are not a tight sideways range (last 3 bars
+    # wider than 1.5x the average), so no range forms, nothing can be swept and only the bias event fires.
     j = real_day(monkeypatch, score)
-    assert [e["name"] for e in j.events] == ["bias", "range"]
+    assert [e["name"] for e in j.events] == ["bias"]
     assert j.events[0]["side"] == side
-    assert (j.events[1]["high"], j.events[1]["low"]) == (6833.5, 6762.5)

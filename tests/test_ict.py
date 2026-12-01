@@ -1,29 +1,30 @@
 # All candles below are hand-built, not market data, except the real-data test at the bottom.
+import math
 from pathlib import Path
 
 import pytest
 
 from levels_bot.candles import Candle, CandleBuilder
 from levels_bot.feed import HistoricalFeed
-from levels_bot.ict import displacement, fvg_at, invalidated, mss, order_block, swings
+from levels_bot.ict import aggressor_ratio, displacement, fvg_at, invalidated, mss, order_block, swings
 
 FIXTURE = Path(__file__).parent / "fixtures" / "es_trades_2026-03-10_0930-1030.dbn.zst"
 
 
-def C(o, h, l, c):  # noqa: E741
-    return Candle(0, o, h, l, c, 1)
+def C(o, h, l, c, buy=0, sell=0):  # noqa: E741
+    return Candle(0, o, h, l, c, 1, buy, sell)
 
 
 def flat(price=100.0, n=1):  # small-body candle
     return [C(price, price + 0.5, price - 0.5, price + 0.1)] * n
 
 
-def up(o, c):  # full-body up candle
-    return C(o, c, o, c)
+def up(o, c):  # full-body up candle with buy-side flow only
+    return C(o, c, o, c, buy=10)
 
 
 def down(o, c):
-    return C(o, o, c, c)
+    return C(o, o, c, c, sell=10)
 
 
 # --- swings ---------------------------------------------------------------
@@ -69,6 +70,16 @@ def test_mss_ignores_unconfirmed_swing_and_future():
     assert not mss(HIGHS, 3, "long")  # swing at 2 not confirmed at i=3
     with pytest.raises(ValueError):
         mss(HIGHS, 3, "up")
+
+
+def test_mss_with_ref_swings_from_other_timeframe():
+    # 15m-style reference: swing high 5 at ref index 2 (start_ns 20); 5m closes supply the break
+    ref = [Candle(10 * k, 1, h, 0, 1, 1, 0, 0) for k, h in enumerate((1, 2, 5, 2, 1))]
+    five = lambda t, c: Candle(t, 2, 6, 2, c, 1, 0, 0)  # noqa: E731
+    cs = [five(40, 4), five(50, 5.5), five(60, 6)]
+    assert mss(cs, 1, "long", ref=ref) and not mss(cs, 0, "long", ref=ref)
+    assert not mss(cs, 2, "long", ref=ref)  # only the first close beyond counts
+    assert not mss(cs, 1, "long", ref=ref[:4])  # swing not confirmed yet in the reference
 
 
 # --- FVG ------------------------------------------------------------------
@@ -122,20 +133,41 @@ def test_displacement_doji_breaks_run():
     assert displacement(cs, 22, "long") is None
 
 
-def test_displacement_weak_bodies_vs_baseline():
-    big = [up(100, 101)] * 20  # baseline bodies of 1 -> run needs avg >= 1.5
-    cs = big + [up(101, 102), up(102.0, 103), up(103, 104)]
+def test_displacement_needs_flow_in_its_direction():
+    run = lambda mk: BASE + [mk(100, 102), mk(102, 104), mk(104, 106)]  # noqa: E731
+    cs = BASE + [C(100, 102, 100, 102, 6, 4), C(102, 104, 102, 104, 6, 4), C(104, 106, 104, 106, 6, 4)]  # 18/12 = 1.5
+    assert displacement(cs, 22, "long", flow_min=1.5) == (20, 22)
+    assert displacement(cs, 22, "long", flow_min=2.0) is None
+    assert displacement(run(lambda o, c: C(o, c, o, c, 0, 10)), 22, "long") is None  # strong bodies, sellers aggressive
+    assert displacement(run(lambda o, c: C(o, c, o, c)), 22, "long") is None  # no aggressor info at all
+
+
+def test_displacement_short_flow_is_sell_over_buy():
+    cs = BASE + [C(100, 100, 98, 98, 3, 6), C(98, 98, 96, 96, 3, 6), C(96, 96, 94, 94, 3, 6)]  # 18 / 9 = 2.0
+    assert displacement(cs, 22, "short", flow_min=2.0) == (20, 22)
     assert displacement(cs, 22, "long") is None
+
+
+def test_displacement_needs_no_baseline_or_big_bodies():
+    # the old "1.5x the previous 20 candles" rule is gone: a run right at the start, small bodies, still counts
+    assert displacement([up(100, 102), up(102, 104), up(104, 106)], 2, "long") == (0, 2)
+
+
+# --- aggressor ratio ----------------------------------------------------------
+def test_aggressor_ratio_long_short_and_zero_denominator():
+    cs = [C(1, 1, 1, 1, 6, 2), C(1, 1, 1, 1, 0, 1)]  # buy 6, sell 3
+    assert aggressor_ratio(cs, "long") == 2.0 and aggressor_ratio(cs, "short") == 0.5
+    assert aggressor_ratio([C(1, 1, 1, 1, 5, 0)], "long") == math.inf
+    assert aggressor_ratio([C(1, 1, 1, 1, 5, 0)], "short") == 0.0  # sells 0 / buys 5
+    assert aggressor_ratio([C(1, 1, 1, 1, 0, 0)], "long") == 0.0 and aggressor_ratio([], "short") == 0.0
+    with pytest.raises(ValueError):
+        aggressor_ratio(cs, "up")
 
 
 def test_displacement_requires_fvg():
     # overlapping bodies, and only a 1-tick gap from the base candle (high 100.5) to the second candle (low 100.75)
     cs = BASE + [C(100, 105, 100, 105), C(101, 106, 100.75, 106), C(102, 107, 102, 107)]
     assert displacement(cs, 22, "long") is None
-
-
-def test_displacement_needs_some_baseline():
-    assert displacement([up(100, 102), up(102, 104), up(104, 106)], 2, "long") is None
 
 
 # --- order block ----------------------------------------------------------
