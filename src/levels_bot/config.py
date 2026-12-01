@@ -28,6 +28,45 @@ class AccountCfg:
 
 
 @dataclass(frozen=True, slots=True)
+class StrategyCfg:
+    """STRATEGY.md section 6 grid options, then the numeric rule parameters (section 2-5)."""
+    range: str  # overnight | consolidation
+    target: str  # range | 4h
+    zone: str  # fvg | ob
+    bias_min: int  # 2 | 4
+    killzones: str  # am | ampm
+    bias_time: time
+    bias_lower: float
+    bias_upper: float
+    bias_lookback: int
+    am_start: time
+    am_end: time
+    pm_start: time
+    pm_end: time
+    swing_n: int
+    disp_min_run: int
+    disp_body_ratio: float
+    disp_body_mult: float
+    disp_lookback: int
+    fvg_min_ticks: int
+    sweep_pierce_ticks: int
+    sweep_reclaim_minutes: int
+    mss_window_minutes: int
+    stop_buffer_ticks: int
+    min_rr: float
+    consol_bars: int
+    consol_max_mult: float
+    consol_avg_bars: int
+    target_4h_bars: int
+
+    def __post_init__(self) -> None:
+        for name, ok in (("range", ("overnight", "consolidation")), ("target", ("range", "4h")),
+                         ("zone", ("fvg", "ob")), ("bias_min", (2, 4)), ("killzones", ("am", "ampm"))):
+            if getattr(self, name) not in ok:
+                raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     symbol: str
     slippage_ticks: int
@@ -35,6 +74,7 @@ class Config:
     flatten: time
     risk: RiskCfg
     account: AccountCfg
+    strategy: StrategyCfg
     instruments: dict[str, Instrument]
 
     @property
@@ -42,7 +82,8 @@ class Config:
         return self.instruments[self.symbol]
 
 
-_SECTIONS = {"risk": RiskCfg, "account": AccountCfg}
+_SECTIONS = {"risk": RiskCfg, "account": AccountCfg, "strategy": StrategyCfg}
+_STRATEGY_TIMES = ("bias_time", "am_start", "am_end", "pm_start", "pm_end")
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -69,6 +110,10 @@ def load_config(path: str | Path | None = None, overrides: dict | None = None) -
     for name, cls in _SECTIONS.items():
         if not isinstance(data.get(name), dict):
             raise ValueError(f"config section [{name}] must be a table")
+        if name == "strategy":
+            for k in _STRATEGY_TIMES:
+                if k in data[name]:
+                    data[name][k] = time.fromisoformat(data[name][k])
         data[name] = _make(cls, data[name], name)
     data["flatten"] = time.fromisoformat(data["flatten"])
     cfg = _make(Config, {**data, "instruments": insts}, "top level")

@@ -28,7 +28,7 @@ def test_backtest_writes_journal_csv_and_summary(tmp_path):
     assert len(rows) == 1 and rows[0]["reason"] == "target"
     assert "End balance: $" in summary and "Blown: never" in summary
     events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
-    assert [e["type"] for e in events if e["type"] != "signal"] == ["entry", "exit"]
+    assert [e["type"] for e in events if e["type"] not in ("signal", "phase")] == ["entry", "exit"]
     assert summary
 
 
@@ -62,7 +62,7 @@ def test_replay_paces_listfeed_and_journals(tmp_path):
     gaps = [(b.ts_ns - a.ts_ns) / 1e9 / 60 for a, b in zip(trades, trades[1:]) if b.ts_ns > a.ts_ns]
     assert slept == pytest.approx(gaps) and slept
     events = [json.loads(line) for line in open(tmp_path / "out" / "journal.jsonl")]
-    assert [e["type"] for e in events if e["type"] != "signal"] == ["entry", "exit"]
+    assert [e["type"] for e in events if e["type"] not in ("signal", "phase")] == ["entry", "exit"]
     # same engine path: replay and unpaced backtest give the same result
     assert summary == backtest(None, None, cfg, tmp_path / "out2", feed=ListFeed(trades))
 

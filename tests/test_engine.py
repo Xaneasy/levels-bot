@@ -108,9 +108,10 @@ def buy(ss=20, price=100.25, hh=10, mm=0, day=(2026, 3, 4)):
     return Trade(at(hh, mm, ss, day), price, 10, "B")
 
 
-def test_base_engine_has_no_strategy():
+def test_base_engine_without_bias_does_not_trade():
+    # no 1H bars -> bias 0 -> the Market Maker Model stands aside; only the bias phase is journalled
     _, broker, j = start([buy(), Trade(at(10, 0, 21), 100.0, 10, "A")], cls=Engine)
-    assert not broker.orders and not j.events
+    assert not broker.orders and [e["name"] for e in j.of("phase")] == ["bias"] and len(j.events) == 1
 
 
 def test_long_entry_stop_target_qty():

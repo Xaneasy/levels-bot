@@ -9,6 +9,7 @@ import pandas as pd
 
 from .config import Config
 from .levels import prior_levels, rth_levels
+from .mmm import MMM
 from .sessions import ET, is_rth, trading_day
 from .types import Broker, ClosedTrade, Journal, Order, Trade
 
@@ -38,11 +39,13 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
+        self.mmm = MMM(config.strategy, self.inst.tick_size, bars_1h)
         self._reset_day()
 
     def _reset_day(self) -> None:
         self.trades_today, self.day_pnl, self.flattened = 0, 0.0, False
         self._last_skip = None
+        self.mmm.reset()
 
     def on_trade(self, trade: Trade) -> None:
         ts = trade.ts
@@ -58,6 +61,7 @@ class Engine:
         if rth:
             vol = self._rth.setdefault(day, {})
             vol[trade.price] = vol.get(trade.price, 0) + trade.size
+            self.mmm.on_trade(trade, day, self._phase)  # candles and phases advance even while a trade is open
 
         closed = self.broker.on_trade(trade)
         self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
@@ -72,7 +76,16 @@ class Engine:
             self._checklist(trade, day)
 
     def _checklist(self, trade: Trade, day) -> None:
-        """Strategy hook: enter (_enter) or manage a resting order (cancel_pending). No strategy yet (M9)."""
+        """Market Maker Model: place the limit order phases 4-5 produced, or cancel a resting one."""
+        m = self.mmm
+        if m.plan is not None:
+            p = m.plan
+            self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, **p.ctx)
+        elif self.broker.pending is not None and (why := m.cancel_reason(trade)):
+            self.cancel_pending(why)
+
+    def _phase(self, event: dict) -> None:
+        self.journal.record({"type": "phase", **event})
 
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:

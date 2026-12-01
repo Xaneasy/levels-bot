@@ -32,3 +32,33 @@ tick_size = 0.25
 point_value = 2
 commission_per_side = 0.75
 
+
+[strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
+range = "overnight"       # overnight | consolidation
+target = "range"          # range | 4h
+zone = "fvg"              # fvg | ob
+bias_min = 2              # 2 (strong and moderate) | 4 (strong only)
+killzones = "ampm"        # am | ampm
+bias_time = "09:00"       # ET; daily bias is scored once, from 1H bars closed by then
+bias_lower = 0.45
+bias_upper = 0.55
+bias_lookback = 10        # days for the daily order-flow factor
+am_start = "09:30"
+am_end = "11:00"
+pm_start = "13:30"
+pm_end = "15:30"
+swing_n = 2               # candles each side of a swing (5m)
+disp_min_run = 3
+disp_body_ratio = 0.7
+disp_body_mult = 1.5
+disp_lookback = 20
+fvg_min_ticks = 2
+sweep_pierce_ticks = 1
+sweep_reclaim_minutes = 15
+mss_window_minutes = 60
+stop_buffer_ticks = 2
+min_rr = 2.0
+consol_bars = 3
+consol_max_mult = 1.5
+consol_avg_bars = 24
+target_4h_bars = 6
