@@ -12,7 +12,7 @@ from datetime import datetime, time
 import pandas as pd
 
 from .bars import period_key, resample
-from .bias import bias_action, daily_bias
+from .bias import bias_action, day_bias
 from .candles import NS_PER_MIN, CandleBuilder
 from .levels import prior_levels
 from .config import StrategyCfg
@@ -148,20 +148,14 @@ class MMM:
             return "killzone_end"
         return None
 
+    def release(self) -> None:
+        """One setup per day: nothing to free when the order is gone."""
+
     # -- phases ---------------------------------------------------------------------------------
 
     def _bias(self, trade, day, log) -> None:
-        now = datetime.combine(day, self.cfg.bias_time, tzinfo=ET)
         c = self.cfg
-        key = ("bias", now, c.bias_lower, c.bias_upper, c.bias_lookback)
-        if self.bars is None:
-            score, f = 0, {}
-        elif self.memo is not None and key in self.memo:
-            score, f = self.memo[key]
-        else:
-            score, f = daily_bias(self.bars, now, lower=c.bias_lower, upper=c.bias_upper, lookback=c.bias_lookback)
-            if self.memo is not None:
-                self.memo[key] = (score, f)
+        score, f = day_bias(self.bars, day, c, self.memo)
         self.side, self.risk_mult = bias_action(score, c.bias_min)
         self.state = "range" if self.side else "done"
         log({"phase": 0, "name": "bias", "ts_ns": trade.ts_ns, "score": score, "factors": f,

@@ -79,13 +79,16 @@ class Engine:
         # zone invalidated, kill zone over); _enter refuses a second order.
         if self.trading and rth and not self.flattened and self.broker.position is None:
             self._checklist(trade, day)
+        elif self.strat.plan is not None:
+            self.strat.release()  # plan dropped (position open, warm-up, flat): don't leave the strategy armed
 
     def _checklist(self, trade: Trade, day) -> None:
         """Place the limit order the strategy planned, or cancel a resting one."""
         m = self.strat
         if m.plan is not None:
             p = m.plan
-            self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, **p.ctx)
+            if not self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, **p.ctx):
+                m.release()  # rejected: the strategy is told its order never existed
         elif self.broker.pending is not None and (why := m.cancel_reason(trade)):
             self.cancel_pending(why)
 
@@ -95,6 +98,7 @@ class Engine:
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:
             return
+        self.strat.release()
         self.day_pnl += closed.pnl
         self.account.balance += closed.pnl
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
@@ -123,6 +127,7 @@ class Engine:
         """Cancel the resting limit order (kill zone over, setup invalidated...) and journal why."""
         o = self.broker.cancel()
         if o is not None:
+            self.strat.release()
             self.journal.record({**self._pending_ctx, "type": "cancel", "ts_ns": self._ts_ns, "side": o.side,
                                  "limit": o.limit, "reason": reason})
             self._pending_ctx = {}

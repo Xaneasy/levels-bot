@@ -49,3 +49,8 @@ def test_keylevel_options_validated():
     for bad in ({"setup": "x"}, {"kl_levels": "weekly"}, {"bias_min": 1}):
         with pytest.raises(ValueError, match="must be one of"):
             load_config(None, {"strategy": bad})
+
+
+def test_bias_filter_off_only_for_keylevel():
+    with pytest.raises(ValueError, match="bias_min 0"):
+        load_config(None, {"strategy": {"setup": "mmm", "bias_min": 0}})

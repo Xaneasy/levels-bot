@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from levels_bot import bias as bias_mod
 from levels_bot import mmm as mmm_mod
 from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
@@ -361,7 +362,7 @@ def test_cancel_zone_invalidated(side):
 def test_bias_gate_and_risk_mult(monkeypatch):
     out = {}
     for score, bias_min in ((1, 2), (3, 4), (2, 2), (-3, 2), (-4, 4), (5, 4)):
-        monkeypatch.setattr(mmm_mod, "daily_bias", lambda *a, s=score, **k: (s, {}))
+        monkeypatch.setattr(bias_mod, "daily_bias", lambda *a, s=score, **k: (s, {}))
         m = MMM(cfg(bias_min=bias_min), 0.25, bars_1h())
         log = []
         m.on_trade(Trade(at(9, 30), 103, 1, "N"), DAY, log.append)
@@ -414,7 +415,7 @@ def prints(rows, start=(9, 30)):
 @pytest.fixture
 def bias(monkeypatch):
     def set_(score):
-        monkeypatch.setattr(mmm_mod, "daily_bias", lambda *a, **k: (score, {}))
+        monkeypatch.setattr(bias_mod, "daily_bias", lambda *a, **k: (score, {}))
     return set_
 
 
@@ -464,7 +465,7 @@ def real_day(monkeypatch=None, score=None):
         df = df[df["instrument_id"] == df["instrument_id"].value_counts().idxmax()]
     df = df.tz_convert("UTC") if df.index.tz else df.tz_localize("UTC")
     if score is not None:
-        monkeypatch.setattr(mmm_mod, "daily_bias", lambda *a, **k: (score, {}))
+        monkeypatch.setattr(bias_mod, "daily_bias", lambda *a, **k: (score, {}))
     c = load_config(None, {"symbol": "ES"})
     i, j = c.instrument, FakeJournal()
     e = Engine(c, SimBroker(i.tick_size, i.point_value, 1, i.commission_per_side), j, df)

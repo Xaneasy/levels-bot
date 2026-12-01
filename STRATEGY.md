@@ -143,9 +143,10 @@ From the 1H bars, refreshed at each 30m close:
 ### Trigger
 - **Hit:** a trade prints within 1 tick of a level. **[lead]**
 - Within the next **2** 30m candles **[lead]**, a 30m candle closes:
-  - back on the near side → **respected** (reversal: long off a level hit from above, short off one hit from below), or
+  - at least 1 tick back on the near side → **respected** (reversal: long off a level hit from above, short off one hit from below), or
   - at least 1 tick beyond it → **disrespected** (continuation in the direction of travel).
 - Order flow: that 30m candle's aggressor ratio in the trade's direction ≥ grid threshold.
+- A close exactly on the level is neither; the next candle in the window decides. If none does, the hit expires and the level can be hit again. **[lead]**
 
 ### Entry, stop, target
 - **Limit at the level** once the 30m candle closes (retest entry). [user 2026-12-01] Same trade-through fill rule as MMM. Cancel at kill-zone end or if price reaches the target first.

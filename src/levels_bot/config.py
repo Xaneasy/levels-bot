@@ -74,6 +74,8 @@ class StrategyCfg:
                          ("setup", ("mmm", "keylevel")), ("kl_levels", ("4h", "wm", "all"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
+        if self.bias_min == 0 and self.setup != "keylevel":
+            raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel'")
 
 
 @dataclass(frozen=True, slots=True)

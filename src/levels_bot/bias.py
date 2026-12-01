@@ -1,6 +1,9 @@
+from datetime import datetime
+
 import pandas as pd
 
 from .bars import period_key, resample
+from .sessions import ET
 
 SWING_N = 2  # candles each side, STRATEGY.md 2.1
 
@@ -71,3 +74,17 @@ def bias_action(score: int, min_abs: int = 2) -> tuple[str | None, float]:
     if a < min_abs or a < 2:
         return None, 0.0
     return ("long" if score > 0 else "short"), (1.0 if a >= 4 else 0.5)
+
+
+def day_bias(bars_1h: pd.DataFrame | None, day, cfg, memo: dict | None) -> tuple[int, dict[str, int]]:
+    """daily_bias at cfg.bias_time of `day`, memoised in `memo` (bias ignores the grid axes, so combos share it)."""
+    now = datetime.combine(day, cfg.bias_time, tzinfo=ET)
+    key = ("bias", now, cfg.bias_lower, cfg.bias_upper, cfg.bias_lookback)
+    if bars_1h is None:
+        return 0, {}
+    if memo is not None and key in memo:
+        return memo[key]
+    out = daily_bias(bars_1h, now, lower=cfg.bias_lower, upper=cfg.bias_upper, lookback=cfg.bias_lookback)
+    if memo is not None:
+        memo[key] = out
+    return out

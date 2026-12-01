@@ -12,6 +12,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from levels_bot import bias as bias_mod
+
 from levels_bot import keylevel as kl_mod
 from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
@@ -28,9 +30,9 @@ DAY = date(2026, 3, 4)
 FIX = Path(__file__).parent / "fixtures"
 
 
-def bars_1h(bump=True, dip=True, extra=()):
-    """Hourly bars 03-03 18:00 .. 03-04 15:00; `extra` = (ET time, hi, lo) overrides."""
-    rows = {t: (105, 100) for t in pd.date_range("2026-03-03 18:00", "2026-03-04 15:00", freq="h", tz=ET)}
+def bars_1h(bump=True, dip=True, extra=(), start="2026-03-03 18:00"):
+    """Hourly bars `start` .. 03-04 15:00; `extra` = (ET time, hi, lo) overrides."""
+    rows = {t: (105, 100) for t in pd.date_range(start, "2026-03-04 15:00", freq="h", tz=ET)}
     if bump:
         rows[pd.Timestamp("2026-03-04 03:00", tz=ET)] = (112, 100)
     if dip:
@@ -85,7 +87,7 @@ def test_key_levels_4h_two_days_week_month_mid_and_no_lookahead():
                        "close": 1, "volume": 1}, index=idx).sort_index()
 
     at_10 = key_levels(df, pd.Timestamp("2026-03-04 10:00", tz=ET), "all")
-    assert at_10["W high"], at_10["W low"] == (150, 60) and at_10["W mid"] == 105
+    assert (at_10["W high"], at_10["W low"], at_10["W mid"]) == (150, 60, 105)
     assert (at_10["M high"], at_10["M low"], at_10["M mid"]) == (170, 50, 110)
     four_h = {k: v for k, v in at_10.items() if k.startswith("4H")}
     assert len(four_h) == 2 * (4 + 6)  # today 18,22,02,06 + previous day's six bins
@@ -123,18 +125,88 @@ def test_hit_needs_to_be_within_one_tick():
     assert names(log) == [] and not plans
 
 
-def test_close_in_the_last_tick_waits_then_second_candle_triggers():
+AT_LEVEL = [102, 100.25, 100]  # hit from above, closes exactly on the level 100: not yet respected
+
+
+def test_close_at_the_level_waits_then_respected_on_next_candle():
     m = mk()
-    log, plans = drive(m, candle(9, 30, [102, 100.25, 99.9]), candle(10, 0, [100, 100.5, 101], buy=17, sell=10),
-                       close=(10, 30))
-    assert names(log) == ["level_hit", "trigger", "entry"] and plans
+    log, plans = drive(m, candle(9, 30, AT_LEVEL), candle(10, 0, [100, 100.5, 101], buy=17, sell=10), close=(10, 30))
+    assert names(log) == ["level_hit", "trigger", "entry"] and log[2]["kind"] == "respected"
+    (p,) = plans
+    assert p.limit == 100 and p.limit < 101  # the limit rests below price, not on it
+
+
+def test_close_at_the_level_then_disrespected_on_next_candle():
+    m = mk()
+    log, plans = drive(m, candle(9, 30, AT_LEVEL), candle(10, 0, [100, 99.5, 99.75], buy=10, sell=17), close=(10, 30))
+    assert names(log) == ["level_hit", "trigger", "entry"] and log[2]["kind"] == "disrespected"
+    assert plans[0].side == "short"
 
 
 def test_confirm_window_expires_after_two_candles():
     m = mk()
-    log, plans = drive(m, candle(9, 30, [102, 100.25, 99.9]), candle(10, 0, [99.9, 99.8, 99.9]),
+    log, plans = drive(m, candle(9, 30, AT_LEVEL), candle(10, 0, [100, 100.25, 100]),
                        candle(10, 30, [101, 102, 101], buy=17, sell=10), close=(11, 0))
     assert names(log) == ["level_hit", "expired"] and not plans
+
+
+@pytest.mark.parametrize("bars, trigger", [(1, False), (3, True)])
+def test_kl_confirm_bars_is_wired(bars, trigger):
+    m = mk(kl_confirm_bars=bars, am_end="12:00")  # the third candle closes at 11:00, so widen the zone
+    log, _ = drive(m, candle(9, 30, AT_LEVEL), candle(10, 0, [100, 100.25, 100]),
+                   candle(10, 30, [100, 100.5, 101], buy=17, sell=10), close=(11, 0))
+    assert ("trigger" in names(log)) is trigger and ("expired" in names(log)) is not trigger
+
+
+# -- config wiring (non-default values; each fails if the option is hardcoded) -----------------
+
+WM_BARS = dict(start="2026-02-01 18:00", extra=[("2026-02-25 10:00", 150, 60)])  # prev week / month low 60
+WM_PATH = [62, 60.25, 59.5, 61]  # hit from above, respected
+
+
+@pytest.mark.parametrize("levels, hit", [("4h", False), ("wm", True)])
+def test_kl_levels_is_wired(levels, hit):
+    m = mk(bars_1h(**WM_BARS), kl_levels=levels)
+    log, plans = drive(m, candle(9, 30, WM_PATH, buy=17, sell=10))
+    assert bool(plans) is hit and (names(log) == ["level_hit", "trigger", "entry"] if hit else names(log) == [])
+    assert not hit or log[1]["level"] == "W low"
+
+
+@pytest.mark.parametrize("ticks, hit", [(1, False), (3, True)])
+def test_kl_hit_ticks_is_wired(ticks, hit):
+    m = mk(kl_hit_ticks=ticks)
+    log, _ = drive(m, candle(9, 30, [102, 100.75, 99.5, 101], buy=17, sell=10))  # nearest print is 3 ticks off 100
+    assert ("level_hit" in names(log)) is hit
+
+
+@pytest.mark.parametrize("bars, target", [(5, None), (10, 112)])
+def test_kl_target_bars_is_wired(bars, target):
+    m = mk(kl_target_bars=bars)  # the 112 swing is 7 completed hours back
+    log, plans = drive(m, candle(9, 30, LONG_PATH, buy=17, sell=10))
+    assert (plans[0].target if plans else None) == target
+    assert target or log[-1]["reason"] == "no_target"
+
+
+@pytest.mark.parametrize("buffer, stop", [(4, 98.5), (8, 97.5)])
+def test_stop_buffer_ticks_is_wired(buffer, stop):
+    m = mk(stop_buffer_ticks=buffer)
+    _, plans = drive(m, candle(9, 30, LONG_PATH, buy=17, sell=10))  # candle low 99.5
+    assert plans[0].stop == stop
+
+
+@pytest.mark.parametrize("n, target", [(1, 109), (2, 112)])
+def test_swing_n_is_wired(n, target):
+    # the 08:00 high is a swing for n=1 (09:00 is the one bar after it) but not yet for n=2
+    m = mk(bars_1h(extra=[("2026-03-04 08:00", 109, 100)]), swing_n=n)
+    _, plans = drive(m, candle(9, 30, LONG_PATH, buy=17, sell=10))
+    assert plans[0].target == target
+
+
+def test_kill_zone_uses_candle_start_with_ampm():
+    # 13:00-13:30 candle closes on the 13:30 print: that print is in the pm zone but the candle began outside it
+    m = mk(killzones="ampm")
+    log, plans = drive(m, candle(13, 0, LONG_PATH, buy=17, sell=10), close=(13, 30))
+    assert log[-1]["reason"] == "killzone" and not plans
 
 
 # -- gates --------------------------------------------------------------------------------------
@@ -160,7 +232,7 @@ def test_flow_threshold_is_wired(flow_min, ok):
     (4, 4, True, 1.0, None),
 ])
 def test_bias_filter(monkeypatch, bias_min, score, plan, risk, reason):
-    monkeypatch.setattr(kl_mod, "daily_bias", lambda *a, **k: (score, {}))
+    monkeypatch.setattr(bias_mod, "daily_bias", lambda *a, **k: (score, {}))
     m = mk(bias_min=bias_min)
     log, plans = drive(m, candle(9, 30, LONG_PATH, buy=17, sell=10))
     assert log[0]["name"] == "bias" and m.risk_mult == risk
@@ -276,6 +348,56 @@ def test_engine_mmm_is_still_the_default():
     i = c.instrument
     e = Engine(c, SimBroker(i.tick_size, i.point_value, 1, i.commission_per_side), FakeJournal(), None)
     assert type(e.strat).__name__ == "MMM"
+
+
+def test_levels_cache_gives_identical_results():
+    seq = (candle(9, 30, LONG_PATH, buy=17, sell=10), candle(10, 0, [101, 104.75, 105.5, 104], buy=10, sell=17))
+    plain, _ = drive(mk(), *seq, close=(10, 30))
+    memo = {}
+    cached, _ = drive(KeyLevel(cfg(), 0.25, bars_1h(), memo), *seq, close=(10, 30))
+    assert cached == plain and len([k for k in memo if k[0] == "kl"]) >= 2  # new bucket, new entry
+
+
+# -- the strategy is told when its order is gone ---------------------------------------------
+
+def feed(e, *candles, close=None):
+    for t in [t for c in candles for t in c] + ([Trade(at(*close), 104, 1, "N")] if close else []):
+        e.on_trade(t)
+
+
+def test_engine_rejected_order_frees_the_strategy_for_a_second_level():
+    e, j = engine()
+    # candle 1 closes 100.25 (respected long at 100); the next print is 100 = the limit -> limit_marketable
+    feed(e, candle(9, 30, [102, 100.25, 99.5, 100.25], buy=17, sell=10),
+         candle(10, 0, [100, 104.75, 105.5, 104], buy=10, sell=17), close=(10, 30))
+    assert [(s["taken"], s["reason"]) for s in j.of("signal")] == [(False, "limit_marketable"), (True, None)]
+    assert e.broker.pending.limit == 105 and e.broker.pending.qty > 0
+
+
+def test_engine_stop_out_frees_the_strategy_for_a_second_setup():
+    e, j = engine(stop_buffer_ticks=2)  # long stop 99.0
+    feed(e, candle(9, 30, LONG_PATH, buy=17, sell=10),
+         candle(10, 0, [101, 99.75, 98.75, 104.75, 105.5, 104], buy=10, sell=17), close=(10, 30))
+    assert len(j.of("entry")) == 1 and j.of("exit")[0]["reason"] == "stop"
+    assert [s["taken"] for s in j.of("signal")] == [True, True] and e.broker.pending.limit == 105
+
+
+def test_engine_cancel_frees_the_strategy():
+    e, _ = engine()
+    play(e)
+    assert e.strat.state == "armed" and e.broker.pending is not None
+    e.cancel_pending("manual")
+    assert e.strat.state == "idle"
+
+
+def test_engine_plan_dropped_while_position_open_does_not_lock_the_strategy():
+    e, j = engine()
+    play(e, Trade(at(10, 1), 99.75, 1, "N"))  # filled long at 100, state armed
+    assert e.broker.position is not None
+    assert e.strat.state == "armed"
+    e.strat.on_trade = lambda *a: setattr(e.strat, "plan", object())  # a plan the engine cannot place now
+    e.on_trade(Trade(at(10, 2), 100.5, 1, "N"))
+    assert e.strat.state == "idle"
 
 
 # -- real data ----------------------------------------------------------------------------------

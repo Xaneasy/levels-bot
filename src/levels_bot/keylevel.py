@@ -6,12 +6,10 @@ Approach direction = the side of the level the previous print was on (the side p
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime
-
 import pandas as pd
 
 from .bars import period_key, resample
-from .bias import bias_action, daily_bias
+from .bias import bias_action, day_bias
 from .candles import CandleBuilder
 from .config import StrategyCfg
 from .ict import aggressor_ratio, swings
@@ -19,6 +17,8 @@ from .levels import prior_levels
 from .mmm import _EPS, _HOUR, Plan, _et, ce_limit, kill_zone
 from .sessions import ET, trading_day
 from .types import Trade
+
+_BUCKET_NS = 30 * 60 * 1_000_000_000
 
 
 def key_levels(bars: pd.DataFrame, now, mode: str) -> dict[str, float]:
@@ -91,6 +91,11 @@ class KeyLevel:
     def cancel_reason(self, trade: Trade) -> str | None:
         return self._why
 
+    def release(self) -> None:
+        """The engine's order is gone (rejected, cancelled, dropped, or the trade closed): look for setups again."""
+        if self.state == "armed":
+            self.state, self._why = "idle", None
+
     def _reason(self, trade: Trade) -> str | None:
         if self._s * (trade.price - self._target) >= 0:
             return "target_hit"
@@ -98,20 +103,17 @@ class KeyLevel:
 
     def _refresh(self, trade: Trade) -> None:
         if self.bars is not None:
-            self._levels = key_levels(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), self.cfg.kl_levels)
+            # levels only change on the hour, so one 30m bucket shares a result across prints and combos
+            key = ("kl", trade.ts_ns // _BUCKET_NS, self.cfg.kl_levels)
+            if self.memo is None or key not in self.memo:
+                levels = key_levels(self.bars, pd.Timestamp(trade.ts_ns, tz="UTC"), self.cfg.kl_levels)
+                if self.memo is not None:
+                    self.memo[key] = levels
+            self._levels = levels if self.memo is None else self.memo[key]
 
     def _bias(self, trade, day, log) -> None:
         c = self.cfg
-        now = datetime.combine(day, c.bias_time, tzinfo=ET)
-        key = ("bias", now, c.bias_lower, c.bias_upper, c.bias_lookback)
-        if self.bars is None:
-            score, f = 0, {}
-        elif self.memo is not None and key in self.memo:
-            score, f = self.memo[key]
-        else:
-            score, f = daily_bias(self.bars, now, lower=c.bias_lower, upper=c.bias_upper, lookback=c.bias_lookback)
-            if self.memo is not None:
-                self.memo[key] = (score, f)
+        score, f = day_bias(self.bars, day, c, self.memo)
         # bias_min 0 = filter off: any side, full risk
         self.bias_side, self.risk_mult = (None, 1.0) if c.bias_min == 0 else bias_action(score, c.bias_min)
         self.state = "idle"
@@ -135,11 +137,11 @@ class KeyLevel:
             return
         name, level, a, idx = self._hit
         gap = a * (c.close - level)
-        if gap >= 0:
+        if gap > 0:
             kind, s = "respected", a  # back on the near side: reverse (long off a level hit from above)
         elif -gap >= self.tick - _EPS:
             kind, s = "disrespected", -a  # at least a tick through: continue in the direction of travel
-        else:  # inside the last tick below the level: neither
+        else:  # at the level or inside the last tick below it: neither, wait for the next candle
             if len(self.candles) - idx >= self.cfg.kl_confirm_bars:
                 self.state = "idle"
                 log({"phase": 2, "name": "expired", "ts_ns": trade.ts_ns, "level": name})
