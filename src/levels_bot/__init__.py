@@ -51,13 +51,16 @@ def _rth_cmd(args) -> int:
     from levels_bot.data import load
     from levels_bot.grid import find_days, run_grid
 
+    if args.cmd == "grid" and end > date(2026, 11, 27):  # Dec 2026 data is the final holdout
+        raise RuntimeError("--end must be 2026-11-27 or earlier (later data is the final holdout)")
     days, missing = find_days(args.dataset, syms, start, end)
     if not days:
         raise RuntimeError("no cached days in range (run fetch-rth first)")
     print(f"{len(days)} days cached, {missing} weekdays without a file")
     bars = load(args.bars).to_df()
-    n = run_grid(days, bars, date.fromisoformat(args.split), args.out, args.workers, args.limit)
-    print(f"{n} combos -> {Path(args.out) / 'results.csv'}")
+    out = args.out or f"out/grid-{args.strategy}"  # separate dirs: a results.csv can't mix strategies
+    n = run_grid(days, bars, date.fromisoformat(args.split), out, args.workers, args.limit, strategy=args.strategy)
+    print(f"{n} combos -> {Path(out) / 'results.csv'}")
     return 0
 
 
@@ -85,7 +88,8 @@ def main(argv=None) -> int:
     g.add_argument("--end", required=True)
     g.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
     g.add_argument("--split", required=True, help="YYYY-MM-DD: before = in-sample, from = out-of-sample")
-    g.add_argument("--out", default="out/grid")
+    g.add_argument("--strategy", choices=("mmm", "keylevel"), default="mmm")
+    g.add_argument("--out", help="default out/grid-<strategy>")
     g.add_argument("--workers", type=int)
     g.add_argument("--limit", type=int, help="only the first N combos (smoke run)")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")

@@ -24,12 +24,52 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
     return path
 
 
-def test_grid_is_the_32_v2_combos():
-    assert grid._AXES == {"strategy.flow_min": (1.5, 2.0), "strategy.target": ("range", "4h_session"),
-                          "strategy.zone": ("fvg", "ob"), "strategy.bias_min": (2, 4), "strategy.killzones": ("am", "ampm")}
-    flat = [grid._key(grid._flat(c)) for c in grid.GRID]
-    assert len(flat) == len(set(flat)) == 32
-    assert {k for c in grid.GRID for k in grid._flat(c)} == {f"strategy.{k}" for k in ("flow_min", "target", "zone", "bias_min", "killzones")}
+def test_grid_axes_per_strategy():
+    mmm, kl = grid.grid_for("mmm"), grid.grid_for("keylevel")
+    for combos, n, keys in ((mmm, 32, ("setup", "flow_min", "target", "zone", "bias_min", "killzones")),
+                            (kl, 24, ("setup", "kl_levels", "flow_min", "bias_min", "killzones"))):
+        flat = [grid._key(grid._flat(c)) for c in combos]
+        assert len(flat) == len(set(flat)) == n
+        assert {k for c in combos for k in grid._flat(c)} == {f"strategy.{k}" for k in keys}
+        for c in combos:
+            load_config(None, c)  # every combo passes config validation
+    assert {c["strategy"]["setup"] for c in mmm} == {"mmm"} and {c["strategy"]["setup"] for c in kl} == {"keylevel"}
+    assert {c["strategy"]["bias_min"] for c in kl} == {0, 2}
+
+
+def test_cli_strategy_flag(monkeypatch, capsys):
+    from levels_bot import main
+    seen = {}
+    monkeypatch.setattr(grid, "find_days", lambda *a, **k: ([("d", "n", 1)], 0))
+    monkeypatch.setattr("levels_bot.data.load", lambda p: type("L", (), {"to_df": lambda self: None})())
+    monkeypatch.setattr(grid, "run_grid", lambda *a, **k: seen.update(out=a[3], strategy=k["strategy"]) or 0)
+    base = ["grid", "--symbols", "ES.v.0", "--start", "2026-05-27", "--end", "2026-09-26", "--bars", "b", "--split", "2026-09-27"]
+    assert main(base) == 0 and seen == {"out": "out/grid-mmm", "strategy": "mmm"}
+    assert main(base + ["--strategy", "keylevel"]) == 0 and seen == {"out": "out/grid-keylevel", "strategy": "keylevel"}
+    with pytest.raises(SystemExit):
+        main(base + ["--strategy", "nope"])
+    assert main(base[:6] + ["2026-12-01"] + base[7:]) == 1  # past the holdout boundary
+
+
+def test_keylevel_combo_row_and_resume_refuses_other_strategy(tmp_path):
+    import shutil
+    from pathlib import Path
+    fx = Path(__file__).parent / "fixtures"
+    src = tmp_path / "es_trades_2026-03-10_0930-1030.dbn.zst"
+    shutil.copy(fx / src.name, src)
+    npz = grid.prep_day(src)
+    days = [(date(2026, 3, 10), npz, int(np.load(npz)["instrument_id"][0]))]
+    kl, mmm = grid.grid_for("keylevel"), grid.grid_for("mmm")
+    row = grid.run_combo(kl[0], days, None, date(2026, 3, 11))
+    assert row["strategy.setup"] == "keylevel"
+    out = tmp_path / "out"
+    assert grid.run_grid(days, None, date(2026, 3, 11), out, workers=1, combos=kl[:1]) == 1
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid.run_grid(days, None, date(2026, 3, 11), out, workers=1, combos=mmm[:1])
+    out2 = tmp_path / "out2"
+    grid.run_grid(days, None, date(2026, 3, 11), out2, workers=1, combos=mmm[:1])
+    with pytest.raises(RuntimeError, match="different grid"):
+        grid.run_grid(days, None, date(2026, 3, 11), out2, workers=1, combos=kl[:1])
 
 
 G = load_config().grid
@@ -71,9 +111,9 @@ def test_end_to_end_real_fixtures(tmp_path):
     days = [(date(2026, 3, 10), npz, int(np.load(npz)["instrument_id"][0]))]
     bars = load(fx / "es_ohlcv-1h_2026-01-05_2026-03-11.dbn.zst").to_df()
     out = tmp_path / "out"
-    assert grid.run_grid(days, bars, date(2026, 3, 11), out, workers=1, combos=grid.GRID[:3]) == 3
+    assert grid.run_grid(days, bars, date(2026, 3, 11), out, workers=1, combos=grid.grid_for("mmm")[:3]) == 3
     rows = list(csv.DictReader(open(out / "results.csv")))
-    want = {f"strategy.{k}" for k in ("flow_min", "target", "zone", "bias_min", "killzones")}
+    want = {f"strategy.{k}" for k in ("setup", "flow_min", "target", "zone", "bias_min", "killzones")}
     for pre in ("is", "oos"):
         want |= {f"{pre}_{k}" for k in ("count", "win_rate", "expectancy", "profit_factor", "net_pnl", "max_drawdown", "end_balance", "blown")}
     want |= {"blown_on", "is_small_sample", "is_pass_no_blow", "is_pass_expectancy", "is_pass_pf", "is_pass"}

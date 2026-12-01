@@ -20,14 +20,26 @@ from levels_bot.report import summarize
 from levels_bot.sessions import trading_day
 from levels_bot.types import Trade
 
-# Dotted config key -> values to try: STRATEGY.md section 6, 2^5 = 32 combos.
-_AXES: dict[str, tuple] = {
-    "strategy.flow_min": (1.5, 2.0),
-    "strategy.target": ("range", "4h_session"),
-    "strategy.zone": ("fvg", "ob"),
-    "strategy.bias_min": (2, 4),
-    "strategy.killzones": ("am", "ampm"),
+# Dotted config key -> values to try, per strategy (STRATEGY.md section 6).
+# Every combo carries strategy.setup so results.csv says which strategy made a row.
+_AXES: dict[str, dict[str, tuple]] = {
+    "mmm": {  # 2^5 = 32 combos
+        "strategy.setup": ("mmm",),
+        "strategy.flow_min": (0.0, 1.23),  # off | top 10% of 5m candles (in-sample, 2026-12-01)
+        "strategy.target": ("range", "4h_session"),
+        "strategy.zone": ("fvg", "ob"),
+        "strategy.bias_min": (2, 4),
+        "strategy.killzones": ("am", "ampm"),
+    },
+    "keylevel": {  # 3 * 2^3 = 24 combos; bias_min 0 (filter off) is only valid for keylevel
+        "strategy.setup": ("keylevel",),
+        "strategy.kl_levels": ("4h", "wm", "all"),
+        "strategy.flow_min": (0.0, 1.10),  # off | top 10% of 30m candles
+        "strategy.bias_min": (0, 2),
+        "strategy.killzones": ("am", "ampm"),
+    },
 }
+STRATEGIES = tuple(_AXES)
 
 
 def _nest(flat: dict) -> dict:
@@ -41,7 +53,9 @@ def _nest(flat: dict) -> dict:
     return out
 
 
-GRID = [_nest(dict(zip(_AXES, vals))) for vals in itertools.product(*_AXES.values())]
+def grid_for(strategy: str) -> list[dict]:
+    axes = _AXES[strategy]
+    return [_nest(dict(zip(axes, vals))) for vals in itertools.product(*axes.values())]
 
 
 def _flat(overrides: dict, prefix="") -> dict:
@@ -205,9 +219,9 @@ def _bar(n: int, total: int, t0: float, done_before: int) -> str:
     return f"[{'#' * fill}{'.' * (30 - fill)}] {n}/{total} {frac:4.0%}  elapsed {hms(time.monotonic() - t0)}  ~{hms(left)} left"
 
 
-def run_grid(days, bars, split, out, workers=None, limit=None, combos=None) -> int:
+def run_grid(days, bars, split, out, workers=None, limit=None, combos=None, strategy="mmm") -> int:
     """Run combos not already in out/results.csv (so a re-run resumes); returns rows written now."""
-    combos = (GRID if combos is None else combos)[:limit]
+    combos = (grid_for(strategy) if combos is None else combos)[:limit]
     total = len(combos)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
