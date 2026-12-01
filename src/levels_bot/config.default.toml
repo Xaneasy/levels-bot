@@ -1,13 +1,16 @@
 # Defaults for levels-bot. A user file overrides these key by key (see config.load_config).
-symbol = "ES"
+symbol = "MES"
 slippage_ticks = 1   # read by the broker
 min_stop_ticks = 4   # skip signals whose stop is closer than this to the entry price
 flatten = "15:55"    # ET; close everything and stop entering for the day
 
 [risk]
-max_loss_per_trade = 500
-max_daily_loss = 1000
-max_trades_per_day = 5
+max_loss_per_trade = 400
+max_daily_loss = 800
+max_trades_per_day = 2
+
+[account]
+start_balance = 3000  # blown (no more entries) once the balance is below max_loss_per_trade
 
 [instruments.ES]
 tick_size = 0.25

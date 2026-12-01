@@ -80,3 +80,46 @@ def test_zero_slippage_round_trip_cost_only():
     b.submit(Order("long", 3, 99, 101), tr(100))
     c = b.on_trade(tr(101.25))  # trades through the 101 target
     assert c.pnl == pytest.approx(150 - 15)
+
+
+def lim(side="long", limit=100.0, stop=99.0, target=103.0, qty=2):
+    return Order(side, qty, stop, target, limit)
+
+
+def test_long_limit_fills_only_when_traded_through():
+    b = es()
+    assert b.submit(lim(), tr(101)) == 100.0
+    assert b.position is None and b.pending is not None  # resting, not a position
+    assert b.on_trade(tr(100.0)) is None and b.position is None  # touch: no fill
+    assert b.on_trade(tr(99.75, ts=5)) is None
+    o, price = b.pop_fill()
+    assert price == 100.0 and o.qty == 2 and b.pending is None and b.position is o  # no slippage
+    assert b.pop_fill() is None
+    c = b.on_trade(tr(103.25, ts=9))
+    assert (c.entry_price, c.entry_ts_ns, c.reason) == (100.0, 5, "target")
+
+
+def test_short_limit_fills_only_when_traded_through():
+    b = es()
+    b.submit(lim("short", 100.0, 101.0, 97.0), tr(99))
+    assert b.on_trade(tr(100.0)) is None and b.pending
+    b.on_trade(tr(100.25))
+    assert b.pop_fill()[1] == 100.0 and b.position.side == "short"
+
+
+def test_limit_fill_print_through_stop_is_filled_then_stopped():
+    b = es()
+    b.submit(lim(), tr(101))
+    c = b.on_trade(tr(98.5, ts=3))  # one print through both the limit and the stop
+    assert (c.entry_price, c.exit_price, c.reason) == (100.0, 98.25, "stop")
+    assert b.pop_fill() is not None and b.position is None
+
+
+def test_cancel_and_one_order_at_a_time():
+    b = es()
+    assert b.cancel() is None
+    b.submit(lim(), tr(101))
+    with pytest.raises(ValueError):
+        b.submit(lim(), tr(101))
+    assert b.cancel().limit == 100.0 and b.pending is None
+    assert b.on_trade(tr(90)) is None and b.position is None

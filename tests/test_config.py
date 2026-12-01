@@ -5,8 +5,9 @@ from levels_bot.config import load_config
 
 def test_defaults():
     c = load_config()
-    assert c.symbol == "ES" and c.instrument.tick_size == 0.25 and c.instrument.point_value == 50
-    assert (c.risk.max_loss_per_trade, c.risk.max_daily_loss, c.risk.max_trades_per_day) == (500, 1000, 5)
+    assert c.symbol == "MES" and c.instrument.tick_size == 0.25 and c.instrument.point_value == 5
+    assert (c.risk.max_loss_per_trade, c.risk.max_daily_loss, c.risk.max_trades_per_day) == (400, 800, 2)
+    assert c.account.start_balance == 3000
     assert (c.min_stop_ticks, c.slippage_ticks) == (4, 1)
     assert str(c.flatten) == "15:55:00"
     assert {k: v.commission_per_side for k, v in c.instruments.items()} == {
@@ -18,7 +19,7 @@ def test_user_file_overrides_key_by_key(tmp_path):
     p.write_text('symbol = "MNQ"\n[risk]\nmax_daily_loss = 250\n')
     c = load_config(p)
     assert c.instrument.point_value == 2
-    assert c.risk.max_daily_loss == 250 and c.risk.max_loss_per_trade == 500  # untouched key kept
+    assert c.risk.max_daily_loss == 250 and c.risk.max_loss_per_trade == 400  # untouched key kept
 
 
 @pytest.mark.parametrize("text, msg", [

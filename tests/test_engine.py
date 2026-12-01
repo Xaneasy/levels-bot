@@ -19,11 +19,23 @@ from levels_bot.types import ClosedTrade, ListFeed, Trade
 class FakeBroker:
     def __init__(self):
         self.position, self.orders, self.next_close, self.flattens = None, [], None, 0
+        self.pending, self.fill = None, None
 
     def submit(self, order, trade):
         self.orders.append(order)
+        if order.limit is not None:
+            self.pending = order
+            return order.limit
         self.position = order
         return trade.price
+
+    def cancel(self):
+        o, self.pending = self.pending, None
+        return o
+
+    def pop_fill(self):
+        f, self.fill = self.fill, None
+        return f
 
     def on_trade(self, trade):
         closed, self.next_close = self.next_close, None
@@ -74,7 +86,9 @@ class Hook(Engine):
 
 
 def cfg(**over):
-    return load_config(None, {"min_stop_ticks": 0, **over})
+    # ES / $500 / $1000 / 5 trades: the sizing expectations below predate the MES / $400 defaults
+    risk = {"max_loss_per_trade": 500, "max_daily_loss": 1000, "max_trades_per_day": 5, **over.pop("risk", {})}
+    return load_config(None, {"symbol": "ES", "min_stop_ticks": 0, **over, "risk": risk})
 
 
 def start(trades, cls=Hook, bars=None, **over):
@@ -335,3 +349,123 @@ def test_context_cannot_overwrite_core_journal_fields():
     _, b, j = start([buy()], cls=Clash)
     assert j.of("signal")[0]["price"] == 100.25 and j.of("entry")[0]["qty"] == b.orders[0].qty != 99
     assert j.of("entry")[0]["level"] == "x"
+
+
+# --- M8: limit entries and account (hand-built sequences) ---
+
+def limit_engine(limit=100.0, stop=99.0, target=103.0, side="long", mult=1.0, **over):
+    """Sim broker + a strategy that places one limit order when it sees a 'N' print and nothing is pending."""
+    c = cfg(**over)
+    broker, j = SimBroker(0.25, 50, 1, 2.5), FakeJournal()
+
+    class L(Engine):
+        def _checklist(self, trade, day):
+            if trade.side == "N":
+                self._enter(trade, side, stop, target, limit=limit, risk_mult=mult, zone="fvg")
+    return L(c, broker, j), broker, j
+
+
+def px(price, ss, side="A"):
+    return Trade(at(10, 0, ss), price, 1, side)
+
+
+def test_limit_rests_then_fills_on_trade_through_and_journals_entry():
+    eng, b, j = limit_engine()
+    feed(eng, [px(101.0, 0, "N")])
+    assert b.pending and not j.of("entry") and eng.trades_today == 0  # counted at fill
+    feed(eng, [px(100.0, 1), px(99.75, 2)])  # touch, then through
+    (e,) = j.of("entry")
+    assert (e["price"], e["qty"], e["zone"], e["ts_ns"]) == (100.0, b.position.qty, "fvg", at(10, 0, 2))
+    assert eng.trades_today == 1
+
+
+def test_sizing_uses_limit_price_not_trade_price():
+    eng, b, j = limit_engine(limit=100.0, stop=99.0)
+    feed(eng, [px(105.0, 0, "N")])  # print is far above the limit
+    assert j.of("signal")[0]["price"] == 100.0
+    assert b.pending.qty == 500 // ((1.0 + 0.5) * 50 + 5)  # 6
+    eng2, b2, j2 = limit_engine(limit=100.0, stop=99.0, target=100.0)  # no room from the LIMIT, though the print is below target
+    feed(eng2, [px(95.0, 0, "N")])
+    assert j2.of("signal")[0]["reason"] == "no_room"
+
+
+def test_risk_mult_halves_size():
+    eng, b, _ = limit_engine(mult=0.5)
+    feed(eng, [px(101.0, 0, "N")])
+    assert b.pending.qty == 250 // 80 == 3
+
+
+def test_no_second_order_while_pending():
+    eng, b, j = limit_engine()
+    feed(eng, [px(101.0, 0, "N"), px(101.0, 1, "N")])
+    assert len(j.of("signal")) == 1 and b.pending
+
+
+def test_cancel_pending_journals_and_leaves_no_position():
+    eng, b, j = limit_engine()
+    feed(eng, [px(101.0, 0, "N")])
+    eng.cancel_pending("invalidated")
+    (c,) = j.of("cancel")
+    assert (c["reason"], c["limit"], c["zone"]) == ("invalidated", 100.0, "fvg")
+    assert b.pending is None and b.position is None
+    eng.cancel_pending("again")
+    assert len(j.of("cancel")) == 1
+
+
+def test_pending_cancelled_at_flatten_and_day_roll():
+    eng, b, j = limit_engine()
+    feed(eng, [px(101.0, 0, "N"), Trade(at(15, 55), 101.0, 1, "A")])
+    assert [c["reason"] for c in j.of("cancel")] == ["flatten"] and b.pending is None
+    eng, b, j = limit_engine()
+    feed(eng, [px(101.0, 0, "N"), Trade(at(9, 0, 0, (2026, 3, 5)), 101.0, 1, "A")])
+    assert [c["reason"] for c in j.of("cancel")] == ["day_roll"] and b.pending is None
+
+
+def test_balance_carries_across_engines_sharing_an_account():
+    from levels_bot.engine import Account
+
+    acct = Account(3000.0)
+    for pnl in (-100.0, 50.0):
+        b, j = FakeBroker(), FakeJournal()
+        eng = Hook(cfg(), b, j, account=acct)
+        feed(eng, [buy()])
+        b.next_close = closed_trade(at(10, 0, 21), pnl)
+        eng.on_trade(Trade(at(10, 0, 21), 100.25, 1, "N"))
+    assert acct.balance == 2950.0 and acct.blown_on is None
+    assert Hook(cfg(), FakeBroker(), FakeJournal()).account.balance == 3000.0  # default: own account
+
+
+def test_balance_caps_risk():
+    from levels_bot.engine import Account
+
+    b = FakeBroker()
+    feed(Hook(cfg(), b, FakeJournal(), account=Account(160.0)), [buy()])
+    assert b.orders[0].qty == 2  # 160 // 80, not 500 // 80
+
+
+def test_blow_up_stops_entries_and_journals_once():
+    from levels_bot.engine import Account
+
+    acct = Account(850.0)
+    b, j = FakeBroker(), FakeJournal()
+    eng = Hook(cfg(risk={"max_trades_per_day": 9, "max_daily_loss": 9999}), b, j, account=acct)
+    feed(eng, [buy()])
+    b.next_close = closed_trade(at(10, 0, 21), -460.0)  # 390 left < 500
+    eng.on_trade(buy(21))  # closes; the hook then tries to re-enter
+    assert acct.blown_on == eng._day
+    assert len(b.orders) == 1 and j.of("signal")[-1]["reason"] == "blown"
+    (ev,) = j.of("blown")
+    assert ev["balance"] == 390.0 and ev["date"] == str(eng._day)
+    feed(eng, [buy(22), buy(23)])
+    assert len(j.of("blown")) == 1 and len(b.orders) == 1
+
+
+def test_blow_up_cancels_pending_order():
+    from levels_bot.engine import Account
+
+    eng, b, j = limit_engine()
+    eng.account = Account(600.0)
+    feed(eng, [px(101.0, 0, "N")])
+    assert b.pending
+    eng._exit(closed_trade(at(10, 0, 1), -300.0))
+    assert b.pending is None and [c["reason"] for c in j.of("cancel")] == ["blown"]

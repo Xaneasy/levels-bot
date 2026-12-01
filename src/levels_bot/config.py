@@ -23,12 +23,18 @@ class RiskCfg:
 
 
 @dataclass(frozen=True, slots=True)
+class AccountCfg:
+    start_balance: float
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     symbol: str
     slippage_ticks: int
     min_stop_ticks: int
     flatten: time
     risk: RiskCfg
+    account: AccountCfg
     instruments: dict[str, Instrument]
 
     @property
@@ -36,7 +42,7 @@ class Config:
         return self.instruments[self.symbol]
 
 
-_SECTIONS = {"risk": RiskCfg}
+_SECTIONS = {"risk": RiskCfg, "account": AccountCfg}
 
 
 def _merge(base: dict, over: dict) -> dict:

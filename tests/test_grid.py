@@ -34,9 +34,9 @@ COMBOS = [{"min_stop_ticks": t, "risk": {"max_trades_per_day": 5}} for t in (2, 
 class FakeEngine:
     made = []
 
-    def __init__(self, cfg, broker, journal, bars, prior):
+    def __init__(self, cfg, broker, journal, bars, prior, account):
         self.bars, self.prior, self.trading, self.n, self.finished = bars, prior, True, 0, []
-        self.broker = broker
+        self.broker, self.account = broker, account
         FakeEngine.made.append(self)
 
     def on_trade(self, t):
@@ -138,3 +138,31 @@ def test_resume_refuses_results_from_a_different_grid(tmp_path):
     import pytest
     with pytest.raises(RuntimeError, match="different grid"):
         grid.run_grid([], None, date(2024, 1, 4), out, workers=1, limit=1)
+
+
+def test_row_has_balance_and_blow_up_fields(tmp_path, monkeypatch):
+    from levels_bot.engine import Account
+
+    class E(FakeEngine):
+        def __init__(self, cfg, broker, journal, bars, prior, account):
+            super().__init__(cfg, broker, journal, bars, prior, account)
+            self.account = account
+            account.balance -= 100  # one fake loss per engine: proves the account is shared, not rebuilt
+
+    FakeEngine.made = []
+    monkeypatch.setattr(grid, "Engine", E)
+    days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), iid), iid)
+            for i, iid in enumerate([7, 8])]
+    row = grid.run_combo({}, days, None, date(2024, 1, 4))
+    assert row["end_balance"] == 3000 - 200
+    assert (row["blown_on"], row["is_blown"], row["oos_blown"]) == ("never", False, False)
+
+    class B(FakeEngine):
+        def on_trade(self, t):
+            self.account.blown_on = self.account.blown_on or date(2024, 1, 4)
+    monkeypatch.setattr(grid, "Engine", B)
+    row = grid.run_combo({}, days, None, date(2024, 1, 4))
+    assert (row["blown_on"], row["is_blown"], row["oos_blown"]) == ("2024-01-04", False, True)
+    row = grid.run_combo({}, days, None, date(2024, 1, 5))
+    assert (row["is_blown"], row["oos_blown"]) == (True, False)
+    assert "" not in [str(v) for v in row.values()]  # _resume treats "" as a torn row

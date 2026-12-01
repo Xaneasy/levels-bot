@@ -13,7 +13,7 @@ import numpy as np
 from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
 from levels_bot.data import rth_cache_path, weekdays
-from levels_bot.engine import Engine
+from levels_bot.engine import Account, Engine
 from levels_bot.report import summarize
 from levels_bot.sessions import trading_day
 from levels_bot.types import Trade
@@ -102,6 +102,7 @@ def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
     cfg = load_config(None, overrides)
     inst = cfg.instrument
     broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
+    account = Account(cfg.account.start_balance)  # one balance across contract rolls
     engine, cur = None, None
     for _, npz, iid in days:
         first = iid != cur  # new contract: fresh engine, first day is warm-up only
@@ -110,7 +111,7 @@ def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
                 b = None if bars is None else bars[bars["instrument_id"] == iid]
                 caches[iid] = (b, {})
             b, prior = caches[iid]
-            engine = Engine(cfg, broker, _NullJournal(), b, prior)
+            engine = Engine(cfg, broker, _NullJournal(), b, prior, account)
             cur = iid
         engine.trading = not first
         trades = day_trades(npz)
@@ -124,6 +125,9 @@ def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
     row = {k: v for k, v in _flat(overrides).items()}
     for pre, half in (("is", ins), ("oos", oos)):
         row |= {f"{pre}_{k}": v for k, v in _half(half, tick).items()}
+    blown = account.blown_on
+    row |= {"end_balance": account.balance, "blown_on": "never" if blown is None else blown.isoformat(),  # "" would look torn to _resume
+            "is_blown": blown is not None and blown < split, "oos_blown": blown is not None and blown >= split}
     return row
 
 
@@ -159,7 +163,7 @@ def _resume(path: Path, combos: list) -> tuple[list, int]:
         w = csv.DictWriter(f, cols)
         w.writeheader()
         w.writerows(rows)
-    params = [c for c in cols if not c.startswith(("is_", "oos_"))]
+    params = [c for c in cols if not c.startswith(("is_", "oos_")) and c not in ("end_balance", "blown_on")]
     if combos and set(params) != set(_flat(combos[0])):
         raise RuntimeError(f"{path} is from a different grid (columns differ); use a new --out")
     done = {_key({k: row[k] for k in params}) for row in rows}

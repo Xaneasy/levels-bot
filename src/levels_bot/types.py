@@ -24,6 +24,7 @@ class Order:
     qty: int
     stop: float
     target: float
+    limit: float | None = None  # None = market entry; else a resting limit entry
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,8 +48,19 @@ class Broker(Protocol):
     @property
     def position(self) -> Order | None: ...
 
+    @property
+    def pending(self) -> Order | None: ...
+
     def submit(self, order: Order, trade: Trade) -> float:
-        """Market entry against `trade`; returns the fill price."""
+        """Market entry against `trade` (returns the fill price), or rest a limit order (returns its limit)."""
+        ...
+
+    def cancel(self) -> Order | None:
+        """Drop the resting limit order; returns it, or None if nothing was pending."""
+        ...
+
+    def pop_fill(self) -> tuple[Order, float] | None:
+        """The limit order that filled on the last `on_trade` with its fill price, once."""
         ...
 
     def on_trade(self, trade: Trade) -> ClosedTrade | None:

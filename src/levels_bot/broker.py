@@ -1,4 +1,4 @@
-"""Simulated broker: market entries with slippage, resting stop/target exits."""
+"""Simulated broker: market entries with slippage, resting limit entries, resting stop/target exits."""
 
 from levels_bot.types import ClosedTrade, Order, Trade
 
@@ -9,19 +9,40 @@ class SimBroker:
         self._pv = point_value
         self._comm = commission_per_side
         self.position: Order | None = None
+        self.pending: Order | None = None  # resting limit entry, not yet a position
+        self._fill: tuple[Order, float] | None = None
         self._entry_ts = 0
         self._entry_price = 0.0
         self.closed: list[ClosedTrade] = []
 
     def submit(self, order: Order, trade: Trade) -> float:
-        if self.position is not None:
-            raise ValueError("position already open")
+        if self.position is not None or self.pending is not None:
+            raise ValueError("position or order already open")
+        if order.limit is not None:
+            self.pending = order
+            return order.limit
         self._entry_price = trade.price + (self._slip if order.side == "long" else -self._slip)
         self._entry_ts = trade.ts_ns
         self.position = order
         return self._entry_price
 
+    def cancel(self) -> Order | None:
+        o, self.pending = self.pending, None
+        return o
+
+    def pop_fill(self) -> tuple[Order, float] | None:
+        f, self._fill = self._fill, None
+        return f
+
     def on_trade(self, trade: Trade) -> ClosedTrade | None:
+        p = self.pending
+        if p is not None:
+            s = 1 if p.side == "long" else -1
+            # Only a print through the limit fills it (a touch may not reach the back of the queue);
+            # the fill is at the limit, no slippage. Then the same print is checked against the stop below.
+            if (p.limit - trade.price) * s > 0:
+                self.pending, self.position = None, p
+                self._entry_price, self._entry_ts, self._fill = p.limit, trade.ts_ns, (p, p.limit)
         o = self.position
         if o is None:
             return None

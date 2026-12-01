@@ -2,8 +2,8 @@
 
 import math
 from collections.abc import Iterable
-from dataclasses import asdict
-from datetime import time
+from dataclasses import asdict, dataclass
+from datetime import date, time
 
 import pandas as pd
 
@@ -16,11 +16,22 @@ _HOUR_NS = 3_600_000_000_000
 _DAY_ROLL = time(18, 0)  # trading day rolls here; stop forcing flats after it
 
 
+@dataclass
+class Account:
+    """Balance and blow-up state; shared across the engines of one grid run (one per contract roll)."""
+    balance: float
+    blown_on: date | None = None
+
+
 class Engine:
     def __init__(self, config: Config, broker: Broker, journal: Journal,
-                 bars_1h: pd.DataFrame | None = None, prior_cache: dict | None = None) -> None:
+                 bars_1h: pd.DataFrame | None = None, prior_cache: dict | None = None,
+                 account: Account | None = None) -> None:
         self.cfg, self.broker, self.journal, self.bars = config, broker, journal, bars_1h
         self.prior_cache = prior_cache  # clock hour -> prior_levels, shared across engines on the same bars
+        self.account = account if account is not None else Account(config.account.start_balance)
+        self._pending_ctx: dict = {}
+        self._ts_ns = 0
         self.trading = True  # False = warm-up: track state, never enter
         self.inst = config.instrument
         self._hour: int | None = None
@@ -35,9 +46,11 @@ class Engine:
 
     def on_trade(self, trade: Trade) -> None:
         ts = trade.ts
+        self._ts_ns = trade.ts_ns
         day = trading_day(ts)
         if day != self._day:
             # Nothing carries into a new trading day: an early close never reaches the 15:55 flatten.
+            self.cancel_pending("day_roll")
             self._exit(self.broker.flatten(trade))
             self._day = day
             self._reset_day()
@@ -46,11 +59,15 @@ class Engine:
             vol = self._rth.setdefault(day, {})
             vol[trade.price] = vol.get(trade.price, 0) + trade.size
 
-        self._exit(self.broker.on_trade(trade))
+        closed = self.broker.on_trade(trade)
+        self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
+        self._exit(closed)
         if self.cfg.flatten <= ts.astimezone(ET).time() < _DAY_ROLL:
             self.flattened = True
+            self.cancel_pending("flatten")
             self._exit(self.broker.flatten(trade))
-        if self.trading and rth and not self.flattened and self.broker.position is None:
+        if self.trading and rth and not self.flattened and self.broker.position is None \
+                and self.broker.pending is None:
             self._checklist(trade, day)
 
     def _checklist(self, trade: Trade, day) -> None:
@@ -60,10 +77,36 @@ class Engine:
         if closed is None:
             return
         self.day_pnl += closed.pnl
+        self.account.balance += closed.pnl
         self.journal.record({"type": "exit", "ts_ns": closed.exit_ts_ns, **asdict(closed)})
+        acct = self.account
+        if acct.blown_on is None and acct.balance < self.cfg.risk.max_loss_per_trade:
+            acct.blown_on = self._day
+            self.cancel_pending("blown")
+            self.journal.record({"type": "blown", "ts_ns": closed.exit_ts_ns, "date": str(self._day),
+                                 "balance": acct.balance})
+
+    def _journal_fill(self, trade: Trade) -> None:
+        fill = self.broker.pop_fill()
+        if fill is None:
+            return
+        o, price = fill
+        self.trades_today += 1  # a limit order counts when it fills
+        self.journal.record({**self._pending_ctx, "type": "entry", "ts_ns": trade.ts_ns, "side": o.side,
+                             "qty": o.qty, "price": price, "stop": o.stop, "target": o.target})
+        self._pending_ctx = {}
+
+    def cancel_pending(self, reason: str) -> None:
+        """Cancel the resting limit order (kill zone over, setup invalidated...) and journal why."""
+        o = self.broker.cancel()
+        if o is not None:
+            self.journal.record({**self._pending_ctx, "type": "cancel", "ts_ns": self._ts_ns, "side": o.side,
+                                 "limit": o.limit, "reason": reason})
+            self._pending_ctx = {}
 
     def finish(self, trade: Trade) -> None:
-        """Flatten any open position at `trade` and journal it (end of feed)."""
+        """Flatten any open position at `trade` and journal it (end of feed); drop any resting order."""
+        self.cancel_pending("end_of_data")
         self._exit(self.broker.flatten(trade))
 
     def _levels(self, trade: Trade, day) -> list[tuple[str, float]]:
@@ -85,18 +128,22 @@ class Engine:
             out.update(rth_levels(self._rth[prev]))
         return list(out.items())
 
-    def _enter(self, trade: Trade, side: str, stop: float, target: float, **context) -> bool:
-        """Risk-check, size and submit a market entry; `context` (level, reason for the setup...) is journalled.
+    def _enter(self, trade: Trade, side: str, stop: float, target: float, limit: float | None = None,
+               risk_mult: float = 1.0, **context) -> bool:
+        """Risk-check, size and submit a market entry (or a resting limit one); `context` is journalled.
 
+        A limit order is checked and sized at the limit price. risk_mult scales max_loss_per_trade (bias).
         Returns True if an order was sent.
         """
-        tick, px = self.inst.tick_size, trade.price
+        tick, px = self.inst.tick_size, trade.price if limit is None else limit
         sign = 1 if side == "long" else -1
         # A stop only triggers on the tick grid: snap away from entry so sizing sees the loss the broker will fill.
         stop = (math.floor if sign == 1 else math.ceil)(stop / tick + sign * 1e-9) * tick
         qty, reason = 0, None
         risk = self.cfg.risk
-        if self.trades_today >= risk.max_trades_per_day:
+        if self.account.blown_on is not None:
+            reason = "blown"
+        elif self.trades_today >= risk.max_trades_per_day:
             reason = "max_trades"
         elif self.day_pnl <= -risk.max_daily_loss:
             reason = "max_daily_loss"
@@ -110,7 +157,8 @@ class Engine:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
             per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
                             + 2 * self.inst.commission_per_side)
-            allowed = min(risk.max_loss_per_trade, risk.max_daily_loss + self.day_pnl)
+            allowed = min(risk.max_loss_per_trade * risk_mult, risk.max_daily_loss + self.day_pnl,
+                          self.account.balance)
             qty = int(allowed // per_contract)
             if qty == 0:
                 reason = "risk_too_wide"
@@ -127,7 +175,10 @@ class Engine:
             return False
         self._last_skip = None
         self.journal.record(event)
-        fill = self.broker.submit(Order(side, qty, stop, target), trade)
+        fill = self.broker.submit(Order(side, qty, stop, target, limit), trade)
+        if limit is not None:
+            self._pending_ctx = context  # the entry is journalled when it fills
+            return True
         self.trades_today += 1
         self.journal.record({**context, "type": "entry", "ts_ns": trade.ts_ns, "side": side, "qty": qty,
                              "price": fill, "stop": stop, "target": target})
