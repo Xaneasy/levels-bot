@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: build
-Current milestone: M13 — Key-level v2.1 (trend filter, flip, fixed exits)
+Phase: scope
+Current milestone: none — all v2 variants failed out-of-sample; next step is the user's/trader's call
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -59,10 +59,10 @@ Last updated: 2026-12-01
 - [x] T12.1 Key-level grid (24 combos) + --strategy flag — files: grid.py, cli, tests
 - [x] T12.2 Grids run 2026-12-01 (in-sample, 85 days). Results page: pending user's next-step decision. T12.2 was: User runs both grids (in-sample only); lead builds results page
 
-### M13: Key-level v2.1: trend filter, flip, fixed exits — done when: grid axes below work with tests; in-sample grid run; passers (if any) checked once out-of-sample — [in progress]
+### M13: Key-level v2.1: trend filter, flip, fixed exits — done when: grid axes below work with tests; in-sample grid run; passers (if any) checked once out-of-sample — [done: failed OOS]
 - Why: per-trade analysis 2026-12-01 (out/analysis/): 29/44 trades faded the move since the open (28% closed our way vs 67% with it); flipped entries with 8-16 pt stops were profitable on the same 44 trades (in-sample, must be confirmed)
-- [ ] T13.1 keylevel: trend filter (off | with move since RTH open), flip (enter opposite side at market when price trades through the level), stop (candle | 8 pts | 16 pts), target (1H swing w/ min_rr | 1R | 2R); grid 72 combos — files: keylevel.py, config.py, config.default.toml, grid.py, tests
-- [ ] T13.2 Run in-sample grid; out-of-sample once for passers; report to user
+- [x] T13.1 keylevel: trend filter (off | with move since RTH open), flip (enter opposite side at market when price trades through the level), stop (candle | 8 pts | 16 pts), target (1H swing w/ min_rr | 1R | 2R); grid 72 combos — files: keylevel.py, config.py, config.default.toml, grid.py, tests
+- [x] T13.2 Run in-sample grid; out-of-sample once for passers; report to user
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -107,3 +107,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M10 done: MMM on 15m swings + aggressor-ratio flow, consolidation range, session 4H target (292 tests); M11 built 730e0ff, in review
 - 2026-12-01 M11 done (318 tests). Real flow ratios ~1.0-1.2 so 1.5/2.0 blocked every trade; user chose flow axis off vs top-10% (5m 1.23, 30m 1.10). 20-day check: key-level flow-off 12 trades, MMM ranges rare
 - 2026-12-01 Grids run in-sample: key-level 0/24 pass (all lose; best 4h/flow off/bias off/ampm: 44 trades, 20% win, PF 0.87, -$1,567; 2 blown); MMM 0 trades in all 32 combos. Nothing goes to out-of-sample
+- 2026-12-01 M13: 72-combo in-sample grid 7 pass (all trend with_open + fixed 8/16 pt stop + 1R/2R). One-shot OOS (09-27→11-27, out/oos/): all 7 lose, 3 blown; best in-sample (+$4,610) went 0/7. Sep 27-Nov 27 is now spent for these ideas; only Dec 2026+ is clean
