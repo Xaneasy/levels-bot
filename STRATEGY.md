@@ -44,7 +44,7 @@ All must hold, on 5m candles:
 2. Each candle's body is at least **70%** of its high–low range. [doc]
 3. The run leaves at least one fair value gap (2.4). [doc] The gap's first candle (C1) may be the candle just before the run, as in the classic order block → displacement picture.
 
-4. Order flow: the run's aggressor ratio in its direction is at least the grid threshold (1.5 or 2.0). [trader 8a.1]
+4. Order flow: the run's aggressor ratio in its direction is at least the grid threshold (off or 1.23, see §1). [trader 8a.1]
 
 The old "average body ≥ 1.5× the previous 20 candles" rule is **dropped** (trader: too strict).
 

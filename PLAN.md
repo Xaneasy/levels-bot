@@ -62,7 +62,7 @@ Last updated: 2026-12-01
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
 - M11 build: 730e0ff — reviewed: 60bba9d (3 rounds: strategy stuck armed, close-on-level waits, same-print release race)
-- M12 grid: see Log
+- M12 grid: 56d6c77, flow change cc86494 — reviewed clean (no Critical/High)
 - M10 build: da4c4e9 — review fixes: 0fce912
 - old M10 grid build: 0dd526d — reviewed: 5fd7978 (resume meta check, memo test)
 - M9 build: 17f90da — M9 reviewed: 360797b (1 round: kill-zone cancel before fill, CE snap direction)
@@ -73,6 +73,7 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- M12 review (clean): no test pins the flow-off boundary (keylevel `<`→`<=`, mmm `>=`→`>` survive) or --end 2026-11-27 being accepted
 - aggressor_ratio is inf when the other side is 0 (1 lot vs 0 passes); add a min candle volume if the grid shows thin-candle triggers. mmm._pierce_kz is redundant (kept as the spec's same-zone rule)
 - MMM 15m swings come from RTH trades only, so the first swing confirms ~10:45 and the AM zone (to 11:00) barely trades; fix = seed swings from 1H/overnight bars if the grid shows AM starved. 'Previous session' = prior 18:00-18:00 day
 - grid CLI doesn't stop --end past 2026-11-27 (Dec data is the final holdout): run with --end 2026-11-27
