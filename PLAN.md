@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M8 — Broker and account (M7 waits only on trader sign-off of STRATEGY.md)
+Current milestone: M9 — Market Maker Model strategy (M7 waits only on trader sign-off of STRATEGY.md)
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -37,11 +37,12 @@ Last updated: 2026-12-01
 - [x] T7.3 Structure: swings, BOS/MSS, displacement, FVG, OB + mitigation — files: ict.py, tests
 - [x] T7.4 Daily bias score from 1H bars — files: bias.py, tests
 
-### M8: Broker and account — done when: limit entries fill/cancel correctly; balance and blow-up tracked; report shows them — [in progress]
-- [ ] T8.1 SimBroker limit orders (trade-through fill, cancel) — files: broker.py, types.py, tests
-- [ ] T8.2 Account balance, $400 risk sizing, blow-up stop; bias half-risk — files: engine.py, config, report.py, tests
+### M8: Broker and account — done when: limit entries fill/cancel correctly; balance and blow-up tracked; report shows them — [done]
+- [x] T8.1 SimBroker limit orders (trade-through fill, cancel) — files: broker.py, types.py, tests
+- [x] T8.2 Account balance, $400 risk sizing, blow-up stop; bias half-risk — files: engine.py, config, report.py, tests
 
 ### M9: Market Maker Model strategy — done when: `_checklist` runs all 5 phases; hand-built tests per phase; one real session replays and journals each phase — [todo]
+- Engine API for M9: `_checklist` runs every RTH print while flat (also while a limit rests); `_enter(trade, side, stop, target, limit=, risk_mult=, **ctx)`; `cancel_pending(reason)`; `broker.pending`; `_levels()`; ict.py/bias.py/candles.py pure helpers. Pass ict.order_block only the session's candles.
 - [ ] T9.1 Range (overnight / 1H consolidation), sweep, MSS, PD-array entry, stop, targets, kill zones — files: mmm.py, engine.py, config, tests
 
 ### M10: v2 grid and results — done when: grid axes set, pass rules confirmed, user runs grid, results page built — [todo]
@@ -50,11 +51,13 @@ Last updated: 2026-12-01
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
+- M8 build: 1526ca5 — M8 reviewed: 0d30d83 (2 rounds: resume guard, hook while pending, marketable limits)
 - M7 build: 2a0e0c2 — M7 reviewed: 4e7a912 (2 rounds: displacement FVG may start before the run). Not pushed: push blocked by permission check, user pushes
 
 ## Blockers
 
 ## Deferred
+- Skip-dedupe key omits limit price (journal detail only); a start balance < one trade's risk is only marked blown on the first signal
 - ict.order_block search has no floor (caller passes session candles); CandleBuilder accepts float minutes like 2.5 (no caller does)
 - SMT divergence, Silver Bullet, breakers, OTE, NQ: after MMM is measured
 - fetch_rth: quote phase has no retry; partial-stream billing unchecked; hard kill leaves .part files
@@ -70,3 +73,4 @@ Last updated: 2026-12-01
 - 2026-12-01 Scope v2 + M7-M10 approved by user
 - 2026-12-01 M7 built: candles.py, ict.py, bias.py (174 tests); in review
 - 2026-12-01 M7 code reviewed clean (4e7a912); STRATEGY.md awaits trader sign-off (§8, 7 questions); M8 started
+- 2026-12-01 M8 done: limit entries, shared account + blow-up, grid balance columns (194 tests); next M9
