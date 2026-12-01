@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M17 — v3 confidence score
+Current milestone: M19 — v3 run
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -87,16 +87,17 @@ Last updated: 2026-12-02
 - [x] T16.1b v2 per §11b (3918d3e; review fixes 7aa3fe2, re-review clean) (seed 15m swings/ATR from 1m bars) + review test gaps (two swings, newer lower; close beyond while right-hand 15m open; kill-zone end-time test) — files: flip.py, data loading for 1m bars, models/flip_v2.toml, tests
 - [x] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report. v1 unseen FAIL; v2 unseen FAIL (PF 1.10, 52% win)
 
-### M17: v3 confidence score — done when: §12 trigger + 9 factors + C + gate as a strategy (market entry, §11 stop, 1R placeholder target); every trigger journalled with strengths and C; hand-built tests per factor — [in progress]
-- [ ] T17.1 (coder running; covers M18 too, one review for both) v3.py strategy (reuse flip.py trigger/seed, confidence.py factors 2/5/6/7, bias.py) + [v3] config + models/v3_base.toml — files: src/levels_bot/v3.py, config.py, config.default.toml, engine.py (hook), models/v3_base.toml, tests/test_v3.py
+### M17: v3 confidence score — done when: §12 trigger + 9 factors + C + gate as a strategy (market entry, §11 stop, 1R placeholder target); every trigger journalled with strengths and C; hand-built tests per factor — [done]
+- [x] T17.1 (covers M18 too) v3.py strategy (reuse flip.py trigger/seed, confidence.py factors 2/5/6/7, bias.py) + [v3] config + models/v3_base.toml — files: src/levels_bot/v3.py, config.py, config.default.toml, engine.py (hook), models/v3_base.toml, tests/test_v3.py
 
-### M18: v3 trade management + variants — done when: confidence target, BE at +1R, 15m-swing trail, limit retest with 30-min/target cancel; 5 presets per §12; tests — [todo]
-- [ ] T18.1 Broker/engine stop modification (BE, trail); target from key levels by C; retest limit — files: v3.py, engine.py, broker.py, tests
-- [ ] T18.2 models/v3_{base,strict,htf,retest,premarket}.toml — files: models/
+### M18: v3 trade management + variants — done when: confidence target, BE at +1R, 15m-swing trail, limit retest with 30-min/target cancel; 5 presets per §12; tests — [done]
+- [x] T18.1 Broker/engine stop modification (BE, trail); target from key levels by C; retest limit — files: v3.py, engine.py, broker.py, tests
+- [x] T18.2 models/v3_{base,strict,htf,retest,premarket}.toml — files: models/
 
-### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [todo]
+### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [in progress]
 
 ## Checkpoints
+- M17+M18 build: f8f36b9 — reviewed: (this commit) (1 round: duplicate key levels made 'second level' the first; silent warm-up plan drop journalled 62ea09a)
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
 - M11 build: 730e0ff — reviewed: 60bba9d (3 rounds: strategy stuck armed, close-on-level waits, same-print release race)
 - M12 grid: 56d6c77, flow change cc86494 — reviewed clean (no Critical/High)
@@ -110,6 +111,7 @@ Last updated: 2026-12-02
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- v3 review (Medium): BE/+1R use the signal price, not the fill (market BE exits lose ~1 tick + commission); retest order not pulled at kill-zone end (literal §12); resting retest skip logged as position_open; opening triggers can't score l1=+1 (RTH-only 5m); --noblow verdict always "never blown"
 - tests/test_models.py noblow replay test can't catch a regression (fixture never blows); engine-level test is the real guard
 - Confidence ATR / 15m swings reset daily (RTH prints only), so S is larger and structure absent until ~10:45-13:00
 - Confidence sweep factor ignores event order: a trend through a level within the hour scores as a sweep (flag to trader)
@@ -153,3 +155,4 @@ Last updated: 2026-12-02
 - 2026-12-02 Unseen trades complete (126 days). flip v1 locked run 2025-11-24→2026-05-26 (out/models/flip/): FAIL. 56 tr, 41% win, PF 0.84, -$344, not blown; 32/56 flattened 15:55, R:R 0.97; better entry within 30 min on 56/56
 - 2026-12-02 1m bars bought (2cfaf2df). flip_v2 locked unseen run: FAIL. 108 tr, 52% win, PF 1.10, +$433; 09h 38 tr 63% +$948, 10h -$670; with day move 86 tr 55% +$690 (post-hoc, seen now)
 - 2026-12-02 §12 locked (win-rate rule dropped, user). v3 scoped with user: rules-only top-down confidence on the flip trigger, 5 variants differing in strictness, confidence sets target + BE/trail, no min trades (flag <15). Run on the owned year as exploratory; confirm winner on fresh data. Draft STRATEGY §12
+- 2026-12-02 M17+M18 done: v3.py, 5 presets, BE/trail, retest (554 tests); review High fixed (duplicate target levels)

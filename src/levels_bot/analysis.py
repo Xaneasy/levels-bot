@@ -164,7 +164,7 @@ def v3_verdict(rows, events) -> str:
     text = (f"v3 verdict: {'PASS' if ok else 'FAIL'} (never blown: {blown is None}, expectancy ${exp:,.2f} > 0: {exp > 0}, "
             f"PF {pf:.2f} >= 1.3: {pf >= 1.3})\n")
     trig = [e for e in events if e.get("name") == "v3"]
-    text += f"v3 triggers: {len(trig)}, fired {sum(e['fired'] for e in trig)}\n"
+    text += f"v3 triggers: {len(trig)}, passed the C gate {sum(e['fired'] for e in trig)} (trades taken: see above)\n"
     return text + ("too few to trust yet (under 15 trades)\n" if len(pnl) < 15 else "")
 
 

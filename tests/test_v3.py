@@ -141,6 +141,7 @@ def test_target_second_level_from_c_050_else_first_else_2r():
     assert v3.pick_target(1, 100, 4, 0.80, []) == 108  # none: 2R
     assert v3.pick_target(1, 100, 4, 0.80, [102, 90]) == 108  # nothing >= 1R ahead
     assert v3.pick_target(-1, 100, 4, 0.50, [95, 90, 101]) == 90  # short mirror
+    assert v3.pick_target(1, 100, 5, 0.6, [110, 110, 120]) == 120  # duplicate level (D high == a 4H high) is one level
 
 
 # ---- gate, journal, htf ----------------------------------------------------------------------------------------------

@@ -356,7 +356,7 @@ Trade when C ≥ c_min. (Why a weighted score and not §10's logistic: §10's p 
 
 ### Stop, target, management
 - Stop: §11 S = max(2 ticks beyond the latest confirmed 15m swing on the other side, 0.5 × ATR(15m, 14)).
-- Target set by confidence: C ≥ 0.50 → the second key level beyond entry that is ≥ 1R away; otherwise the first such level; none → 2R.
+- Target set by confidence: C ≥ 0.50 → the second key level beyond entry that is ≥ 1R away; otherwise the first such level; none → 2R. [lead, before any run: C ≥ 0.50 with only one level ≥ 1R away takes that level; equal prices count as one level; a level's exact price, no tick offset]
 - At +1R the stop moves to breakeven; after that it trails to 2 ticks beyond each newly confirmed 15m swing in the trade's direction (only ever tightens).
 - Size fixed $150 risk (as §11) so variants compare like for like. Limits, costs, kill zones, flat 15:55, blow-up as §11.
 

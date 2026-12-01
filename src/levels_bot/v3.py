@@ -60,7 +60,8 @@ def confidence_c(s: dict[str, float], w: list[float]) -> float:
 
 def pick_target(d: int, entry: float, S: float, C: float, levels) -> float:
     """C >= 0.50: the second key level beyond entry that is >= 1R away; else the first such; none: 2R."""
-    ahead = sorted(d * (lv - entry) for lv in levels if d * (lv - entry) >= S - _EPS)
+    # set: the prior-day high/low always equals one of that day's 4H levels, and a duplicate must not count as "second"
+    ahead = sorted({round(d * (lv - entry), 6) for lv in levels if d * (lv - entry) >= S - _EPS})
     dist = ahead[1] if C >= _STRONG - _EPS and len(ahead) > 1 else ahead[0] if ahead else 2 * S
     return entry + d * dist
 
