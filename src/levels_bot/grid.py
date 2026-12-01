@@ -18,8 +18,14 @@ from levels_bot.report import summarize
 from levels_bot.sessions import trading_day
 from levels_bot.types import Trade
 
-# Dotted config key -> values to try. Empty until the M7 strategy has settings: one combo, all defaults.
-_AXES: dict[str, tuple] = {}
+# Dotted config key -> values to try: STRATEGY.md section 6, 2^5 = 32 combos.
+_AXES: dict[str, tuple] = {
+    "strategy.range": ("overnight", "consolidation"),
+    "strategy.target": ("range", "4h"),
+    "strategy.zone": ("fvg", "ob"),
+    "strategy.bias_min": (2, 4),
+    "strategy.killzones": ("am", "ampm"),
+}
 
 
 def _nest(flat: dict) -> dict:
@@ -93,7 +99,20 @@ def _half(trades, tick) -> dict:
     s = summarize(trades)
     ticks = [(1 if t.side == "long" else -1) * (t.exit_price - t.entry_price) / tick for t in trades]
     s["avg_ticks"] = sum(ticks) / len(ticks) if ticks else 0.0
+    win = sum(t.pnl for t in trades if t.pnl > 0)
+    loss = -sum(t.pnl for t in trades if t.pnl < 0)
+    s["profit_factor"] = win / loss if loss else (float("inf") if win else 0.0)
     return s
+
+
+def pass_rules(stats: dict, blown: bool, g) -> dict:
+    """STRATEGY.md section 7 on in-sample stats only (g = GridCfg). Small sample is a flag, not a failure."""
+    r = {"is_pass_no_blow": not blown,
+         "is_pass_expectancy": stats["expectancy"] > g.min_expectancy,
+         "is_pass_pf": stats["profit_factor"] >= g.min_profit_factor,
+         "is_small_sample": stats["count"] < g.min_trades}
+    r["is_pass"] = r["is_pass_no_blow"] and r["is_pass_expectancy"] and r["is_pass_pf"]
+    return r
 
 
 def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
@@ -126,7 +145,8 @@ def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
     for pre, half in (("is", ins), ("oos", oos)):
         row |= {f"{pre}_{k}": v for k, v in _half(half, tick).items()}
     blown = account.blown_on
-    row |= {"end_balance": account.balance, "blown_on": "never" if blown is None else blown.isoformat(),  # "" would look torn to _resume
+    row |= pass_rules(_half(ins, tick), blown is not None and blown < split, cfg.grid)  # never reads oos
+    row |= {"is_end_balance": cfg.account.start_balance + sum(t.pnl for t in ins), "oos_end_balance": account.balance, "blown_on": "never" if blown is None else blown.isoformat(),  # "" would look torn to _resume
             "is_blown": blown is not None and blown < split, "oos_blown": blown is not None and blown >= split}
     return row
 
@@ -150,7 +170,7 @@ def _key(params: dict) -> tuple:
     return tuple(sorted((k, str(v)) for k, v in params.items()))
 
 
-_RESULT_COLS = ("end_balance", "blown_on", "is_blown", "oos_blown")
+_RESULT_COLS = ("blown_on",)
 
 
 def _resume(path: Path, combos: list) -> tuple[list, int]:

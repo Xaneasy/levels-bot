@@ -62,3 +62,8 @@ consol_bars = 3
 consol_max_mult = 1.5
 consol_avg_bars = 24
 target_4h_bars = 6
+
+[grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
+min_trades = 30           # fewer in-sample trades = small sample flag
+min_expectancy = 0.0      # $ per trade after costs, must be above
+min_profit_factor = 1.3

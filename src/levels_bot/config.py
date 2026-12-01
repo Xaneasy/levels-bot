@@ -28,6 +28,14 @@ class AccountCfg:
 
 
 @dataclass(frozen=True, slots=True)
+class GridCfg:
+    """STRATEGY.md section 7 pass rules (in-sample); not yet confirmed by the trader."""
+    min_trades: int  # fewer in-sample trades = small-sample flag
+    min_expectancy: float  # $ per trade after costs; must be strictly above
+    min_profit_factor: float
+
+
+@dataclass(frozen=True, slots=True)
 class StrategyCfg:
     """STRATEGY.md section 6 grid options, then the numeric rule parameters (section 2-5)."""
     range: str  # overnight | consolidation
@@ -75,6 +83,7 @@ class Config:
     risk: RiskCfg
     account: AccountCfg
     strategy: StrategyCfg
+    grid: GridCfg
     instruments: dict[str, Instrument]
 
     @property
@@ -82,7 +91,7 @@ class Config:
         return self.instruments[self.symbol]
 
 
-_SECTIONS = {"risk": RiskCfg, "account": AccountCfg, "strategy": StrategyCfg}
+_SECTIONS = {"risk": RiskCfg, "account": AccountCfg, "strategy": StrategyCfg, "grid": GridCfg}
 _STRATEGY_TIMES = ("bias_time", "am_start", "am_end", "pm_start", "pm_end")
 
 

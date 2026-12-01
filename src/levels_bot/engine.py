@@ -39,7 +39,7 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        self.mmm = MMM(config.strategy, self.inst.tick_size, bars_1h)
+        self.mmm = MMM(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
         self._reset_day()
 
     def _reset_day(self) -> None:

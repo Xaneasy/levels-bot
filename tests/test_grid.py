@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from levels_bot import grid
+from levels_bot.config import load_config
 from levels_bot.sessions import ET
 
 NS = 10**9
@@ -23,8 +24,59 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
     return path
 
 
-def test_grid_without_axes_is_one_default_combo():
-    assert grid.GRID == [{}]
+def test_grid_is_the_32_v2_combos():
+    flat = [grid._key(grid._flat(c)) for c in grid.GRID]
+    assert len(flat) == len(set(flat)) == 32
+    assert {k for c in grid.GRID for k in grid._flat(c)} == {f"strategy.{k}" for k in ("range", "target", "zone", "bias_min", "killzones")}
+
+
+G = load_config().grid
+
+
+def stats(count, expectancy, pf):  # hand-built numbers, not market data
+    return {"count": count, "expectancy": expectancy, "profit_factor": pf}
+
+
+def test_pass_rules_hand_built():
+    assert grid.pass_rules(stats(40, 12.0, 1.5), False, G)["is_pass"]
+    r = grid.pass_rules(stats(40, 12.0, 1.5), True, G)  # blown run fails even with good stats
+    assert not r["is_pass"] and not r["is_pass_no_blow"] and r["is_pass_expectancy"] and r["is_pass_pf"]
+    assert not grid.pass_rules(stats(40, 0.0, 1.5), False, G)["is_pass_expectancy"]  # strictly above $0
+    assert not grid.pass_rules(stats(40, 5.0, 1.29), False, G)["is_pass_pf"]
+    assert grid.pass_rules(stats(40, 5.0, 1.3), False, G)["is_pass_pf"]  # boundary passes
+    small = grid.pass_rules(stats(29, 12.0, 1.5), False, G)
+    assert small["is_small_sample"] and small["is_pass"]  # flag only
+    assert not grid.pass_rules(stats(30, 12.0, 1.5), False, G)["is_small_sample"]
+
+
+def test_profit_factor_edges():
+    from levels_bot.types import ClosedTrade
+    ct = lambda p: ClosedTrade("long", 1, 0, 100.0, 1, 101.0, "target", 0.0, p)
+    assert grid._half([ct(30.0), ct(-10.0)], 0.25)["profit_factor"] == 3.0
+    assert grid._half([ct(30.0)], 0.25)["profit_factor"] == float("inf")
+    assert grid._half([], 0.25)["profit_factor"] == 0.0
+
+
+def test_end_to_end_real_fixtures(tmp_path):
+    # Real ES trades + real 1H bars (tests/fixtures). One day = warm-up only, so no trades: this checks plumbing/columns.
+    import shutil
+    from pathlib import Path
+    from levels_bot.data import load
+    fx = Path(__file__).parent / "fixtures"
+    src = tmp_path / "es_trades_2026-03-10_0930-1030.dbn.zst"
+    shutil.copy(fx / src.name, src)
+    npz = grid.prep_day(src)
+    days = [(date(2026, 3, 10), npz, int(np.load(npz)["instrument_id"][0]))]
+    bars = load(fx / "es_ohlcv-1h_2026-01-05_2026-03-11.dbn.zst").to_df()
+    out = tmp_path / "out"
+    assert grid.run_grid(days, bars, date(2026, 3, 11), out, workers=1, combos=grid.GRID[:3]) == 3
+    rows = list(csv.DictReader(open(out / "results.csv")))
+    want = {f"strategy.{k}" for k in ("range", "target", "zone", "bias_min", "killzones")}
+    for pre in ("is", "oos"):
+        want |= {f"{pre}_{k}" for k in ("count", "win_rate", "expectancy", "profit_factor", "net_pnl", "max_drawdown", "end_balance", "blown")}
+    want |= {"blown_on", "is_small_sample", "is_pass_no_blow", "is_pass_expectancy", "is_pass_pf", "is_pass"}
+    assert len(rows) == 3 and want <= set(rows[0])
+    assert rows[0]["is_small_sample"] == "True" and rows[0]["is_pass"] == "False"
 
 
 # Hand-built combos for the runner tests: same keys in each, so results.csv columns match.
@@ -154,7 +206,7 @@ def test_row_has_balance_and_blow_up_fields(tmp_path, monkeypatch):
     days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), iid), iid)
             for i, iid in enumerate([7, 8])]
     row = grid.run_combo({}, days, None, date(2024, 1, 4))
-    assert row["end_balance"] == 3000 - 200
+    assert row["oos_end_balance"] == 3000 - 200
     assert (row["blown_on"], row["is_blown"], row["oos_blown"]) == ("never", False, False)
 
     class B(FakeEngine):

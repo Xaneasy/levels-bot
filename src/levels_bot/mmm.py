@@ -88,6 +88,7 @@ class MMM:
     cfg: StrategyCfg
     tick: float
     bars: pd.DataFrame | None
+    memo: dict | None = None  # daily bias by day, shared across combos on the same bars (bias ignores the grid axes)
     plan: Plan | None = None  # set for one print when phase 4-5 pass; the engine enters it
     state: str = "new"  # new | range | sweep | mss | armed | done
     side: str | None = None
@@ -104,7 +105,7 @@ class MMM:
     _invalid: bool = False
 
     def reset(self) -> None:
-        self.__init__(self.cfg, self.tick, self.bars)
+        self.__init__(self.cfg, self.tick, self.bars, self.memo)
 
     @property
     def _s(self) -> int:
@@ -149,8 +150,15 @@ class MMM:
     def _bias(self, trade, day, log) -> None:
         now = datetime.combine(day, self.cfg.bias_time, tzinfo=ET)
         c = self.cfg
-        score, f = (0, {}) if self.bars is None else daily_bias(
-            self.bars, now, lower=c.bias_lower, upper=c.bias_upper, lookback=c.bias_lookback)
+        key = ("bias", now, c.bias_lower, c.bias_upper, c.bias_lookback)
+        if self.bars is None:
+            score, f = 0, {}
+        elif self.memo is not None and key in self.memo:
+            score, f = self.memo[key]
+        else:
+            score, f = daily_bias(self.bars, now, lower=c.bias_lower, upper=c.bias_upper, lookback=c.bias_lookback)
+            if self.memo is not None:
+                self.memo[key] = (score, f)
         self.side, self.risk_mult = bias_action(score, c.bias_min)
         self.state = "range" if self.side else "done"
         log({"phase": 0, "name": "bias", "ts_ns": trade.ts_ns, "score": score, "factors": f,
