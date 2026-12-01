@@ -15,3 +15,4 @@ wheels/
 data/
 .pytest_cache/
 graphify-out/
+out/grid2/results.csv
