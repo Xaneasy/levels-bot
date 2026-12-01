@@ -396,3 +396,14 @@ Purpose (user): same 9 factors, same formula, same rules as §12 v3_base; only t
 2. Run all 150 on train. Rank by net $ on train.
 3. Top 10% (15, `--top`) run on held-out and on all months. Report train, held-out and all separately, with §12 pass rules (never blown, expectancy > 0, PF ≥ 1.3; < 15 trades flagged).
 4. Read the held-out column: with 150 tries some will look good on train by luck alone. A weighting is only interesting if it also holds on held-out.
+
+### 13b. Model types and trade context (locked 2026-12-02, user, before any sweep run)
+- Each of the 150 weight sets runs under 5 model types = 750 runs:
+  1. `mkt`: market entry (§13 as above)
+  2. `rt`: retest limit entry (§12 v3_retest rules)
+  3. `mkt_htf`: market + §12 htf gate
+  4. `rt_htf`: retest + htf gate
+  5. `mkt_c40`: market, c_min 0.40
+- Train ranking: all 750 by train net; top 10% (75) go to held-out + all months.
+- Report adds, per weight set: how many of its 5 types passed on held-out (robust across types = the signal).
+- For each finalist's all-months run, every trade is saved with its context: 1m candles (OHLCV + aggressive buy/sell volume) from 60 min before entry to 30 min after exit, the 9 strengths, C, target choice, key levels (4H, prior-day H/L, overnight range, the 15m swings behind the stop), every stop move, and the exit reason.
