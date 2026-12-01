@@ -69,6 +69,7 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- aggressor_ratio is inf when the other side is 0 (1 lot vs 0 passes); add a min candle volume if the grid shows thin-candle triggers. mmm._pierce_kz is redundant (kept as the spec's same-zone rule)
 - MMM 15m swings come from RTH trades only, so the first swing confirms ~10:45 and the AM zone (to 11:00) barely trades; fix = seed swings from 1H/overnight bars if the grid shows AM starved. 'Previous session' = prior 18:00-18:00 day
 - grid CLI doesn't stop --end past 2026-11-27 (Dec data is the final holdout): run with --end 2026-11-27
 - MMM: one setup per day; 5m candles only (no 1m); daily_bias/target_4h regroup all 1H bars per call (cache if M10 grid is slow)

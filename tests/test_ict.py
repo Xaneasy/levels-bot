@@ -142,6 +142,12 @@ def test_displacement_needs_flow_in_its_direction():
     assert displacement(run(lambda o, c: C(o, c, o, c)), 22, "long") is None  # no aggressor info at all
 
 
+def test_displacement_flow_between_the_grid_thresholds():
+    cs = BASE + [C(100, 102, 100, 102, 5, 3), C(102, 104, 102, 104, 5, 3), C(104, 106, 104, 106, 5, 3)]  # 15 / 9 = 1.67
+    assert displacement(cs, 22, "long", flow_min=1.5) == (20, 22)
+    assert displacement(cs, 22, "long", flow_min=2.0) is None
+
+
 def test_displacement_short_flow_is_sell_over_buy():
     cs = BASE + [C(100, 100, 98, 98, 3, 6), C(98, 98, 96, 96, 3, 6), C(96, 96, 94, 94, 3, 6)]  # 18 / 9 = 2.0
     assert displacement(cs, 22, "short", flow_min=2.0) == (20, 22)

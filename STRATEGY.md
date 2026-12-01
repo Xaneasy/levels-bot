@@ -100,7 +100,7 @@ Grid option: require |score| ≥ 4 (strong only) or ≥ 2 (strong and moderate).
 - Sweep low = the lowest price from the pierce until the MSS.
 
 ### Phase 3: structure flip with displacement
-- After the sweep, a bullish displacement (2.3) closes above the most recent 5m swing high. That is the MSS. [doc]
+- After the sweep, a bullish displacement (2.3) closes above the most recent 15m swing high (only 15m candles already closed count). That is the MSS. [doc]
 - Must happen within **60 minutes** of the sweep. **[lead]**
 
 ### Phase 4: entry on the retest

@@ -19,6 +19,7 @@ from levels_bot.broker import SimBroker
 from levels_bot.config import load_config
 from levels_bot.data import load
 from levels_bot.engine import Engine, run
+from levels_bot.ict import mss
 from levels_bot.feed import HistoricalFeed
 from levels_bot.mmm import MMM, ce_limit, consolidation_range, kill_zone
 from levels_bot.sessions import ET
@@ -65,7 +66,7 @@ def mk(side="long", bars=None, **strategy):
     return m
 
 
-def drive(m, rows, start=(9, 30), tail=None, agg="B"):
+def drive(m, rows, start=(9, 30), tail=None, agg="B", qty=None):
     """Feed candle rows as 4 prints each (o, l, h, c), then one print in the next bucket to close the last.
 
     `agg`: aggressor sides of the 4 prints, for all candles or a per-candle list (cycled; "B"/"A" are swapped
@@ -77,7 +78,7 @@ def drive(m, rows, start=(9, 30), tail=None, agg="B"):
         sides = (agg[n] if isinstance(agg, list) else agg).translate(flip)
         for k, p in enumerate((o, l, h, c)):
             t = base + 5 * n
-            m.on_trade(Trade(at(t // 60, t % 60, k * 10), p, 1, sides[k % len(sides)]), DAY, log.append)
+            m.on_trade(Trade(at(t // 60, t % 60, k * 10), p, (qty or {}).get(n, (1,) * 4)[k], sides[k % len(sides)]), DAY, log.append)
     t = base + 5 * len(rows)
     trig = Trade(at(t // 60, t % 60), rows[-1][3] if tail is None else tail, 1, "N")
     m.on_trade(trig, DAY, log.append)
@@ -169,11 +170,14 @@ def test_reclaim_needs_flow(side):
 def test_reclaim_flow_threshold_follows_config(side):
     rows, _ = scen(side)
     agg = ["B"] * 17
-    agg[13] = "BBBA"  # ratio 3.0: passes both grid thresholds
-    for fm in (1.5, 2.0):
-        m = mk(side, flow_min=fm)
-        drive(m, rows, agg=agg)
-        assert m.plan is not None
+    agg[13] = "BBBA"  # buy 5 / sell 3 = 1.67: between the two grid thresholds
+    qty = {13: (2, 2, 1, 3)}
+    m = mk(side, flow_min=1.5)
+    drive(m, rows, agg=agg, qty=qty)
+    assert m.plan is not None
+    m = mk(side, flow_min=2.0)
+    log, _ = drive(m, rows, agg=agg, qty=qty)
+    assert m.plan is None and log[-1]["name"] == "sweep_failed" and log[-1]["reason"] == "flow"
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
@@ -210,12 +214,18 @@ def test_mss_uses_15m_swings_not_5m():
     assert m.plan is not None
 
 
-def test_mss_waits_for_the_15m_swing_to_be_confirmed():
-    # the sweep and run are over by c16, but a 15m swing needs 2 closed 15m candles after it: with the run
-    # one 15m candle earlier (a swing at g2 not yet confirmed) there is nothing to break
-    m = mk()
-    log, _ = drive(m, LONG[:13] + [(99.8, 100.8, 99.6, 100.5), (100.5, 106.5, 100.5, 106.5)] * 1)
-    assert m.plan is None and "mss" not in names(log)
+def test_mss_ignores_15m_swings_not_yet_confirmed_at_the_break():
+    # H1 = 106 (g2) is the swing in force when c22 closes 107. H2 = 107.5 (g5, c15's spike) only becomes a swing
+    # when g7 (c21-c23) closes, AFTER c22. Judged with hindsight c22 would not break H2; judged live it breaks H1.
+    rows = list(LONG[:14]) + [
+        (100.5, 101, 100.3, 100.6), (100.6, 107.5, 100.6, 104), (104, 104.5, 102, 102.5), (102.5, 103, 101.5, 102),  # c14-c17
+        (102, 103, 101.5, 102), (102, 102.5, 101, 101.5), (101.5, 101.5, 100.8, 101),  # c18-c20 (g6)
+        (101, 103, 101, 103), (103, 107.1, 103, 107), (106.8, 107.4, 106.8, 107.4)]  # c21-c23: run, c22 is the break
+    m = mk(am_end="12:00", mss_window_minutes=90)
+    log, _ = drive(m, rows)
+    assert names(log) == ["range", "sweep", "mss", "entry", "target"] and m.plan is not None
+    assert not mss(m.candles, 22, "long", m.cfg.swing_n, m.candles15)  # hindsight: H2 is the swing, c22 is below it
+    assert m._mss15(22) and not any(m._mss15(k) for k in (21, 23))  # c22 only; c23 closes below H2
 
 
 def test_mss_after_window_times_out():
