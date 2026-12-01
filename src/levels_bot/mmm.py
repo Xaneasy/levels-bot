@@ -31,6 +31,7 @@ class Plan:
     stop: float
     target: float
     ctx: dict
+    f: float | None = None  # fraction of the account balance to risk; None = the engine's fixed $ risk
 
 
 def _et(ts_ns: int) -> datetime:

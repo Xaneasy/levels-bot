@@ -8,6 +8,7 @@ from datetime import date, time
 import pandas as pd
 
 from .config import Config
+from .confidence import Confidence
 from .keylevel import KeyLevel
 from .levels import prior_levels, rth_levels
 from .mmm import MMM
@@ -41,8 +42,12 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        strat = {"keylevel": KeyLevel, "sweep": Sweep}.get(config.strategy.setup, MMM)
-        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache)
+        strat = {"keylevel": KeyLevel, "sweep": Sweep, "confidence": Confidence}.get(config.strategy.setup, MMM)
+        # the confidence model prices costs in R, so it needs the contract's dollar maths
+        slip_usd = config.slippage_ticks * self.inst.tick_size * self.inst.point_value
+        extra = ({"point_value": self.inst.point_value, "cost_usd": 2 * self.inst.commission_per_side + slip_usd}
+                 if strat is Confidence else {})
+        self.strat = strat(config.strategy, self.inst.tick_size, bars_1h, prior_cache, **extra)
         self._reset_day()
 
     def _reset_day(self) -> None:
@@ -88,7 +93,7 @@ class Engine:
         m = self.strat
         if m.plan is not None:
             p = m.plan
-            if not self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, **p.ctx):
+            if not self._enter(trade, p.side, p.stop, p.target, limit=p.limit, risk_mult=m.risk_mult, risk_frac=p.f, **p.ctx):
                 m.release()  # rejected: the strategy is told its order never existed
         elif self.broker.pending is not None and (why := m.cancel_reason(trade)):
             self.cancel_pending(why)
@@ -159,10 +164,12 @@ class Engine:
         return list(out.items())
 
     def _enter(self, trade: Trade, side: str, stop: float, target: float, limit: float | None = None,
-               risk_mult: float = 1.0, **context) -> bool:
+               risk_mult: float = 1.0, risk_frac: float | None = None, **context) -> bool:
         """Risk-check, size and submit a market entry (or a resting limit one); `context` is journalled.
 
         A limit order is checked and sized at the limit price. risk_mult scales max_loss_per_trade (bias).
+        risk_frac (confidence model) instead risks that fraction of the current balance, sized without slippage
+        (STRATEGY.md section 10: contracts = floor(risk / (S x $/pt + round-trip commission))).
         Returns True if an order was sent; False, without journalling, while another order rests.
         """
         if self.broker.pending is not None:
@@ -189,10 +196,11 @@ class Engine:
             reason = "too_tight"
         else:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
-            per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
+            slip = 0 if risk_frac is not None else self.cfg.slippage_ticks
+            per_contract = ((abs(px - stop) + 2 * slip * tick) * self.inst.point_value
                             + 2 * self.inst.commission_per_side)
-            allowed = min(risk.max_loss_per_trade * risk_mult, risk.max_daily_loss + self.day_pnl,
-                          self.account.balance)
+            want = risk.max_loss_per_trade * risk_mult if risk_frac is None else risk_frac * self.account.balance
+            allowed = min(want, risk.max_daily_loss + self.day_pnl, self.account.balance)
             qty = int(allowed // per_contract)
             if qty == 0:
                 reason = "risk_too_wide"

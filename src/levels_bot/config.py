@@ -72,17 +72,33 @@ class StrategyCfg:
     kl_side: str  # both | respected | disrespected: which trigger kinds are traded
     kl_stop: str  # candle | "8" | "16" (points from the entry reference)
     kl_target: str  # swing | 1R | 2R | level (2 ticks before the next key level)
+    p_min: float  # confidence model (section 10): fire only at or above this chance of +1R
+    kelly_lambda: float  # fraction of the Kelly bet taken
+    f_cap: float  # max fraction of the account risked per trade
+    conf_w0: float  # neuron bias
+    conf_alone: list  # 7 pessimistic "alone" hit rates: bias, sweep, flip, pd array, premium/discount, flow, room
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
             raise ValueError(f"strategy.flow_min must be 0 (off) or >= 1.0, got {self.flow_min!r}")
         for name, ok in (("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
-                         ("setup", ("mmm", "keylevel", "sweep")), ("kl_levels", ("4h", "wm", "all", "d4h")),
+                         ("setup", ("mmm", "keylevel", "sweep", "confidence")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
+        if not 0 < self.p_min < 1:
+            raise ValueError(f"strategy.p_min must be in (0, 1), got {self.p_min!r}")
+        if not 0 < self.kelly_lambda <= 1:
+            raise ValueError(f"strategy.kelly_lambda must be in (0, 1], got {self.kelly_lambda!r}")
+        if not 0 < self.f_cap < 1:  # f = 1 would make ln(1 - f) blow up
+            raise ValueError(f"strategy.f_cap must be in (0, 1), got {self.f_cap!r}")
+        if not isinstance(self.conf_w0, (int, float)) or isinstance(self.conf_w0, bool):
+            raise ValueError(f"strategy.conf_w0 must be a number, got {self.conf_w0!r}")
+        a = self.conf_alone
+        if not (isinstance(a, list) and len(a) == 7 and all(isinstance(x, (int, float)) and 0 < x < 1 for x in a)):
+            raise ValueError(f"strategy.conf_alone must be 7 rates in (0, 1), got {a!r}")
         if self.bias_min == 0 and self.setup not in ("keylevel", "sweep"):
             raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel' or 'sweep'")
 

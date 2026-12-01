@@ -34,7 +34,7 @@ commission_per_side = 0.75
 
 
 [strategy]  # STRATEGY.md: Market Maker Model. [lead] items in the spec are the ones the trader should check.
-setup = "mmm"             # mmm | keylevel (section 4b) | sweep (section 9)
+setup = "mmm"             # mmm | keylevel (section 4b) | sweep (section 9) | confidence (section 10)
 model = ""                # label only: the barebone grid names each model here so results.csv shows it
 flow_min = 1.23           # aggressor buy:sell ratio (inverse for shorts); 0 = off. MMM (5m): top 10% of real candles = 1.23; key-level (30m): 1.10
 target = "range"          # range | 4h_session
@@ -68,6 +68,13 @@ kl_trend = "off"          # off | with_open: only trade the side of the move sin
 kl_side = "both"          # both | respected (bounces only) | disrespected (breaks only)
 kl_stop = "candle"        # candle | "8" | "16": trigger-candle extreme, or fixed points from the entry
 kl_target = "swing"       # swing (1H swing, min_rr applies) | "1R" | "2R" (multiple of the stop distance) | "level" (2 ticks before the next key level >= 4 ticks away)
+p_min = 0.58              # confidence model: fire only when the chance of +1R before the stop is at least this
+kelly_lambda = 0.5        # confidence model: fraction of the Kelly bet taken (half Kelly)
+f_cap = 0.10              # confidence model: never risk more than this fraction of the account balance
+conf_w0 = -0.6            # confidence model: neuron bias (all factors at half strength = ~55%)
+# confidence model: pessimistic "alone" hit rate of each factor, in order bias, sweep, structure flip, PD array,
+# premium/discount, order flow, room to target (weight = ln(a / (1 - a)); ranges in STRATEGY.md section 10)
+conf_alone = [0.62, 0.58, 0.58, 0.53, 0.53, 0.53, 0.52]
 
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag

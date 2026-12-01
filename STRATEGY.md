@@ -288,6 +288,6 @@ EVⱼ = P(bⱼ)·bⱼ − (1 − P(bⱼ)) − c
 G(f, b) = P·ln(1 + f·b) + (1 − P)·ln(1 − f)
 fire if p ≥ p_min and max EVⱼ > 0; take-profit = the level with the highest G
 f = min(f_cap, λ · (P·b − (1 − P) − c) ÷ b)     risk = f × account balance
-contracts = floor(risk ÷ (S × $5 + $1.50))      0 contracts → skip
+contracts = floor(risk ÷ (S × $5 + 2 ticks slippage + $1.50))   same per-contract cost as the engine uses for every model; 0 contracts → skip
 ```
 Settings: p_min = 0.58, λ = 0.5, f_cap = 0.10. Entry at market on the print after the 5m close. One position at a time; after an exit, no new entry on the same side for 30 min. Daily loss cap and max trades/day as §5. Every kill-zone evaluation is journalled (strengths, z, p) so calibration can be checked: do 65% calls win more than 58% calls?
