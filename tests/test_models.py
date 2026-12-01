@@ -48,7 +48,6 @@ def test_barebone_files_are_the_locked_m14_settings():
 def test_unknown_model_and_noblow():
     with pytest.raises(ValueError, match="unknown model"):
         analysis.model_config("nope")
-    assert analysis.model_config("bounce", noblow=True).account.start_balance == 1e9
     assert analysis.model_config("bounce").account.start_balance == 3000
 
 
@@ -73,6 +72,14 @@ def test_replay_count_matches_direct_engine_run(fixture_days):
         direct = grid.run_combo(tomllib.loads((grid.MODELS_DIR / f"{name}.toml").read_text()), days, bars, date(2099, 1, 1))
         assert len(rows) == direct["is_count"]
         assert isinstance(events, list)
+
+
+def test_noblow_replay_rows_match_when_the_account_never_blows(fixture_days):
+    days, bars = fixture_days
+    for name in ("bounce", "sweep", "keylevel"):
+        cfg = analysis.model_config(name)
+        assert analysis.replay(cfg, days, bars, noblow=True)[0] == analysis.replay(cfg, days, bars)[0]
+    assert analysis.model_config("bounce").account.start_balance == 3000
 
 
 def test_trade_rows_columns_and_summary(fixture_days):

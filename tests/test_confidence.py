@@ -339,7 +339,7 @@ def test_engine_sizes_contracts_from_fraction_of_balance():
     eng, broker, j = run_engine(session(n=3))
     o = broker.position
     assert (o.side, o.stop, o.target) == ("long", 100.0, 104.5)
-    assert o.qty == math.floor(0.10 * 3000 / (1.0 * 5 + 1.5)) == 46  # f_cap 0.10 x balance / (S x $5 + round-trip commission)
+    assert o.qty == math.floor(0.10 * 3000 / (1.0 * 5 + 2 * 0.25 * 5 + 1.5)) == 33  # f x balance / (S x $5 + 2 ticks slippage + commission)
     sig, = j.of("signal")
     assert sig["taken"] and sig["strategy"] == "confidence" and sig["f"] == 0.10 and "strengths" in sig
 
@@ -352,9 +352,9 @@ def test_engine_uses_the_current_balance_and_still_honours_the_daily_loss_cap():
     eng.account.balance = 2000
     for t in session(n=3):
         eng.on_trade(t)
-    assert broker.position.qty == math.floor(200 / 6.5) == 30
+    assert broker.position.qty == math.floor(200 / 9) == 22
     _, broker, _ = run_engine(session(n=3), risk={"max_daily_loss": 100})
-    assert broker.position.qty == math.floor(100 / 6.5) == 15  # min(f x balance, remaining daily loss)
+    assert broker.position.qty == math.floor(100 / 9) == 11  # min(f x balance, remaining daily loss)
 
 
 def test_engine_end_to_end_cooldown_after_a_real_exit():
@@ -377,3 +377,103 @@ def test_config_defaults_match_the_locked_spec():
     s = load_config(None, {"strategy": {"setup": "confidence"}}).strategy
     assert (s.p_min, s.kelly_lambda, s.f_cap, s.conf_w0) == (0.58, 0.5, 0.10, -0.6)
     assert s.conf_alone == [0.62, 0.58, 0.58, 0.53, 0.53, 0.53, 0.52]
+
+
+# --- surviving-mutant guards ----------------------------------------------------------------------------------
+
+def test_plan_trade_chooses_take_profit_by_growth_not_by_ev():
+    z, bs, c, cap, lam = 1.0, [12.0, 24.0], 2.0, 0.99, 2.0  # lam > 1 is outside the config range; only here does EV and G disagree
+    ev = lambda b: expected_value(p_hit(z, b), b, c)
+    assert ev(24.0) > ev(12.0) > 0  # EV alone would take the farther level
+    assert plan_trade(z, bs, c, cap, lam)[0] == 12.0  # but G is higher at 12
+
+
+def test_day_range_ignores_an_unclosed_1h_bar_and_takes_a_closed_one():
+    # the 09:00 bar is still open at 09:45; the 08:00 bar closed at 09:00 exactly
+    b = bars_1h(extra=[("2026-03-04 08:00", 113, 87), ("2026-03-04 09:00", 130, 70)])
+    m = Confidence(cfg().strategy, 0.25, b)
+    trades = session(n=3)
+    play(m, trades)
+    assert m._day_range(trades[-1], DAY) == (113.0, 87.0)
+    assert m._day_range(Trade(at(10, 0), 101, 1, "N"), DAY) == (130.0, 70.0)  # the 09:00 bar closes exactly at 10:00
+
+
+def test_latest_break_uses_only_15m_candles_closed_by_the_5m_close():
+    from levels_bot.candles import Candle
+    T0 = at(9, 30)
+    c15 = [Candle(T0 + k * 15 * MIN, 100, h, 99, 100, 1, 0, 0) for k, h in enumerate((10, 12, 10))]
+    c15 = [Candle(c.start_ns, 9, c.high, 8, 9, 1, 0, 0) for c in c15]  # swing high 12 (middle), confirmed when the 3rd closes
+    m = mk(swing_n=1)
+    m.c15 = c15
+    m.c5 = [Candle(T0 + 30 * MIN, 9, 13, 9, 13, 1, 0, 0)]  # 5m close 13 ends at +35, before the 3rd 15m candle closes (+45)
+    assert m._latest_break(0) is None
+    m.c5 = [Candle(T0 + 40 * MIN, 9, 13, 9, 13, 1, 0, 0)]  # ends exactly when it closes: now the swing is known
+    assert m._latest_break(0) == (0, 1)
+
+
+def _flow_session(sides):
+    out = []
+    for k in range(3):
+        t = 9 * 60 + 30 + 5 * k
+        out += candle_prints(t // 60, t % 60, (101, 103, 101, 102), sides)
+    return out + [Trade(at(9, 45), 101, 1, "N")]
+
+
+def mk_levels(**strategy):
+    m = mk(**strategy)
+    m._levels = lambda t: {"up": 112.0, "dn": 90.0}  # one level per side: the stock bars repeat levels
+    return m
+
+
+def test_short_side_flow_uses_the_short_ratio():
+    log, _ = play(mk_levels(conf_w0=1.0, p_min=0.3), _flow_session("AAAA"))  # all aggressive selling
+    assert scores(log, 9, 45, "short")["strengths"]["flow"] == 1 and scores(log, 9, 45, "long")["strengths"]["flow"] == -1
+
+
+def test_best_ev_side_is_chosen_when_both_sides_pass():
+    for sides, want in (("AAAA", "short"), ("BBBB", "long")):  # long is evaluated first, so the short case needs the max
+        log, plans = play(mk_levels(conf_w0=1.0, p_min=0.3), _flow_session(sides))
+        fire, = of(log, "fire")
+        other, = [e for e in of(log, "skip") if e["ts_ns"] == at(9, 45)]
+        assert fire["side"] == want and fire["ev"] > other["ev"] and other["reason"] == "position_open"
+        assert [p.side for _, p in plans] == [want]
+
+
+def test_both_nearest_levels_are_candidates_so_a_far_one_can_win():
+    m = mk(conf_w0=1.0)
+    m._levels = lambda t: {"a": 102.0, "b": 112.0}  # nearest gives b = 0.5 (EV < 0), the next b = 10.5
+    _, plans = play(m, session(n=3))
+    (_, plan), = plans
+    assert plan.target == 111.5 and plan.ctx["b"] == 10.5
+
+
+def test_fires_when_p_equals_p_min_exactly():
+    log, _ = play(mk(conf_w0=1.0), session(n=3))
+    pl = scores(log, 9, 45, "long")["p"]
+    _, plans = play(mk(conf_w0=1.0, p_min=pl), session(n=3))  # p == p_min bit for bit
+    assert [p.side for _, p in plans] == ["long"]
+
+
+def test_room_is_neutral_with_levels_but_no_stop_and_worst_without_levels():
+    log, _ = play(mk(conf_w0=1.0), session(n=3))
+    e = scores(log, 9, 35, "long")
+    assert e["S"] is None and e["strengths"]["room"] == 0  # levels exist, only the stop is missing
+    log, _ = play(mk(bars=None, conf_w0=1.0), session(n=3))
+    e = scores(log, 9, 35, "long")
+    assert e["S"] is None and e["strengths"]["room"] == -1  # neither stop nor level
+
+
+def test_never_blow_keeps_sizing_and_only_skips_the_blown_stop():
+    from levels_bot.engine import Account
+    c = load_config(None, {"strategy": {"setup": "confidence", "conf_w0": 1.0}})
+    qty = {}
+    for flag in (False, True):
+        i = c.instrument
+        broker = SimBroker(i.tick_size, i.point_value, c.slippage_ticks, i.commission_per_side)
+        eng = Engine(c, broker, FakeJournal(), bars_1h(), account=Account(3000, never_blow=flag))
+        for t in session(n=3):
+            eng.on_trade(t)
+        qty[flag] = broker.position.qty
+        eng.account.balance = 1  # below one trade's risk
+        assert eng._check_blown(0) is (not flag)
+    assert qty[False] == qty[True] == 33

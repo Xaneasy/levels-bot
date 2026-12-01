@@ -40,19 +40,18 @@ def model_names() -> list[str]:
     return sorted(p.stem for p in MODELS_DIR.glob("*.toml"))
 
 
-def model_config(name: str, noblow: bool = False):
+def model_config(name: str):
     path = MODELS_DIR / f"{name}.toml"
     if not path.exists():
         raise ValueError(f"unknown model {name!r}; known: {model_names()}")
-    # noblow is analysis only: same sizing, but the account never hits the floor
-    return load_config(path, {"account": {"start_balance": 1e9}} if noblow else None)
+    return load_config(path)
 
 
-def replay(cfg, days, bars_all):
+def replay(cfg, days, bars_all, noblow=False):
     """days: [(date, npz, instrument_id)]. Returns (rows, journal events)."""
     i = cfg.instrument
     br = SimBroker(i.tick_size, i.point_value, cfg.slippage_ticks, i.commission_per_side)
-    j, acct, cur, prints = J(), Account(cfg.account.start_balance), None, {}
+    j, acct, cur, prints = J(), Account(cfg.account.start_balance, never_blow=noblow), None, {}
     for d, npz, iid in days:
         if iid != cur:
             eng = Engine(cfg, br, j, bars_all[bars_all["instrument_id"] == iid], {}, acct)
@@ -149,11 +148,11 @@ def summary(name, rows):
 
 def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=False, root="out/models", dataset="GLBX.MDP3"):
     """Replay one model over cached RTH days; writes trades.csv, journal.jsonl, summary.txt. Returns (summary, dir)."""
-    cfg = model_config(name, noblow)
+    cfg = model_config(name)
     days, _ = find_days(dataset, list(symbols), start, end)
     if not days:
         raise RuntimeError("no cached days in range (run fetch-rth first)")
-    rows, events = replay(cfg, days, load(bars).to_df())
+    rows, events = replay(cfg, days, load(bars).to_df(), noblow)
     out = Path(root) / name / f"{start}_{end}{'_noblow' if noblow else ''}"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "journal.jsonl", "w") as f:  # every event the bot logged, for later analysis

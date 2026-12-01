@@ -94,6 +94,9 @@ Last updated: 2026-12-01
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- Confidence ATR / 15m swings reset daily (RTH prints only), so S is larger and structure absent until ~10:45-13:00
+- Confidence sweep factor ignores event order: a trend through a level within the hour scores as a sweep (flag to trader)
+- Confidence cooldown is keyed on the exit timestamp (the print that releases the order), not the entry
 - M14 review (clean, results valid): test gaps for keylevel refresh-before-close order, sweep 4-tick target threshold, reclaim `<`, kill zone at entry print, target levels at entry time, once-per-side-per-day. First day of each contract in a run is warm-up only (Jul 28 and the Sep roll day trade nothing)
 - M12 review (clean): no test pins the flow-off boundary (keylevel `<`→`<=`, mmm `>=`→`>` survive) or --end 2026-11-27 being accepted
 - aggressor_ratio is inf when the other side is 0 (1 lot vs 0 passes); add a min candle volume if the grid shows thin-candle triggers. mmm._pierce_kz is redundant (kept as the spec's same-zone rule)

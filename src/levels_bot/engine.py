@@ -25,6 +25,7 @@ class Account:
     """Balance and blow-up state; shared across the engines of one grid run (one per contract roll)."""
     balance: float
     blown_on: date | None = None
+    never_blow: bool = False  # analysis only (--noblow): sizing unchanged, the blown stop is skipped
 
 
 class Engine:
@@ -114,7 +115,7 @@ class Engine:
     def _check_blown(self, ts_ns: int) -> bool:
         """Blown = the balance can't fund a full-risk trade; trading stops for the rest of the run."""
         acct = self.account
-        if acct.blown_on is None and acct.balance < self.cfg.risk.max_loss_per_trade:
+        if acct.blown_on is None and not acct.never_blow and acct.balance < self.cfg.risk.max_loss_per_trade:
             acct.blown_on = self._day
             self.cancel_pending("blown")
             self.journal.record({"type": "blown", "ts_ns": ts_ns, "date": str(self._day), "balance": acct.balance})
@@ -168,8 +169,8 @@ class Engine:
         """Risk-check, size and submit a market entry (or a resting limit one); `context` is journalled.
 
         A limit order is checked and sized at the limit price. risk_mult scales max_loss_per_trade (bias).
-        risk_frac (confidence model) instead risks that fraction of the current balance, sized without slippage
-        (STRATEGY.md section 10: contracts = floor(risk / (S x $/pt + round-trip commission))).
+        risk_frac (confidence model) instead risks that fraction of the current balance, with the same per-contract
+        cost as every model (STRATEGY.md section 10: floor(risk / (S x $/pt + 2 ticks slippage + round-trip commission)))
         Returns True if an order was sent; False, without journalling, while another order rests.
         """
         if self.broker.pending is not None:
@@ -196,8 +197,7 @@ class Engine:
             reason = "too_tight"
         else:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
-            slip = 0 if risk_frac is not None else self.cfg.slippage_ticks
-            per_contract = ((abs(px - stop) + 2 * slip * tick) * self.inst.point_value
+            per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
                             + 2 * self.inst.commission_per_side)
             want = risk.max_loss_per_trade * risk_mult if risk_frac is None else risk_frac * self.account.balance
             allowed = min(want, risk.max_daily_loss + self.day_pnl, self.account.balance)
