@@ -12,6 +12,7 @@ from .confidence import Confidence
 from .keylevel import KeyLevel
 from .levels import prior_levels, rth_levels
 from .mmm import MMM
+from .flip import Flip
 from .sweep import Sweep
 from .sessions import ET, is_rth, trading_day
 from .types import Broker, ClosedTrade, Journal, Order, Trade
@@ -43,7 +44,7 @@ class Engine:
         self._prior: dict[str, float] = {}
         self._rth: dict = {}  # trading day -> {price: RTH volume}
         self._day = None
-        strat = {"keylevel": KeyLevel, "sweep": Sweep, "confidence": Confidence}.get(config.strategy.setup, MMM)
+        strat = {"keylevel": KeyLevel, "sweep": Sweep, "confidence": Confidence, "flip": Flip}.get(config.strategy.setup, MMM)
         # the confidence model prices costs in R, so it needs the contract's dollar maths
         slip_usd = config.slippage_ticks * self.inst.tick_size * self.inst.point_value
         extra = ({"point_value": self.inst.point_value, "cost_usd": 2 * self.inst.commission_per_side + slip_usd}

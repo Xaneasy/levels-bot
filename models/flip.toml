@@ -1,0 +1,11 @@
+# flip: first 5m close beyond the latest confirmed 15m swing, market entry, 1R target, fixed $150 risk.
+# STRATEGY.md section 11 (locked 2026-12-02, before any test data was bought: no changes after seeing results).
+[strategy]
+setup = "flip"
+model = "flip"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+
+[risk]
+max_loss_per_trade = 150  # fixed $150 per trade; the engine's blown check (balance < this) matches section 11

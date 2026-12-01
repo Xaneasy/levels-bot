@@ -13,7 +13,7 @@ from levels_bot.data import load
 from levels_bot.types import ClosedTrade
 
 FX = Path(__file__).parent / "fixtures"
-NAMES = ["bounce", "bounce_trend", "break", "break_trend", "confidence", "keylevel", "mmm", "sweep"]
+NAMES = ["bounce", "bounce_trend", "break", "break_trend", "confidence", "flip", "keylevel", "mmm", "sweep"]
 
 
 def test_model_files_present():
@@ -32,6 +32,13 @@ def test_confidence_loads_once_setup_exists():
     except ValueError as e:
         pytest.skip(f"waits for T15.2: {e}")
     assert cfg.strategy.setup == "confidence"
+
+
+def test_flip_model_is_the_locked_section_11_setup():
+    c = analysis.model_config("flip")
+    assert (c.strategy.setup, c.strategy.killzones, c.strategy.bias_min) == ("flip", "ampm", 0)
+    assert (c.risk.max_loss_per_trade, c.risk.max_trades_per_day, c.risk.max_daily_loss) == (150, 2, 800)
+    assert str(c.flatten) == "15:55:00" and c.account.start_balance == 3000
 
 
 def test_barebone_files_are_the_locked_m14_settings():

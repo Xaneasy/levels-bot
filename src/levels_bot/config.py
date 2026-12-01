@@ -83,7 +83,7 @@ class StrategyCfg:
             raise ValueError(f"strategy.flow_min must be 0 (off) or >= 1.0, got {self.flow_min!r}")
         for name, ok in (("target", ("range", "4h_session")),
                          ("zone", ("fvg", "ob")), ("bias_min", (0, 2, 4)), ("killzones", ("am", "ampm")),
-                         ("setup", ("mmm", "keylevel", "sweep", "confidence")), ("kl_levels", ("4h", "wm", "all", "d4h")),
+                         ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level"))):
             if getattr(self, name) not in ok:
@@ -99,8 +99,8 @@ class StrategyCfg:
         a = self.conf_alone
         if not (isinstance(a, list) and len(a) == 7 and all(isinstance(x, (int, float)) and 0 < x < 1 for x in a)):
             raise ValueError(f"strategy.conf_alone must be 7 rates in (0, 1), got {a!r}")
-        if self.bias_min == 0 and self.setup not in ("keylevel", "sweep"):
-            raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel' or 'sweep'")
+        if self.bias_min == 0 and self.setup not in ("keylevel", "sweep", "flip"):
+            raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel', 'sweep' or 'flip'")
 
 
 @dataclass(frozen=True, slots=True)
