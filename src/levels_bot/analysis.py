@@ -22,8 +22,11 @@ TICK = 0.25
 
 
 class J:
-    def __init__(self): self.ev = []
-    def record(self, e): self.ev.append(e)
+    def __init__(self): self.ev, self.warm = [], False
+
+    def record(self, e):
+        # seed_missing on a contract's warm-up day is expected; only trading days mean "ran as v1"
+        self.ev.append({**e, "warmup": self.warm} if e.get("name") == "seed_missing" else e)
 
 
 def et(ns): return pd.Timestamp(ns // 1000, unit="us", tz="UTC").tz_convert(ET)
@@ -60,6 +63,7 @@ def replay(cfg, days, bars_all, noblow=False, bars_1m=None):
             cur, eng.trading = iid, False  # first day of a contract is warm-up only
         else:
             eng.trading = True
+        j.warm = not eng.trading
         ts = day_trades(npz)
         n0 = len(br.closed)
         for t in ts:
@@ -167,5 +171,8 @@ def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=Fa
         with open(out / "trades.csv", "w", newline="") as f:
             w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)
     text = summary(name, rows)
+    if cfg.strategy.flip_seed != "off":  # a seeded model with no 1m bars silently trades as v1; make that visible
+        missing = sum(1 for e in events if e.get("name") == "seed_missing" and not e["warmup"])
+        text += f"seed_missing days: {missing}\n"
     (out / "summary.txt").write_text(text)
     return text, out

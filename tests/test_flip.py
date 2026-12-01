@@ -268,9 +268,14 @@ def ts(day, h, m):
     return pd.Timestamp(datetime(day.year, day.month, day.day, h, m, tzinfo=ET)).tz_convert("UTC")
 
 
-def bars_1m(candles, day=DAY, start=(7, 30), extra=()):
-    """1-minute bars of consecutive 15m candles from `start` (ET): minute 1 prints the high, minute 2 the low."""
+def bars_1m(candles, day=DAY, start=(7, 30), extra=(), prior=True):
+    """1-minute bars of consecutive 15m candles from `start` (ET): minute 1 prints the high, minute 2 the low.
+    `prior` adds one flat bar at 15:59 of the previous day: it makes that day a trading day (seed_window) and forms
+    one leading flat 15:45 candle."""
     t0, rows = ts(day, *start), []
+    if prior:
+        p = ts(day - timedelta(days=1), 15, 59)
+        rows.append((p, 100, 100, 100, 100))
     for k, (hi, lo, mid) in enumerate(candles):
         for j in range(15):
             p = hi if j == 1 else lo if j == 2 else mid
@@ -304,12 +309,12 @@ def play2(m, trades, day=DAY):
 def test_seed_gives_confirmed_swings_and_atr_at_the_open():
     m = mk2(bars_1m(SEED))
     log, _ = play2(m, open_prints()[:1])  # the very first RTH print
-    assert [c.high for c in m.c15[:7]] == [h for h, _, _ in CANDLES]
-    assert len(m.c15) == 8  # the first RTH candle is still open
+    assert [c.high for c in m.c15[1:8]] == [h for h, _, _ in CANDLES]
+    assert len(m.c15) == 9  # the flat prior-day candle + 8; the first RTH candle is still open
     assert {(s.kind, s.price) for s in swings(m.c15)} >= {("high", 110), ("low", 96)}
     assert atr(m.c15) is not None
     (e,) = [e for e in log if e["name"] == "seed"]
-    assert e["c15"] == 8 and e["spent"] == 0
+    assert e["c15"] == 9 and e["spent"] == 0
 
 
 def test_v2_triggers_at_0935_on_a_seeded_swing():
@@ -327,7 +332,7 @@ def test_v1_ignores_the_bars_and_does_not_trade_at_0935():
 def test_only_bars_closed_before_the_open_inside_the_window_are_used():
     prev = DAY - timedelta(days=1)
     px = lambda d, h, m, v: (ts(d, h, m), v, v, v, v)
-    df = bars_1m([], extra=[px(prev, 9, 29, 500), px(prev, 9, 30, 101), px(DAY, 9, 29, 102), px(DAY, 9, 30, 999)])
+    df = bars_1m([], prior=False, extra=[px(prev, 9, 29, 500), px(prev, 9, 30, 101), px(DAY, 9, 29, 102), px(DAY, 9, 30, 999)])
     m = mk2(df)
     play2(m, open_prints()[:1])
     assert [c.start_ns for c in m.c15] == [int(ts(prev, 9, 30).value), int(ts(DAY, 9, 15).value)]
@@ -354,8 +359,8 @@ def test_day_reset_rebuilds_the_seed_and_leaks_nothing():
     assert not play2(m, open_prints())[1]  # day 1: swing spent pre-open
     m.reset()
     log, (p,) = play2(m, open_prints(DAY2), DAY2)
-    assert p.ctx["swing"] == 110 and m._spent == {("high", m.c15[4].start_ns)}
-    assert len(m.c15) == 8 and m.c15[0].start_ns == int(ts(DAY2, 7, 30).value)
+    assert p.ctx["swing"] == 110 and m._spent == {("high", m.c15[5].start_ns)}
+    assert len(m.c15) == 9 and m.c15[1].start_ns == int(ts(DAY2, 7, 30).value)
 
 
 @pytest.mark.parametrize("bars", [None, bars_1m(SEED, DAY2)])  # no frame at all / none inside today's window
@@ -368,9 +373,32 @@ def test_missing_1m_data_falls_back_to_v1_and_says_so(bars):
     assert e["reason"] == "no_1m_bars"
 
 
+def sess(*bars):
+    """Frame of one-bar sessions: (day, hour, minute) ET."""
+    rows = [(ts(d, h, m), 1, 1, 1, 1, 1) for d, h, m in bars]
+    return pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"]).set_index("ts").sort_index()
+
+
 def test_seed_window_skips_the_weekend():
-    lo, hi = seed_window(date(2026, 3, 9))  # Monday
+    lo, hi = seed_window(date(2026, 3, 9), sess((date(2026, 3, 6), 12, 0)))  # Monday
     assert (lo, hi) == (ts(date(2026, 3, 6), 9, 30), ts(date(2026, 3, 9), 9, 30))  # Friday (EST) -> Monday (EDT)
+
+
+def test_seed_window_skips_a_holiday_with_no_bars():
+    # 12-25 has no bars: the seed starts Wednesday 12-24 09:30, not the weekday 12-25
+    lo, hi = seed_window(date(2025, 12, 26), sess((date(2025, 12, 24), 10, 0), (date(2025, 12, 23), 10, 0)))
+    assert (lo, hi) == (ts(date(2025, 12, 24), 9, 30), ts(date(2025, 12, 26), 9, 30))
+
+
+def test_seed_window_counts_an_abbreviated_session():
+    half = sess((date(2025, 11, 28), 12, 59), (date(2025, 11, 26), 10, 0))  # 11-28 closes 13:00
+    assert seed_window(date(2025, 12, 1), half)[0] == ts(date(2025, 11, 28), 9, 30)
+
+
+def test_seed_window_is_bounded_and_needs_a_bar_inside_the_session():
+    assert seed_window(DAY, sess((DAY - timedelta(days=8), 10, 0))) is None  # 8 days back: out of reach
+    assert seed_window(DAY, sess((DAY - timedelta(days=1), 16, 0))) is None  # starts at the close: not a session
+    assert seed_window(DAY, sess()) is None
 
 
 def test_flip_v2_model_loads_and_the_engine_trades_the_seed():
@@ -399,3 +427,53 @@ def test_seed_judges_each_close_only_against_swings_confirmed_by_then():
          (110, 99, 100), (106, 100, 100), (104, 99, 100)]
     log, plans = play2(mk2(bars_1m(c, start=(7, 15))), open_prints()[:1])
     assert [e for e in log if e["name"] == "seed"][0]["spent"] == 1
+
+
+def test_run_model_reports_seed_missing_days_but_not_the_warmup_day(monkeypatch, tmp_path):
+    from levels_bot import analysis
+    days = [(DAY, DAY, 1), (DAY2, DAY2, 1)]  # day 1 is the contract's warm-up
+    empty = bars_1m([], prior=False)
+    empty["instrument_id"] = 1
+    monkeypatch.setattr(analysis, "find_days", lambda *a, **k: (days, 0))
+    monkeypatch.setattr(analysis, "load", lambda p: type("L", (), {"to_df": lambda self: empty})())
+    monkeypatch.setattr(analysis, "day_trades", lambda d: open_prints(d))
+    text, out = analysis.run_model("flip_v2", DAY, DAY2, "b", bars_1m="m", root=tmp_path)
+    assert "seed_missing days: 1" in text and (out / "summary.txt").read_text() == text
+    assert "seed_missing" not in analysis.run_model("flip", DAY, DAY2, "b", root=tmp_path)[0]  # v1: no such line
+
+
+def test_agg_close_is_the_last_bars_close_and_buckets_are_clock_aligned():
+    from levels_bot.candles import NS_PER_MIN
+    from levels_bot.flip import _agg
+    rows = [(i * NS_PER_MIN, o, h, l, c, v) for i, (o, h, l, c, v) in
+            enumerate([(10, 12, 9, 11, 1), (11, 15, 8, 13, 2), (13, 14, 10, 12, 3), (12, 13, 11, 12.5, 4)])]
+    a, b = _agg(rows, 3)
+    assert (a.open, a.high, a.low, a.close, a.volume) == (10, 15, 8, 12, 6)  # last close, not first/max/min
+    assert (b.start_ns, b.open, b.close, b.volume) == (3 * NS_PER_MIN, 12, 12.5, 4)
+
+
+def test_a_15m_candle_closing_with_the_judged_5m_close_is_known_to_it():
+    # swing B (110, idx 5) is confirmed only by the last 15m candle (09:15-09:30), which closes with the last 5m
+    # candle. That 5m closes at 106.5: below B (nothing spent). Without the final 15m candle the latest known high is
+    # the older swing A (105), which 106.5 would wrongly spend.
+    c = [(101, 99, 100), (102, 98.5, 100), (105, 99, 100), (103, 98, 100), (104, 98, 100), (110, 100, 100),
+         (106, 100, 100)]
+    t = lambda h, m, o, hi, lo, cl: (ts(DAY, h, m), o, hi, lo, cl)
+    last = [t(9, 15 + k, 100, 107 if k == 1 else 100, 100, 100) for k in range(14)] + [t(9, 29, 100, 106.5, 100, 106.5)]
+    log, plans = play2(mk2(bars_1m(c, extra=last)), open_prints()[:1])
+    (e,) = [e for e in log if e["name"] == "seed"]
+    assert e["c15"] == 9 and e["spent"] == 0 and not plans
+
+
+def test_replay_ignores_1m_bars_of_other_contracts(monkeypatch):
+    from levels_bot import analysis
+    b1 = bars_1m(SEED)
+    b1["instrument_id"] = 1
+    other = b1.iloc[[len(b1) // 2]].copy()  # a bar from another contract inside the window
+    other["instrument_id"] = 2
+    allbars = pd.DataFrame({"instrument_id": []}, index=pd.DatetimeIndex([], tz="UTC"))
+    monkeypatch.setattr(analysis, "day_trades", lambda p: open_prints())
+    _, ev = analysis.replay(analysis.model_config("flip_v2"), [(DAY, "p", 1)], allbars,
+                            bars_1m=pd.concat([b1, other]).sort_index())
+    (s,) = [e for e in ev if e.get("name") == "seed"]
+    assert s["bars_1m"] == len(b1)

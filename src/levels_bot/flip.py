@@ -32,14 +32,15 @@ def _agg(rows, minutes: int) -> list[Candle]:
     return out
 
 
-def seed_window(day) -> tuple[pd.Timestamp, pd.Timestamp]:
-    """Previous weekday 09:30 ET -> `day` 09:30 ET. ponytail: exchange holidays are not skipped (the window just
-    holds less data)."""
-    prev = day - timedelta(days=1)
-    while prev.weekday() >= 5:
-        prev -= timedelta(days=1)
-    at = lambda d: pd.Timestamp(datetime(d.year, d.month, d.day, 9, 30, tzinfo=ET))
-    return at(prev), at(day)
+def seed_window(day, bars_1m) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """Previous trading day 09:30 ET -> `day` 09:30 ET. A trading day is one with 1m bars in its [09:30, 16:00)
+    session (half days count), so holidays and weekends are skipped from the data. None if none within 7 days."""
+    at = lambda d, h, m: pd.Timestamp(datetime(d.year, d.month, d.day, h, m, tzinfo=ET))
+    for back in range(1, 8):
+        prev = day - timedelta(days=back)
+        if len(bars_1m.loc[at(prev, 9, 30):at(prev, 16, 0)].loc[lambda b: b.index < at(prev, 16, 0)]):
+            return at(prev, 9, 30), at(day, 9, 30)
+    return None
 
 
 @dataclass
@@ -63,10 +64,13 @@ class Flip:
     def _seed(self, trade: Trade, day, log) -> None:
         """STRATEGY.md 11b: 15m candles from the 1m bars closed before 09:30, swings broken by a pre-open 5m close
         spent. Without bars for the window the day runs as v1 and says so."""
-        lo, hi = seed_window(day)
-        sub = None if self.bars_1m is None else self.bars_1m.loc[lo:hi]
-        # [lo, hi): a bar starting 09:29 closes at 09:30 and counts, one starting 09:30 does not
-        sub = None if sub is None else sub[sub.index < hi]
+        win = None if self.bars_1m is None else seed_window(day, self.bars_1m)
+        sub = None
+        if win:
+            lo, hi = win
+            sub = self.bars_1m.loc[lo:hi]
+            # [lo, hi): a bar starting 09:29 closes at 09:30 and counts, one starting 09:30 does not
+            sub = sub[sub.index < hi]
         if sub is None or sub.empty:
             log({"phase": 0, "name": "seed_missing", "ts_ns": trade.ts_ns, "reason": "no_1m_bars"})
             return
