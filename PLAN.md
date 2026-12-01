@@ -57,7 +57,7 @@ Last updated: 2026-12-01
 
 ### M12: Grids and results — done when: `levels-bot grid --strategy mmm|keylevel` writes results.csv with pass columns; user runs both; results page shows each combo vs pass rules — [todo]
 - [x] T12.1 Key-level grid (24 combos) + --strategy flag — files: grid.py, cli, tests
-- [ ] T12.2 User runs both grids (in-sample only); lead builds results page
+- [x] T12.2 Grids run 2026-12-01 (in-sample, 85 days). Results page: pending user's next-step decision. T12.2 was: User runs both grids (in-sample only); lead builds results page
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -101,3 +101,4 @@ Last updated: 2026-12-01
 - 2026-12-01 Re-scoped: key-level setup alongside MMM, aggressor ratio as DOM, RTH-only, limit retest, displacement = 3x5m + flow, pass rules confirmed; M10-M12 re-planned
 - 2026-12-01 M10 done: MMM on 15m swings + aggressor-ratio flow, consolidation range, session 4H target (292 tests); M11 built 730e0ff, in review
 - 2026-12-01 M11 done (318 tests). Real flow ratios ~1.0-1.2 so 1.5/2.0 blocked every trade; user chose flow axis off vs top-10% (5m 1.23, 30m 1.10). 20-day check: key-level flow-off 12 trades, MMM ranges rare
+- 2026-12-01 Grids run in-sample: key-level 0/24 pass (all lose; best 4h/flow off/bias off/ampm: 44 trades, 20% win, PF 0.87, -$1,567; 2 blown); MMM 0 trades in all 32 combos. Nothing goes to out-of-sample
