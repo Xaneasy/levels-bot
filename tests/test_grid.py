@@ -144,6 +144,21 @@ def test_in_out_of_sample_split(tmp_path, monkeypatch):
     assert row["oos_avg_ticks"] == pytest.approx(4.0)
 
 
+def test_resume_refuses_a_different_split_or_thresholds(tmp_path, monkeypatch):
+    # regression: pass columns start with is_, so the column check let a resume mix two pass rules
+    days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
+    out = tmp_path / "out"
+    grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:1])
+    import pytest
+    with pytest.raises(RuntimeError, match="different split"):
+        grid.run_grid(days, None, date(2024, 1, 3), out, workers=1, combos=COMBOS[:2])
+    real = grid.load_config
+    monkeypatch.setattr(grid, "load_config", lambda path, o=None: real(path, {"grid": {"min_profit_factor": 1.5}}))
+    with pytest.raises(RuntimeError, match="pass thresholds"):
+        grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:2])
+    assert grid.run_grid(days, None, date(2024, 1, 4), tmp_path / "out2", workers=1, combos=COMBOS[:1]) == 1
+
+
 def test_end_to_end_two_combos(tmp_path):
     days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
     out = tmp_path / "out"

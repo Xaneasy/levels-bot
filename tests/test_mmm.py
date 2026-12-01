@@ -237,6 +237,18 @@ def test_bias_gate_and_risk_mult(monkeypatch):
                    (-3, 2): ("short", 0.5, "range"), (-4, 4): ("short", 1.0, "range"), (5, 4): ("long", 1.0, "range")}
 
 
+def test_bias_memo_matches_uncached_and_is_per_day():
+    from datetime import timedelta
+    bars, memo, logs = bars_1h(), {}, []
+    for d in (DAY, DAY - timedelta(days=1)):
+        cached = MMM(cfg(), 0.25, bars, memo=memo)
+        plain = MMM(cfg(), 0.25, bars)
+        for m in (cached, plain):
+            m._bias(Trade(at(9, 30), 100, 1, "N"), d, logs.append)
+        assert logs[-2]["score"] == logs[-1]["score"] and logs[-2]["factors"] == logs[-1]["factors"]
+    assert len(memo) == 2  # one entry per day, never shared across days
+
+
 def test_no_bars_means_no_trade():
     m = MMM(cfg(), 0.25, None)
     m.on_trade(Trade(at(9, 30), 103, 1, "N"), DAY, lambda e: None)

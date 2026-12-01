@@ -1,9 +1,11 @@
 """Strategy grid: every param combo over cached RTH days, in parallel, split in/out of sample."""
 
 import csv
+import json
 import time
 import itertools
 import os
+from dataclasses import asdict
 from datetime import date
 from multiprocessing import Pool
 from pathlib import Path
@@ -209,7 +211,14 @@ def run_grid(days, bars, split, out, workers=None, limit=None, combos=None) -> i
     total = len(combos)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    # The CSV can't tell which split, dates or pass thresholds made a row, so a resume checks them here.
+    meta = {"split": str(split), "days": [str(days[0][0]), str(days[-1][0])] if days else [],
+            "pass_rules": asdict(load_config(None).grid)}
+    meta_path = out / "meta.json"
+    if (out / "results.csv").exists() and meta_path.exists() and json.loads(meta_path.read_text()) != meta:
+        raise RuntimeError(f"{out} was run with a different split, date range or pass thresholds; use a new --out")
     combos, done_before = _resume(out / "results.csv", combos)
+    meta_path.write_text(json.dumps(meta, indent=1))
     if done_before:
         print(f"resuming: {done_before} combos already done, {len(combos)} to go", flush=True)
     if not combos:
