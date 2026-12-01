@@ -64,6 +64,41 @@ def _rth_cmd(args) -> int:
     return 0
 
 
+def _run_one(job):
+    from levels_bot.analysis import run_model
+
+    name, start, end, bars, syms, noblow = job
+    try:
+        return name, run_model(name, start, end, bars, syms, noblow)[0], None
+    except Exception as e:  # one failing model must not hide the others' results under --model all
+        return name, None, str(e)
+
+
+def _run_cmd(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+    from datetime import date
+
+    from levels_bot.analysis import model_names
+
+    start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
+    if end > date(2026, 11, 27):  # Dec 2026 data is the final holdout
+        raise RuntimeError("--end must be 2026-11-27 or earlier (later data is the final holdout)")
+    known = model_names()
+    names = known if args.model == "all" else [args.model]
+    if args.model != "all" and args.model not in known:
+        raise RuntimeError(f"unknown model {args.model!r}; known: {known}")
+    syms = tuple(s.strip() for s in args.symbols.split(","))
+    jobs = [(n, start, end, args.bars, syms, args.noblow) for n in names]
+    if len(jobs) == 1:
+        results = [_run_one(jobs[0])]
+    else:
+        with ProcessPoolExecutor(len(jobs)) as ex:
+            results = list(ex.map(_run_one, jobs))
+    for name, text, err in results:
+        print(text if err is None else f"\n=== {name}: error: {err}\n")
+    return 1 if any(r[2] for r in results) else 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="levels-bot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -92,6 +127,13 @@ def main(argv=None) -> int:
     g.add_argument("--out", help="default out/grid-<strategy>")
     g.add_argument("--workers", type=int)
     g.add_argument("--limit", type=int, help="only the first N combos (smoke run)")
+    ru = sub.add_parser("run", help="replay one model (models/<name>.toml) or all over cached RTH days")
+    ru.add_argument("--model", required=True, help="a models/<name>.toml name, or all")
+    ru.add_argument("--start", required=True, help="YYYY-MM-DD")
+    ru.add_argument("--end", required=True, help="YYYY-MM-DD, inclusive; at most 2026-11-27")
+    ru.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
+    ru.add_argument("--symbols", default="ES.v.0")
+    ru.add_argument("--noblow", action="store_true", help="analysis only: same sizing, account never blows")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
     r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")
     r.add_argument("--speed", type=float, default=1.0, help="replay speed multiple (60 = 1 min/sec)")
@@ -110,9 +152,9 @@ def main(argv=None) -> int:
             return 1
         return 0
 
-    if args.cmd in ("fetch-rth", "grid"):
+    if args.cmd in ("fetch-rth", "grid", "run"):
         try:
-            return _rth_cmd(args)
+            return _run_cmd(args) if args.cmd == "run" else _rth_cmd(args)
         except Exception as e:  # CLI boundary: show a message, not a traceback
             print(f"error: {e}", file=sys.stderr)
             return 1

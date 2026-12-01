@@ -1,0 +1,5 @@
+# mmm: Market Maker Model with the config.default.toml MMM defaults (bias score, sweep + MSS, FVG entry, range target).
+# STRATEGY.md section 4. Not a locked barebone model.
+[strategy]
+setup = "mmm"
+model = "mmm"

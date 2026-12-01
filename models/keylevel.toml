@@ -1,0 +1,7 @@
+# keylevel: key-level 30m-close setup with the config.default.toml defaults (all levels, both sides, candle stop, swing target).
+# STRATEGY.md section 4b. Not a locked barebone model; the five locked variants are bounce/break/bounce_trend/break_trend/sweep.
+[strategy]
+setup = "keylevel"
+model = "keylevel"
+bias_min = 0
+flow_min = 0.0

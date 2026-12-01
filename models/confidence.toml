@@ -1,0 +1,5 @@
+# confidence: one logistic score over 7 factors sets entry, stop, target and size (STRATEGY.md section 10, locked 2026-12-01).
+# Loads only once T15.2 adds setup = "confidence" to the config validation.
+[strategy]
+setup = "confidence"
+model = "confidence"

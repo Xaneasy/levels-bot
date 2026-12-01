@@ -1,0 +1,13 @@
+# sweep: prior-day high/low sweep, 5m close back inside, market entry on the next print. kl_* values are inert except kl_levels = d4h.
+# STRATEGY.md section 9 (locked 2026-12-01, PLAN M14: no changes after seeing results).
+[strategy]
+setup = "sweep"
+model = "sweep"
+kl_levels = "d4h"
+kl_side = "both"
+kl_trend = "off"
+kl_stop = "8"
+kl_target = "level"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
