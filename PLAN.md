@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: next — user to pick confirmation path for v3_htf
+Current milestone: M20 — v3 weight sweep (§13)
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -96,6 +96,9 @@ Last updated: 2026-12-02
 
 ### M19: v3 run — done when: all 5 run once on 2025-11-24 → 2026-11-27 (seen, exploratory); per-model report vs §12 rules; trades analysed; direction recommended — [done: htf leads]
 
+### M20: v3 weight sweep — done when: per-factor weights in v3 (§12 output unchanged by default); 150 weight sets per §13; `levels-bot sweep` train → top 10% → held-out + all; scripts/overnight_weights.sh; tests; user runs it overnight — [in progress]
+- [ ] T20.1 per-factor weights + sweep command + overnight script — files: v3.py, config.py, config.default.toml, src/levels_bot/sweep_weights.py (new), __init__.py, scripts/overnight_weights.sh, tests
+
 ## Checkpoints
 - M17+M18 build: f8f36b9 — reviewed: (this commit) (1 round: duplicate key levels made 'second level' the first; silent warm-up plan drop journalled 62ea09a)
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -157,3 +160,4 @@ Last updated: 2026-12-02
 - 2026-12-02 §12 locked (win-rate rule dropped, user). v3 scoped with user: rules-only top-down confidence on the flip trigger, 5 variants differing in strictness, confidence sets target + BE/trail, no min trades (flag <15). Run on the owned year as exploratory; confirm winner on fresh data. Draft STRATEGY §12
 - 2026-12-02 M17+M18 done: v3.py, 5 presets, BE/trail, retest (554 tests); review High fixed (duplicate target levels)
 - 2026-12-02 M19 v3 year run (seen, exploratory, out/models/v3_*): htf 17 tr PF 1.84 +$486 PASS (small); retest 51 PF 1.18 +$359; premarket 73 PF 1.10 +$282; base 70 PF 1.08 +$214; strict 0 (C max 0.499, so the C>=0.50 target never used). All 5 expectancy > 0. ~37% of gate passes skipped risk_too_wide at $150; ~40% of trades flattened 15:55
+- 2026-12-02 User: weight sweep instead (§13): 150 weight sets, rank on first 60%, top 10% to held-out 40% + all months
