@@ -181,6 +181,19 @@ def test_reclaim_flow_threshold_follows_config(side):
 
 
 @pytest.mark.parametrize("side", ["long", "short"])
+def test_displacement_flow_threshold_follows_config(side):
+    rows, _ = scen(side)
+    agg = ["B"] * 14 + ["BBBA"] * 3  # reclaim candle stays one-sided; only the displacement run is mid-ratio
+    qty = {n: (2, 2, 1, 3) for n in (14, 15, 16)}  # buy 5 / sell 3 = 1.67 per candle: between 1.5 and 2.0
+    m = mk(side, flow_min=1.5)
+    log, _ = drive(m, rows, agg=agg, qty=qty)
+    assert "mss" in names(log) and m.plan is not None
+    m = mk(side, flow_min=2.0)
+    log, _ = drive(m, rows, agg=agg, qty=qty)
+    assert "mss" not in names(log) and m.plan is None
+
+
+@pytest.mark.parametrize("side", ["long", "short"])
 def test_displacement_without_flow_no_plan(side):
     rows, _ = scen(side)
     agg = ["B"] * 17

@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M10 — MMM rules update
+Current milestone: M11 — Key-level strategy (in review)
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -46,14 +46,14 @@ Last updated: 2026-12-01
 - Engine API for M9: `_checklist` runs every RTH print while flat (also while a limit rests); `_enter(trade, side, stop, target, limit=, risk_mult=, **ctx)`; `cancel_pending(reason)`; `broker.pending`; `_levels()`; ict.py/bias.py/candles.py pure helpers. Pass ict.order_block only the session's candles.
 - [x] T9.1 Range (overnight / 1H consolidation), sweep, MSS, PD-array entry, stop, targets, kill zones — files: mmm.py, engine.py, config, tests
 
-### M10: MMM rules update — done when: 15m swings, flow-ratio displacement (3x5m, no 1.5x rule), flow-ratio sweep reclaim, 1H-consolidation range only, trader target rule; grid axes swapped (range → flow 1.5/2.0); tests green — [in progress]
+### M10: MMM rules update — done when: 15m swings, flow-ratio displacement (3x5m, no 1.5x rule), flow-ratio sweep reclaim, 1H-consolidation range only, trader target rule; grid axes swapped (range → flow 1.5/2.0); tests green — [done]
 - (T10.1 old grid built 0dd526d/5fd7978, never run; reused here)
 - [x] T10.1 Candles carry aggressive buy/sell volume; 30m candles; aggressor-ratio helper — files: candles.py, ict.py, tests
-- [ ] T10.3 Review round 2 High: test that _flip's displacement uses cfg.flow_min (in-gap ratio, 1.5 → mss, 2.0 → none) — files: tests/test_mmm.py (after M11 coder finishes)
+- [x] T10.3 Review round 2 High: test that _flip's displacement uses cfg.flow_min (in-gap ratio, 1.5 → mss, 2.0 → none) — files: tests/test_mmm.py (after M11 coder finishes)
 - [x] T10.2 MMM: 15m swings for MSS, displacement + flow, reclaim + flow, drop overnight range, target per §4 Phase 5; grid axes per §6 — files: mmm.py, grid.py, config.default.toml, tests
 
-### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [todo]
-- [ ] T11.1 keylevel.py strategy + config + engine hook — files: keylevel.py, levels.py?, engine.py, config, tests
+### M11: Key-level strategy — done when: levels (4H, prev week/month H/L/mid), 30m respected/disrespected trigger with flow filter, limit retest, stop, 1H-swing target per §4b; hand-built tests; one real session journals each phase — [in progress]
+- [x] T11.1 keylevel.py strategy + config + engine hook — files: keylevel.py, levels.py?, engine.py, config, tests
 
 ### M12: Grids and results — done when: `levels-bot grid --strategy mmm|keylevel` writes results.csv with pass columns; user runs both; results page shows each combo vs pass rules — [todo]
 - [ ] T12.1 Key-level grid (24 combos) + --strategy flag — files: grid.py, cli, tests
@@ -96,3 +96,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M10 T10.1 grid built + reviewed (233 tests); waiting on user: pass rules, cancel question, grid run
 - 2026-12-01 Trader answered §8 + added key-level 30m-close notes (STRATEGY.md §8a-8c); phase back to scope; questions in Blockers
 - 2026-12-01 Re-scoped: key-level setup alongside MMM, aggressor ratio as DOM, RTH-only, limit retest, displacement = 3x5m + flow, pass rules confirmed; M10-M12 re-planned
+- 2026-12-01 M10 done: MMM on 15m swings + aggressor-ratio flow, consolidation range, session 4H target (292 tests); M11 built 730e0ff, in review
