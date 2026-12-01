@@ -303,7 +303,7 @@ Lead from M15 (exploratory, seen data 2026-05-27 → 11-27): when a 5m close had
 | Instrument / account | MES, $3,000 start |
 | Swings | 15m candles from the day's RTH trades; swing high/low = 2 candles each side (§2.1); only confirmed swings (all 5 candles closed) count |
 | Trigger (long) | the first 5m close above the most recent confirmed 15m swing high; each swing triggers at most once. Short = mirror |
-| When | the trigger close is inside a kill zone (9:30–11:00, 13:30–15:30 ET) |
+| When | the trigger candle's END time is inside a kill zone (9:30–11:00, 13:30–15:30 ET, start inclusive, end exclusive): the 13:25–13:30 candle counts, the 10:55–11:00 and 15:25–15:30 candles don't (same convention as §10) |
 | Entry | market, on the print after the trigger close |
 | Stop | S = max(distance to 2 ticks beyond the most recent confirmed 15m swing on the other side, 0.5 × ATR(15m, 14)) |
 | Target | 1R (entry ± S) |
@@ -317,3 +317,12 @@ Break-even win rate at 1:1 after costs ≈ 54–55% (costs ≈ 8–10% of R on a
 1. Sanity run on 2026-05-27 → 11-27 (seen data; only checks the code reproduces roughly the 61% lead; not evidence).
 2. ONE run on data bought after this lock and never looked at (2025-06 → 2026-05). Pass = §7 rules (never blown, expectancy > 0 after costs, profit factor ≥ 1.3, ≥ 30 trades) AND win rate ≥ 55%. No changes after seeing it.
 3. If it passes: paper-forward on December 2026+ data.
+
+### 11b. Structure flip v2: overnight and prior-day context (locked 2026-12-02, before the unseen run)
+Identical to §11 except where the 15m candles come from:
+- Before 09:30 ET each day, the 15m series is seeded with 15m candles built from ES 1-minute bars (ohlcv-1m, ES.v.0) covering the previous trading day's 09:30 → today's 09:30 ET (prior RTH + overnight Globex). Only 1-minute bars that have fully closed before 09:30 are used; the 17:00–18:00 halt is simply a gap.
+- From 09:30 the series continues with 15m candles built from RTH trades, as in v1.
+- Swings (confirmed only) and ATR(15m, 14) use the combined series, so both exist at the open.
+- A swing whose first 5m close beyond it happened before 09:30 is already spent (5m closes before 09:30 are judged from the 1-minute bars only to mark swings spent, never to trade).
+- Everything else (trigger, kill zones, stop, 1R target, $150 size, limits) is §11.
+Test protocol: v1 and v2 each run ONCE on the unseen 2025-11-24 → 2026-05-26 data; pass rules as §11.

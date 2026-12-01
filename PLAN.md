@@ -82,9 +82,10 @@ Last updated: 2026-12-01
 - [x] T15.3 One run on 2026-05-27 → 11-27 once the user says go
 
 ### M16: Structure flip model — done when: STRATEGY §11 model built + reviewed; sanity run on seen data; one locked run on newly bought unseen data (2025-06 → 2026-05) — [in progress]
-- [ ] T16.1 flip.py strategy + models/flip.toml per §11 — files: src/levels_bot/flip.py, engine.py, config.py, config.default.toml, models/flip.toml, tests
-- [ ] T16.2 Buy unseen data (user OK on cost: ~$120 RTH trades 2025-06→2026-05 + $0.39 1H bars) — lead
-- [ ] T16.3 Sanity run (seen) → one locked run (unseen); report
+- [x] T16.1 flip.py (fc7d739, reviewed clean; kill zone = trigger candle end time) strategy + models/flip.toml per §11 — files: src/levels_bot/flip.py, engine.py, config.py, config.default.toml, models/flip.toml, tests
+- [x] T16.2 Bought (user OK): RTH trades 2025-11-24→2026-05-26 $58.65, 1H bars 28e1b067 (Sep 2025→Nov 2026), 1m bars Nov 2025→Nov 2026 $1.39. Was: Buy unseen data (user OK on cost: ~$120 RTH trades 2025-06→2026-05 + $0.39 1H bars) — lead
+- [ ] T16.1b v2 per §11b (seed 15m swings/ATR from 1m bars) + review test gaps (two swings, newer lower; close beyond while right-hand 15m open; kill-zone end-time test) — files: flip.py, data loading for 1m bars, models/flip_v2.toml, tests
+- [ ] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
