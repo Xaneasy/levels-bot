@@ -2,8 +2,8 @@
 
 ## Status
 Mode: interactive
-Phase: build
-Current milestone: M15 — Separate models + confidence model
+Phase: scope
+Current milestone: none — confidence model tested; next step is the user's call
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -75,11 +75,11 @@ Last updated: 2026-12-01
 - [x] T14.1 Remove flip; add prior-day levels, bounce/break side option, next-level target; sweep strategy; `grid --strategy barebone` = exactly these 5 — files: keylevel.py, sweep.py (new), engine.py, config.py, config.default.toml, grid.py, __init__.py, tests, STRATEGY.md
 - [x] T14.2 Run once on 07-28 → 11-27; per-trade analysis per model
 
-### M15: Separate models + confidence model — done when: every model is its own preset file with its own output folder; confidence model (STRATEGY §10, locked) built, tested, reviewed, ready to run — [in progress]
+### M15: Separate models + confidence model — done when: every model is its own preset file with its own output folder; confidence model (STRATEGY §10, locked) built, tested, reviewed, ready to run — [done: model doesn't predict]
 - [x] T15.1 Model presets: models/<name>.toml for bounce, break, bounce_trend, break_trend, sweep, mmm, keylevel, confidence; `levels-bot run --model <name> --start --end` writes out/models/<name>/<start>_<end>/ (trades.csv, journal.jsonl, summary.txt), porting out/analysis/model_trades.py into src — files: models/*.toml, src/levels_bot/analysis.py, __init__.py, tests
 - [x] T15.2 Confidence strategy per §10; engine accepts a per-trade $ risk from the strategy — files: confidence.py, engine.py, config.py, config.default.toml, tests
 - [x] T15.3a Reviewed (2 rounds: sizing slippage, noblow balance) — 0f29aa3
-- [ ] T15.3 One run on 2026-05-27 → 11-27 once the user says go
+- [x] T15.3 One run on 2026-05-27 → 11-27 once the user says go
 
 ## Checkpoints
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -133,3 +133,4 @@ Last updated: 2026-12-01
 - 2026-12-01 M14: 5 locked barebone models run once 07-28→11-27 (out/analysis/barebone/): all lose. bounce 17 tr -$2,603; break 11 -$688; bounce_trend 10 -$866; break_trend 6 -$801; sweep 35 tr 71% win -$382 (reward:risk 0.19). Lead found after the fact (not locked): sweep with day move 15 tr 93% win +$424
 - 2026-12-01 Barebone 5 run on all 6 months, trades + journals saved in out/trades/ (normal account and _noblow). No blow-up stop: bounce 51 tr +$99 (PF 1.01, one $1,629 trade); break 17 -$702; bounce_trend 18 -$423; break_trend 11 -$430; sweep 58 tr 69% win -$1,869. Sweep with day move 19/20 won +$652 (both windows). All models: better entry within 30 min on every trade; winners keep 16-39% of the move
 - 2026-12-01 M15 built + reviewed: models/*.toml + `levels-bot run`, confidence model §10 (448 tests). Ready to run on user's go
+- 2026-12-01 M15 run (05-27→11-27, out/models/confidence/): 10,496 evaluations, p max 0.59, 1 fire (0 contracts), 0 trades. Calibration over all evaluations (+1S before -1S): ~50% in every p bucket, corr -0.01. Per factor (exploratory, seen data): flip +0.5 → 61% (n=511), flip -1 → 45%; bias/prem/flow slightly contrarian (flow against → 57%); sweep, room ~0; pd never scored (displacement-with-flip only 3 times)
