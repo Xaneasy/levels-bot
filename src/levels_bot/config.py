@@ -16,18 +16,6 @@ class Instrument:
 
 
 @dataclass(frozen=True, slots=True)
-class DeltaCfg:
-    window_s: float
-    influx_pct: float
-    min_volume: int
-
-
-@dataclass(frozen=True, slots=True)
-class SwingCfg:
-    min_move_ticks: int
-
-
-@dataclass(frozen=True, slots=True)
 class RiskCfg:
     max_loss_per_trade: float
     max_daily_loss: float
@@ -35,30 +23,12 @@ class RiskCfg:
 
 
 @dataclass(frozen=True, slots=True)
-class StrategyCfg:
-    reentry: str
-    target: str
-    stop: str
-    median: str
-
-
-_CHOICES = {"reentry": ("allow", "dead_day"), "target": ("nearest", "past_band", "r2", "r3"),
-            "stop": ("fixed", "structure", "ratio2", "ratio3"),
-            "median": ("mid", "vwap", "poc")}
-
-
-@dataclass(frozen=True, slots=True)
 class Config:
     symbol: str
     slippage_ticks: int
-    at_level_ticks: int
-    stop_ticks: int
     min_stop_ticks: int
     flatten: time
-    delta: DeltaCfg
-    swing: SwingCfg
     risk: RiskCfg
-    strategy: StrategyCfg
     instruments: dict[str, Instrument]
 
     @property
@@ -66,7 +36,7 @@ class Config:
         return self.instruments[self.symbol]
 
 
-_SECTIONS = {"delta": DeltaCfg, "swing": SwingCfg, "risk": RiskCfg, "strategy": StrategyCfg}
+_SECTIONS = {"risk": RiskCfg}
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -94,9 +64,6 @@ def load_config(path: str | Path | None = None, overrides: dict | None = None) -
         if not isinstance(data.get(name), dict):
             raise ValueError(f"config section [{name}] must be a table")
         data[name] = _make(cls, data[name], name)
-    for key, allowed in _CHOICES.items():
-        if getattr(data["strategy"], key) not in allowed:
-            raise ValueError(f"strategy.{key} must be one of {list(allowed)}, got {getattr(data['strategy'], key)!r}")
     data["flatten"] = time.fromisoformat(data["flatten"])
     cfg = _make(Config, {**data, "instruments": insts}, "top level")
     if cfg.symbol not in insts:

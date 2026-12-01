@@ -1,18 +1,8 @@
 # Defaults for levels-bot. A user file overrides these key by key (see config.load_config).
 symbol = "ES"
 slippage_ticks = 1   # read by the broker
-at_level_ticks = 2   # "at a level" = within this many ticks
-stop_ticks = 4       # stop this far past the entry level (structure: past the next level beyond it)
 min_stop_ticks = 4   # skip signals whose stop is closer than this to the entry price
 flatten = "15:55"    # ET; close everything and stop entering for the day
-
-[delta]
-window_s = 30
-influx_pct = 0.70    # fraction of window volume on one side
-min_volume = 100
-
-[swing]
-min_move_ticks = 50
 
 [risk]
 max_loss_per_trade = 500
@@ -39,8 +29,3 @@ tick_size = 0.25
 point_value = 2
 commission_per_side = 0.75
 
-[strategy]
-reentry = "allow"    # allow | dead_day: a level that stopped us out can't be an entry again that day
-target = "nearest"   # nearest | past_band | r2 | r3: nearest level ahead, first level beyond the at-level band, or 2R/3R
-stop = "fixed"       # fixed | structure | ratio2 | ratio3: stop_ticks past the entry level, past the next level beyond it, or 1/2 or 1/3 of the distance to the nearest target
-median = "mid"       # mid | vwap | poc: which prior-RTH middle level to emit (RTH_mid / RTH_vwap / RTH_poc)

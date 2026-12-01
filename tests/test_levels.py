@@ -45,10 +45,3 @@ def test_rth_levels():
     assert rth_levels({1.0: 1, 3.0: 1})["RTH_mid"] == pytest.approx(2.0)
     assert rth_levels({}) == {}
 
-
-def test_rth_vwap_and_poc():
-    # hand-built session: 10 @ 100, 30 @ 101, 10 @ 104 -> vwap 101.4, poc 101
-    vol = {100.0: 10, 101.0: 30, 104.0: 10}
-    assert rth_levels(vol, "vwap") == {"RTH_high": 104.0, "RTH_low": 100.0, "RTH_vwap": pytest.approx(101.4)}
-    assert rth_levels(vol, "poc")["RTH_poc"] == 101.0
-    assert rth_levels({102.0: 5, 100.0: 5}, "poc")["RTH_poc"] == 100.0  # tie -> lower price

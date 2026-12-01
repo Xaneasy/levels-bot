@@ -1,6 +1,6 @@
 # levels-bot
 
-A rule-based CME futures (ES/NQ) bot. It marks key price levels, reads trade delta (order flow) and runs a trader's entry checklist. The same engine drives a backtester and a replay paper trader. Paper only, no real money.
+A rule-based CME futures (ES/NQ) bot. It marks key price levels and runs a trader's entry checklist. The same engine drives a backtester and a replay paper trader. Paper only, no real money. The v1 strategy (level + delta influx) was removed after it failed testing; the v2 strategy is being rebuilt (see PLAN.md).
 
 ## Setup
 ```sh

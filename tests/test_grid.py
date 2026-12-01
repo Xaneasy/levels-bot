@@ -23,11 +23,12 @@ def make_day(path, d, iid, prices=(5000.0, 5001.0, 5000.5)):
     return path
 
 
-def test_grid_is_594_unique_combos_with_identical_columns():
-    flat = {tuple(sorted(grid._flat(g).items())) for g in grid.GRID}
-    assert len(grid.GRID) == len(flat) == 594
-    assert len({frozenset(grid._flat(g)) for g in grid.GRID}) == 1
-    assert grid.GRID[0]["delta"] == {"window_s": 5, "influx_pct": 0.60}
+def test_grid_without_axes_is_one_default_combo():
+    assert grid.GRID == [{}]
+
+
+# Hand-built combos for the runner tests: same keys in each, so results.csv columns match.
+COMBOS = [{"min_stop_ticks": t, "risk": {"max_trades_per_day": 5}} for t in (2, 3, 4)]
 
 
 class FakeEngine:
@@ -85,8 +86,8 @@ def test_in_out_of_sample_split(tmp_path, monkeypatch):
     monkeypatch.setattr(grid, "Engine", E)
     d1, d2 = date(2024, 1, 3), date(2024, 1, 4)
     days = [(d, make_day(tmp_path / f"{d}.npz", d, 7), 7) for d in (date(2024, 1, 2), d1, d2)]
-    row = grid.run_combo({"stop_ticks": 4}, days, None, d2)
-    assert row["stop_ticks"] == 4
+    row = grid.run_combo({"min_stop_ticks": 4}, days, None, d2)
+    assert row["min_stop_ticks"] == 4
     assert (row["is_count"], row["oos_count"]) == (1, 1)  # d0 is warm-up; d1 in-sample, d2 >= split
     assert row["oos_avg_ticks"] == pytest.approx(4.0)
 
@@ -94,11 +95,11 @@ def test_in_out_of_sample_split(tmp_path, monkeypatch):
 def test_end_to_end_two_combos(tmp_path):
     days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
     out = tmp_path / "out"
-    n = grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=2)
+    n = grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:2])
     assert n == 2
     rows = list(csv.DictReader(open(out / "results.csv")))
     assert len(rows) == 2
-    assert {"delta.window_s", "strategy.median", "is_count", "oos_count", "is_avg_ticks", "oos_net_pnl"} <= set(rows[0])
+    assert {"min_stop_ticks", "risk.max_trades_per_day", "is_count", "oos_count", "is_avg_ticks", "oos_net_pnl"} <= set(rows[0])
 
 
 def test_day_trades_roundtrip(tmp_path):
@@ -122,12 +123,12 @@ def test_prep_day_matches_historical_feed_on_real_fixture(tmp_path):
 def test_rerun_resumes_and_drops_a_torn_row(tmp_path):
     days = [(date(2024, 1, 2 + i), make_day(tmp_path / f"{i}.npz", date(2024, 1, 2 + i), 7), 7) for i in range(3)]
     out = tmp_path / "out"
-    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=2) == 2
+    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, combos=COMBOS[:2]) == 2
     with open(out / "results.csv", "a") as f:
-        f.write("5,0.6,2")  # a crash mid-write leaves a partial line
-    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, limit=3) == 1  # only the new combo runs
+        f.write("5,2")  # a crash mid-write leaves a partial line
+    assert grid.run_grid(days, None, date(2024, 1, 4), out, workers=1, combos=COMBOS) == 1  # only the new combo runs
     rows = list(csv.DictReader(open(out / "results.csv")))
-    assert len(rows) == 3 and len({grid._key({k: r[k] for k in ("delta.window_s", "stop_ticks", "strategy.median")}) for r in rows}) == 3
+    assert len(rows) == 3 and len({grid._key({k: r[k] for k in ("min_stop_ticks", "risk.max_trades_per_day")}) for r in rows}) == 3
 
 
 def test_resume_refuses_results_from_a_different_grid(tmp_path):

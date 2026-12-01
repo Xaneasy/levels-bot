@@ -3,8 +3,8 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M6 — 6-month strategy grid (M5 T5.2–T5.4 folded in after)
-Branch: feat/engine
+Current milestone: M7 — strategy v2 (scoping)
+Branch: feat/strategy-v2
 Last updated: 2026-11-30
 
 ## Scope
@@ -106,3 +106,4 @@ Defaults (config, trader tunes): influx 70% / 30s / min 100 contracts; at level 
 - 2026-11-30 M6 built (3abf8ab, a86b51c); review: 0 Crit, 1 High (dead_day keyed by name not price) fixed; half-sessions skipped
 - 2026-12-01 Grid 2 (594 combos) scored: 0 pass (best IS PF 1.09, min DD $7,183); top 12 by IS P&L all lose OOS. OOS window spent. Results page: https://claude.ai/artifact/PVmgiuv973SUU2XM94ejC4
 - 2026-12-01 Grid 2 diagnosis (IS days only, 4 combos re-run with trade capture): entries have no directional edge (fwd move 10s–30m ≈ 0 ticks, ~50% up); ~2 ticks slippage + comm per round trip ≈ whole loss on tight stops; ~half of trades at 1H levels. Next: check rules vs trader on real trades
+- 2026-12-01 v1 strategy wiped on feat/strategy-v2: delta/swings/exit modes/[strategy] config removed; engine keeps plumbing + empty `_checklist` hook and `_enter()` (risk, sizing, journal). 114 tests green. Next: scope v2 from the trader's ICT notes (Key Trading Points.md)

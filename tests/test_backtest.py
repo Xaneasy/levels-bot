@@ -8,14 +8,21 @@ import pytest
 from levels_bot import backtest, main
 from levels_bot.types import ListFeed, Trade
 
-from test_engine import at, long_trades
+from levels_bot.engine import Engine
+from test_engine import at, buy, hook
+
+
+@pytest.fixture(autouse=True)
+def strategy(monkeypatch):
+    """backtest() builds its own Engine; give it the test strategy (the real one comes in M7)."""
+    monkeypatch.setattr(Engine, "_checklist", hook)
 
 
 def test_backtest_writes_journal_csv_and_summary(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
-    # hand-built: entry at 100.25 near support 100, then price runs through resistance 103
-    trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
+    cfg.write_text("min_stop_ticks = 0\n")
+    # hand-built: long at 100.25 (target 103), then a print through the target
+    trades = [buy(), Trade(at(10, 0, 30), 103.25, 1, "N")]
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades))
     rows = list(csv.DictReader(open(tmp_path / "out" / "trades.csv")))
     assert len(rows) == 1 and rows[0]["reason"] == "target"
@@ -26,10 +33,10 @@ def test_backtest_writes_journal_csv_and_summary(tmp_path):
 
 def test_backtest_writes_csv_when_feed_raises(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\n")
 
     def broken():  # hand-built: one completed trade, then the feed dies
-        yield from long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]
+        yield from [buy(), Trade(at(10, 0, 30), 103.25, 1, "N")]
         raise RuntimeError("feed died")
 
     with pytest.raises(RuntimeError):
@@ -47,8 +54,8 @@ def test_backtest_help(capsys):
 
 def test_replay_paces_listfeed_and_journals(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
-    trades = long_trades() + [Trade(at(10, 0, 30), 103.25, 1, "B")]  # hand-built session, not market data
+    cfg.write_text("min_stop_ticks = 0\n")
+    trades = [buy(), Trade(at(10, 0, 30), 103.25, 1, "N")]  # hand-built session, not market data
     slept = []
     summary = backtest(None, None, cfg, tmp_path / "out", feed=ListFeed(trades), speed=60, sleep=slept.append)
     gaps = [(b.ts_ns - a.ts_ns) / 1e9 / 60 for a, b in zip(trades, trades[1:]) if b.ts_ns > a.ts_ns]
@@ -74,10 +81,10 @@ def test_bad_speed_leaves_previous_output_alone(tmp_path, speed):
 
 def test_ctrl_c_mid_replay_closes_position_and_reports(tmp_path):
     cfg = tmp_path / "c.toml"
-    cfg.write_text("min_stop_ticks = 0\nstop_ticks = 2\n[delta]\nmin_volume = 5\n[swing]\nmin_move_ticks = 8\n")
+    cfg.write_text("min_stop_ticks = 0\n")
 
     def stopped():  # hand-built: enters a long, then the user hits Ctrl-C
-        yield from long_trades()
+        yield from [buy()]
         raise KeyboardInterrupt
 
     assert backtest(None, None, cfg, tmp_path / "out", feed=stopped(), speed=1e9, sleep=lambda s: None)
