@@ -12,12 +12,12 @@ Last updated: 2026-12-01
 - Must have:
   - Candles built from trades (1m/5m/15m) plus the cached 1H bars; swings, BOS/CHoCH-MSS, displacement, FVG, OB with mitigation/invalidation
   - Daily bias: 5-point score (weekly structure, weekly premium/discount, daily order flow, draw on liquidity, prior-day close); |score| 4-5 full risk, 2-3 half risk, 0-1 no trade
-  - MMM setup: Phase 1 range (overnight 18:00-09:30 from 1H bars, or a recent 1H consolidation), Phase 2 sweep, Phase 3 MSS with displacement, Phase 4 limit entry at FVG CE or OB CE, stop beyond the sweep extreme, Phase 5 target; skip if reward:risk < 2:1
+  - MMM setup: Phase 1 range (overnight 18:00-09:00 from 1H bars, or a recent 1H consolidation), Phase 2 sweep, Phase 3 MSS with displacement, Phase 4 limit entry at FVG CE or OB CE, stop beyond the sweep extreme, Phase 5 target; skip if reward:risk < 2:1
   - Limit-order entries in SimBroker (fill only when traded through; cancel on window end or invalidation)
   - Account model: $3,000 start, $400 risk per trade, trading stops when the balance can't cover a trade (reported as a blow-up)
   - Grid of ~32 combos; journal records every phase that fired
 - Out of scope (v2.0): SMT divergence (needs NQ), Silver Bullet, breaker/mitigation-block setups, OTE fib entries, news calendar, London/Asia trading, live feed
-- Defaults (lead's call, change if wrong): instrument MES (ES prices, $5/pt, $0.75/side) since one ES contract caps a $400 stop at ~7 pts; swing = fractal (higher high than the bar on each side) on the setup timeframe; displacement = 3+ same-direction candles, body >= 70% of range, leaves an FVG; kill zones for entries 9:30-11:00 and 13:30-15:30 ET; max daily loss $800, max 2 trades/day; slippage 1 tick, flat 15:55
+- Defaults (lead's call, change if wrong): instrument MES (ES prices, $5/pt, $0.75/side) since one ES contract caps a $400 stop at ~7 pts; swing = higher high/lower low than the 2 candles on each side (5m); displacement = 3+ same-direction candles, body >= 70% of range, leaves an FVG; kill zones for entries 9:30-11:00 and 13:30-15:30 ET; max daily loss $800, max 2 trades/day; slippage 1 tick, flat 15:55
 - Data: cached ES RTH trades 2026-05-27 -> 11-27 + ES.FUT 1H bars ($0 new spend). Shortcut: overnight range from 1H bars ends at 09:00 (09:00-09:30 not in it)
 - Holdout (user 2026-12-01): tune on is_* (05-27 -> 09-26); finalists checked once on oos_* (09-27 -> 11-27); final yes/no on Dec 2026+ data
 - Pass rules (to confirm before the grid runs): never blows up; expectancy > $0 after costs; profit factor >= 1.3; flag < 30 in-sample trades as small sample

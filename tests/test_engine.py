@@ -326,3 +326,12 @@ def test_prior_cache_shared_between_engines(monkeypatch):
         eng._levels(Trade(at(10, 1), 100.0, 1, "N"), eng._day)
         assert eng._prior["1H_high"] == 110.0
     assert len(calls) == 1
+
+
+def test_context_cannot_overwrite_core_journal_fields():
+    class Clash(Engine):
+        def _checklist(self, trade, day):
+            self._enter(trade, "long", trade.price - 1, trade.price + 3, price=1.0, qty=99, level="x")
+    _, b, j = start([buy()], cls=Clash)
+    assert j.of("signal")[0]["price"] == 100.25 and j.of("entry")[0]["qty"] == b.orders[0].qty != 99
+    assert j.of("entry")[0]["level"] == "x"

@@ -129,8 +129,8 @@ def test_displacement_weak_bodies_vs_baseline():
 
 
 def test_displacement_requires_fvg():
-    # overlapping full bodies: each candle's low is below the C1 high, so no gap
-    cs = BASE + [C(100, 105, 100, 105), C(101, 106, 101, 106), C(102, 107, 102, 107)]
+    # overlapping bodies, and only a 1-tick gap from the base candle (high 100.5) to the second candle (low 100.75)
+    cs = BASE + [C(100, 105, 100, 105), C(101, 106, 100.75, 106), C(102, 107, 102, 107)]
     assert displacement(cs, 22, "long") is None
 
 
@@ -171,3 +171,12 @@ def test_real_swings_beat_their_neighbours():
             assert all(s.price > c.high for c in near) and s.price == candles[s.index].high
         else:
             assert all(s.price < c.low for c in near) and s.price == candles[s.index].low
+
+
+def test_displacement_fvg_may_start_at_candle_before_run():
+    # textbook case (review M7): the gap runs from the OB candle's high to the second run candle's low
+    cs = flat(100.0, 20) + [C(101, 101, 99.25, 99.25), up(99.25, 103.75),
+                            C(103.75, 105.75, 103.2, 105.75), C(105.75, 109.9, 104, 109.9)]
+    assert fvg_at(cs, 22, "long") is not None and fvg_at(cs, 23, "long") is None
+    assert displacement(cs, 23, "long") == (21, 23)
+    assert order_block(cs, 21, "long").high == 101

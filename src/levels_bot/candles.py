@@ -21,9 +21,10 @@ class CandleBuilder:
     """Feed trades in time order; `update` returns the candle a trade just closed, if any."""
 
     def __init__(self, minutes: int) -> None:
-        if minutes <= 0:
-            raise ValueError(f"minutes must be > 0, got {minutes}")
-        # ET offsets are whole hours, so UTC epoch alignment equals ET clock alignment for 1/5/15 min.
+        if minutes <= 0 or 60 % minutes:
+            raise ValueError(f"minutes must divide 60 (1, 5, 15, 60...), got {minutes}")
+        # ET offsets are whole hours, so UTC epoch alignment equals ET clock alignment when minutes divides 60.
+        # 4H/daily bins start at 18:00 ET: use bars.resample for those.
         self._width = minutes * NS_PER_MIN
         self._cur: list | None = None  # [start, open, high, low, close, volume]
 

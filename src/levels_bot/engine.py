@@ -115,8 +115,9 @@ class Engine:
             if qty == 0:
                 reason = "risk_too_wide"
 
-        event = {"type": "signal", "ts_ns": trade.ts_ns, "price": px, "side": side, "stop": stop,
-                 "target": target, "qty": qty, **context, "taken": reason is None, "reason": reason}
+        # context first, so a strategy key named like a core field can't overwrite it
+        event = {**context, "type": "signal", "ts_ns": trade.ts_ns, "price": px, "side": side, "stop": stop,
+                 "target": target, "qty": qty, "taken": reason is None, "reason": reason}
         if reason is not None:
             # don't repeat the same skipped signal, but a new reason is news
             key = (side, stop, target, reason)
@@ -128,8 +129,8 @@ class Engine:
         self.journal.record(event)
         fill = self.broker.submit(Order(side, qty, stop, target), trade)
         self.trades_today += 1
-        self.journal.record({"type": "entry", "ts_ns": trade.ts_ns, "side": side, "qty": qty,
-                             "price": fill, "stop": stop, "target": target, **context})
+        self.journal.record({**context, "type": "entry", "ts_ns": trade.ts_ns, "side": side, "qty": qty,
+                             "price": fill, "stop": stop, "target": target})
         return True
 
 

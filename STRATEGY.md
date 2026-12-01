@@ -40,7 +40,7 @@ Trades are only cached for regular hours (9:30–16:00 ET), so entries happen on
 All three must hold, on 5m candles:
 1. 3 or more candles in a row in the same direction (close > open for up). [doc]
 2. Each candle's body is at least **70%** of its high–low range. [doc]
-3. The run leaves at least one fair value gap (2.4). [doc]
+3. The run leaves at least one fair value gap (2.4). [doc] The gap's first candle (C1) may be the candle just before the run, as in the classic order block → displacement picture.
 
 Plus one **[lead]** rule for "bodies significantly larger than recent candles": the average body of the run is at least **1.5×** the average body of the 20 candles before it.
 

@@ -104,13 +104,17 @@ def displacement(
     body = lambda c: abs(c.close - c.open)  # noqa: E731
     if sum(map(body, candles[start : end + 1])) / (end - start + 1) < body_mult * sum(map(body, prior)) / len(prior):
         return None
-    if not any(fvg_at(candles, k, side, min_ticks, tick) for k in range(start + 2, end + 1)):
+    # C1 may be the candle just before the run: the textbook gap is OB candle -> second run candle.
+    if not any(fvg_at(candles, k, side, min_ticks, tick) for k in range(max(start + 1, 2), end + 1)):
         return None
     return start, end
 
 
 def order_block(candles, disp_start: int, side: str) -> Zone | None:
-    """Last opposite-colour candle before the displacement start (down candle for long)."""
+    """Last opposite-colour candle before the displacement start (down candle for long).
+
+    The search has no floor, so pass only the session's candles or it can return yesterday's candle.
+    """
     _check_side(side)
     for j in range(disp_start - 1, -1, -1):
         c = candles[j]

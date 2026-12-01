@@ -15,7 +15,7 @@ def tr(minute, price, size=1, side="B"):  # hand-built, not market data
 
 
 def test_bad_minutes_rejected():
-    for m in (0, -5):
+    for m in (0, -5, 7, 240):  # 240: 4H bins must start at 18:00 ET, which epoch alignment can't do
         with pytest.raises(ValueError):
             CandleBuilder(m)
 
