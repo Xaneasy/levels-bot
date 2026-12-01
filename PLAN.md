@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M16 — Structure flip model
+Current milestone: M16 — Structure flip model: built + reviewed, waiting on data for the one-shot unseen run
 Branch: feat/strategy-v2
 Last updated: 2026-12-01
 
@@ -84,7 +84,7 @@ Last updated: 2026-12-01
 ### M16: Structure flip model — done when: STRATEGY §11 model built + reviewed; sanity run on seen data; one locked run on newly bought unseen data (2025-06 → 2026-05) — [in progress]
 - [x] T16.1 flip.py (fc7d739, reviewed clean; kill zone = trigger candle end time) strategy + models/flip.toml per §11 — files: src/levels_bot/flip.py, engine.py, config.py, config.default.toml, models/flip.toml, tests
 - [x] T16.2 Bought (user OK): RTH trades 2025-11-24→2026-05-26 $58.65, 1H bars 28e1b067 (Sep 2025→Nov 2026), 1m bars Nov 2025→Nov 2026 $1.39. Was: Buy unseen data (user OK on cost: ~$120 RTH trades 2025-06→2026-05 + $0.39 1H bars) — lead
-- [ ] T16.1b v2 per §11b (seed 15m swings/ATR from 1m bars) + review test gaps (two swings, newer lower; close beyond while right-hand 15m open; kill-zone end-time test) — files: flip.py, data loading for 1m bars, models/flip_v2.toml, tests
+- [x] T16.1b v2 per §11b (3918d3e; review fixes 7aa3fe2, re-review clean) (seed 15m swings/ATR from 1m bars) + review test gaps (two swings, newer lower; close beyond while right-hand 15m open; kill-zone end-time test) — files: flip.py, data loading for 1m bars, models/flip_v2.toml, tests
 - [ ] T16.3 Sanity run (v1 done: 54 tr, 48% win, 39/54 flattened at 15:55, +$164) (seen) → one locked run (unseen); report
 
 ## Checkpoints
@@ -140,3 +140,4 @@ Last updated: 2026-12-01
 - 2026-12-01 Barebone 5 run on all 6 months, trades + journals saved in out/trades/ (normal account and _noblow). No blow-up stop: bounce 51 tr +$99 (PF 1.01, one $1,629 trade); break 17 -$702; bounce_trend 18 -$423; break_trend 11 -$430; sweep 58 tr 69% win -$1,869. Sweep with day move 19/20 won +$652 (both windows). All models: better entry within 30 min on every trade; winners keep 16-39% of the move
 - 2026-12-01 M15 built + reviewed: models/*.toml + `levels-bot run`, confidence model §10 (448 tests). Ready to run on user's go
 - 2026-12-01 M15 run (05-27→11-27, out/models/confidence/): 10,496 evaluations, p max 0.59, 1 fire (0 contracts), 0 trades. Calibration over all evaluations (+1S before -1S): ~50% in every p bucket, corr -0.01. Per factor (exploratory, seen data): flip +0.5 → 61% (n=511), flip -1 → 45%; bias/prem/flow slightly contrarian (flow against → 57%); sweep, room ~0; pd never scored (displacement-with-flip only 3 times)
+- 2026-12-02 M16: flip v1 (§11) + v2 (§11b overnight seed) built and reviewed (497 tests). Bought unseen RTH trades 2025-11-24→2026-05-26 ($58.65, downloading slowly) and 1H bars 28e1b067. 1m bars ($1.39) failed twice (connection broken): retry after trades finish; check Databento usage for partial billing first
