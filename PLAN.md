@@ -121,7 +121,7 @@ Last updated: 2026-12-02
 - [x] Round 8: grids/exits_r8.toml (late 14:00/14:15/14:45) → out/exits/r8; held check grids/exits_r7_held.toml → out/exits/r7_held
 - Round 8 + held result: late_trail plateau on train (14:00 6083, 14:15 5760, 14:30 5938, 14:45 5738) but HELD tp3.0_f95_late1430 +$2003 vs +$2200 without → train-only gain, NOT adopted. Recommendation stays tp3.0_f95
 - Skip study (all days, tp3.0_f95): blend took 105, skipped 63 risk_too_wide (C passed, 1 MES > $150); robust 58/29; focus 47/31
-- [ ] Risk research: grids/exits_risk.toml, temp model copies max_loss 200/300 (not committed; test pins model list) → out/exits/risk, train
+- [x] Risk research: grids/exits_risk.toml, temp model copies max_loss 200/300 (not committed; test pins model list) → out/exits/risk, train — in R (net/risk): blend 13.3R@150 → 14.2R@200 → 10.0R@300; robust 7.7 → 6.5 → 5.5; focus 14.2 → 15.3 → 16.5. PF falls on all (blend 1.76→1.66→1.36), DD at $300 up to $1859 on a $3k account. Not adopted; risk size is the user's call
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
