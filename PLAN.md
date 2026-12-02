@@ -116,7 +116,9 @@ Last updated: 2026-12-02
 - [x] Stability: grids/exits_stability.toml (v3, tp3.0_f95, tp2.75_fb3.75, tp2.0_hi4.0) --window all --keep → out/exits/stability, month-by-month
 - Stability result (all 251 days): tp3.0_f95 total +$7485 vs v3 +$3689 (blend 3405/2147, robust 1890/742, focus 2190/800); beats v3 in most months, losing months equal or fewer. tp2.75_fb3.75 +$6918, tp2.0_hi4.0 +$6638
 - [x] late_trail built 258af5a (620 tests)
-- [ ] Round 7: grids/exits_r7.toml (2 finalists × late_trail off/13:30/14:30/15:00/15:30) → out/exits/r7
+- [x] Round 7: grids/exits_r7.toml (2 finalists × late_trail off/13:30/14:30/15:00/15:30) → out/exits/r7
+- Round 7 result (train): late_trail 14:30 best on both: tp3.0_f95_late1430 +$5938 (blend 2284 PF1.92 dd370 / robust 1487 PF2.26 dd283 / focus 2167 PF3.46) vs +$5284 off; 13:30 5459, 15:00 5304, 15:30 5244. DD down on all
+- [ ] Round 8: grids/exits_r8.toml (late 14:00/14:15/14:45) → out/exits/r8; held check grids/exits_r7_held.toml → out/exits/r7_held
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 

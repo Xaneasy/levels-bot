@@ -1,0 +1,42 @@
+# §15 round 8: late_trail timing around 14:30 on tp3.0_f95 (smoothness)
+[[combo]]
+name = "tp3.0_f95_late1400"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+late_trail = "14:00"
+
+[[combo]]
+name = "tp3.0_f95_late1415"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+late_trail = "14:15"
+
+[[combo]]
+name = "tp3.0_f95_late1445"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+late_trail = "14:45"
