@@ -14,7 +14,7 @@ from levels_bot.types import Order, Trade
 from levels_bot.v3 import V3, c_rel, ladder_fp, ladder_target, partial_plan
 
 from test_engine import FakeJournal
-from test_flip import SEED, bars_1m, open_prints
+from test_flip import DAY, SEED, bars_1m, open_prints, ts
 from test_v3 import T0, cfg, mk, pr
 
 
@@ -405,3 +405,27 @@ def test_late_trail_starts_at_its_time_ignores_older_swings_and_works_before_any
 def test_bad_late_trail_is_rejected():
     with pytest.raises(ValueError, match="late_trail"):
         cfg(late_trail="3pm")
+
+
+def test_late_trail_plan_time_is_hh_mm_et_on_the_signal_date():
+    e, j, _ = run_ladder([pr(6, 125)], late_trail="14:30")
+    assert j.of("entry")
+    want = ts(DAY, 14, 30)
+    assert e.strat._live["late_ns"] == want.value
+    e, _, _ = run_ladder([pr(6, 125)])
+    assert e.strat._live["late_ns"] is None  # late_trail "off"
+
+
+def test_manage_takes_the_tighter_of_ladder_and_late_trail_and_labels_late_only_when_strictly_tighter():
+    def run(late_stop):
+        m = ladder(trail="swing5", late_trail="15:00")
+        m._live["late_ns"] = T0
+        m._ladder_trail = lambda t, p: 101.5
+        m._late_trail = lambda t, p: late_stop
+        m.move_reason = None
+        return m.manage(pr(1, 110.0), Order("long", 1, 96.0, 120.0)), m.move_reason
+
+    assert run(102.0) == (102.0, "late")  # late tighter
+    assert run(101.0) == (101.5, None)  # ladder tighter: its own reason is untouched by manage
+    assert run(101.5) == (101.5, None)  # tie goes to the ladder trail
+    assert run(None) == (101.5, None)
