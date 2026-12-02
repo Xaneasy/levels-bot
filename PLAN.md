@@ -113,7 +113,10 @@ Last updated: 2026-12-02
 - [x] tp_r_hi built 5dab1f0 (min target R scales with C_rel; 617 tests)
 - [x] Round 6: grids/exits_r6.toml (15: tp_r_hi pairs incl. inverse, fb robustness 3.5/4.5, tp 2.75/3.25) → out/exits/r6, 10 workers
 - Round 6 result (train): tp3.0_f95 still top +$5284; tp_r_hi 2→4 +$5063 and inverse 3→2 +$5060 ≈ equal → confidence adds no info to target distance. Plateau below the peak (fb3.5 4985, tp2.75 4905), cliff above (fb4.5 2960, tp3.25 3663). tp_r_hi review High (fallback crossing entry) fixed ff439b6
-- [ ] Stability: grids/exits_stability.toml (v3, tp3.0_f95, tp2.75_fb3.75, tp2.0_hi4.0) --window all --keep → out/exits/stability, month-by-month
+- [x] Stability: grids/exits_stability.toml (v3, tp3.0_f95, tp2.75_fb3.75, tp2.0_hi4.0) --window all --keep → out/exits/stability, month-by-month
+- Stability result (all 251 days): tp3.0_f95 total +$7485 vs v3 +$3689 (blend 3405/2147, robust 1890/742, focus 2190/800); beats v3 in most months, losing months equal or fewer. tp2.75_fb3.75 +$6918, tp2.0_hi4.0 +$6638
+- [x] late_trail built 258af5a (620 tests)
+- [ ] Round 7: grids/exits_r7.toml (2 finalists × late_trail off/13:30/14:30/15:00/15:30) → out/exits/r7
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
