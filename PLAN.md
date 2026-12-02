@@ -126,6 +126,7 @@ Last updated: 2026-12-02
 - Per-factor vs MFE (109 unique trades): all |corr| ≤ 0.17 (k3 −0.17 vs pnl) → no factor predicts run size
 - [x] models/v5_{blend,robust,focus}.toml = v4 entries + tp3.0_f95 exit; held repro via grids/v5_check.toml matches (+$1407.5/+$731/+$61.75). Run with `levels-bot exits --models v5_* --grid grids/v5_check.toml` (backtest/grid CLI refuse ladder mode; `levels-bot run --model v5_*` works)
 - Slippage stress (all days, temp copies): 1/2/3 ticks → blend 3405/3312/3028, robust 1890/1880/1714, focus 2190/2234/2056; PF 1.74-2.28, all pass. Robust to fills
+- Earlier flatten (engine `flatten`, also stops entries; temp copies): 15:00 train 1945/1586/2117 = 5648 vs 5284; HELD 1665 PF2.08/799 PF2.00/279 PF1.40 = +$2742 vs +$2201, DD lower on all (319/433/479 vs 400/560/616), focus passes PF bar. 15:30 train 5414. Generalizes (unlike late_trail). §5 rule → user's call. Smoothness run 14:30/15:15 → out/exits/v5_flat2(_held)
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
