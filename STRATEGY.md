@@ -425,3 +425,5 @@ Training-data evidence (750 runs): weight on h3 overnight range correlates +0.39
 Train-window amendment (before any held-out run): v4_focus at 0.40 took 71 trades (not selective); thresholds tried on TRAIN only: 0.50 → 56 tr PF 1.56, 0.55 → 40 tr PF 1.70, 0.60 → 29 tr PF 2.23; locked 0.60.
 Train results: v4_robust 34 tr +$642 PF 1.55; v4_blend 60 tr +$1,296 PF 1.64; v4_focus (0.60) 29 tr +$1,153 PF 2.23.
 Protocol: one sanity run on the train window; then ONE run each on held-out (2026-07-06 warm-up, 07-07 → 11-25). No changes after. Pass = §12 (never blown, expectancy > 0, PF ≥ 1.3; < 15 trades flagged).
+
+Held-out result (one run each, 2026-07-07 → 11-25, no changes after): v4_blend PASS 44 tr +$851 45% win PF 1.52 (+$511 without its biggest win); v4_robust FAIL 24 tr +$101 PF 1.10; v4_focus FAIL 18 tr −$353 PF 0.59. The most tuned model (focus) failed hardest; the plain average of the top 75 held up.

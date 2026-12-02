@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M20 — 750-run sweep running overnight (scripts/overnight_weights.sh)
+Current milestone: v4 — v4_blend passed held-out; next: user decides (paper-forward Dec 2026+ / structural fixes)
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -164,3 +164,4 @@ Last updated: 2026-12-02
 - 2026-12-02 M17+M18 done: v3.py, 5 presets, BE/trail, retest (554 tests); review High fixed (duplicate target levels)
 - 2026-12-02 M19 v3 year run (seen, exploratory, out/models/v3_*): htf 17 tr PF 1.84 +$486 PASS (small); retest 51 PF 1.18 +$359; premarket 73 PF 1.10 +$282; base 70 PF 1.08 +$214; strict 0 (C max 0.499, so the C>=0.50 target never used). All 5 expectancy > 0. ~37% of gate passes skipped risk_too_wide at $150; ~40% of trades flattened 15:55
 - 2026-12-02 User: weight sweep instead (§13): 150 weight sets, rank on first 60%, top 10% to held-out 40% + all months
+- 2026-12-02 Sweep train done (750). Top-10% analysis: h3 overnight + l3 flow help in all types; h1 bias, k2, k3 hurt; retest best. Final stage stopped by user (7 held-out rows unopened). v4 (§14) held-out: blend PASS 44 tr +$851 PF 1.52; robust 24 tr +$101 PF 1.10; focus 18 tr -$353 PF 0.59
