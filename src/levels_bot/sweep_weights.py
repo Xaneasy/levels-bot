@@ -146,15 +146,15 @@ def top_by_train_net(rows: list[dict], n: int) -> list[dict]:
     return sorted(rows, key=lambda r: (-float(r["net"]), r["name"]))[:n]
 
 
-def _run_jobs(jobs: list, workers: int, bars, bars_1m, on_result) -> None:
+def _run_jobs(jobs: list, workers: int, bars, bars_1m, on_result, work=_work) -> None:
     workers = max(1, min(workers, len(jobs)))
     t0 = time.monotonic()
     if workers == 1:
         _init(bars, bars_1m)
-        results, pool = map(_work, jobs), None
+        results, pool = map(work, jobs), None
     else:
         pool = Pool(workers, _init, (bars, bars_1m))
-        results = pool.imap_unordered(_work, jobs)
+        results = pool.imap_unordered(work, jobs)
     try:
         for n, res in enumerate(results, 1):
             on_result(*res)

@@ -35,7 +35,7 @@ class ClosedTrade:
     entry_price: float  # after slippage
     exit_ts_ns: int
     exit_price: float  # after slippage
-    reason: str  # "stop" | "target" | "flatten"
+    reason: str  # "stop" | "target" | "flatten" | "partial"
     commission: float  # total $, both sides
     pnl: float  # net $ after commission
 
@@ -69,6 +69,10 @@ class Broker(Protocol):
 
     def modify_stop(self, stop: float) -> None:
         """Move the open position's stop (trade management)."""
+        ...
+
+    def partial_close(self, trade: Trade, qty: int) -> ClosedTrade:
+        """Market-close `qty` of the open contracts (reason "partial"); the rest stays open."""
         ...
 
     def flatten(self, trade: Trade) -> ClosedTrade | None:

@@ -64,6 +64,21 @@ class SimBroker:
             raise ValueError("no open position")
         self.position = replace(self.position, stop=stop)
 
+    def partial_close(self, trade: Trade, qty: int) -> ClosedTrade:
+        """Market-close `qty` of the open contracts (slippage, round-trip commission on those contracts); the rest
+        stays open with its stop and target."""
+        o = self.position
+        if o is None or not 0 < qty < o.qty:
+            raise ValueError(f"partial close of {qty} needs an open position with more contracts")
+        sign = 1 if o.side == "long" else -1
+        px = trade.price - sign * self._slip
+        comm = self._comm * 2 * qty
+        ct = ClosedTrade(o.side, qty, self._entry_ts, self._entry_price, trade.ts_ns, px, "partial", comm,
+                         (px - self._entry_price) * sign * qty * self._pv - comm)
+        self.closed.append(ct)
+        self.position = replace(o, qty=o.qty - qty)
+        return ct
+
     def flatten(self, trade: Trade) -> ClosedTrade | None:
         if self.position is None:
             return None

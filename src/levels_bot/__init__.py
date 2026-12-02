@@ -112,6 +112,17 @@ def _sweep_cmd(args) -> int:
     return 0
 
 
+def _exits_cmd(args) -> int:
+    from datetime import date
+
+    from levels_bot.exit_sweep import run_exits
+
+    run_exits([m.strip() for m in args.models.split(",")], args.grid, args.window, args.dataset,
+              [s.strip() for s in args.symbols.split(",")], date.fromisoformat(args.start), date.fromisoformat(args.end),
+              args.bars, args.bars_1m, args.out, args.workers, args.keep, args.fractional_too)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="levels-bot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -160,6 +171,20 @@ def main(argv=None) -> int:
     sw.add_argument("--workers", type=int, default=8)
     sw.add_argument("--top", type=int, default=75, help="final stage: how many of the best train sets to run")
     sw.add_argument("--limit", type=int, help=argparse.SUPPRESS)  # smoke/timing runs: only the first N sets
+    ex = sub.add_parser("exits", help="exit-ladder sweep (STRATEGY.md section 15): models x exit-config combos")
+    ex.add_argument("--models", required=True, help="comma list of models/<name>.toml, e.g. v4_blend,v4_robust,v4_focus")
+    ex.add_argument("--grid", required=True, help="TOML with one [[combo]] table per exit config (name + section 15 keys)")
+    ex.add_argument("--window", choices=("train", "held", "all"), default="train")
+    ex.add_argument("--bars", required=True, help="cached ES.FUT ohlcv-1h .dbn.zst")
+    ex.add_argument("--bars-1m", required=True, help="cached ES ohlcv-1m .dbn.zst")
+    ex.add_argument("--start", default="2025-11-24", help="YYYY-MM-DD")
+    ex.add_argument("--end", default="2026-11-27", help="YYYY-MM-DD, inclusive; at most 2026-11-27")
+    ex.add_argument("--symbols", default="ES.v.0")
+    ex.add_argument("--dataset", default="GLBX.MDP3")
+    ex.add_argument("--out", required=True, help="e.g. out/exits/<run name>")
+    ex.add_argument("--workers", type=int, default=8)
+    ex.add_argument("--keep", action="store_true", help="save trades.csv, journal.jsonl, summary.txt per job")
+    ex.add_argument("--fractional-too", action="store_true", help="also report FRACTIONAL (research) net/PF from the same run")
     b = sub.add_parser("backtest", help="run the engine over a cached trades file and report")
     r = sub.add_parser("replay", help="paper trade a cached session as if live (paced)")
     r.add_argument("--speed", type=float, default=1.0, help="replay speed multiple (60 = 1 min/sec)")
@@ -178,9 +203,10 @@ def main(argv=None) -> int:
             return 1
         return 0
 
-    if args.cmd in ("fetch-rth", "grid", "run", "sweep"):
+    if args.cmd in ("fetch-rth", "grid", "run", "sweep", "exits"):
         try:
-            return _run_cmd(args) if args.cmd == "run" else _sweep_cmd(args) if args.cmd == "sweep" else _rth_cmd(args)
+            return (_run_cmd(args) if args.cmd == "run" else _sweep_cmd(args) if args.cmd == "sweep"
+                    else _exits_cmd(args) if args.cmd == "exits" else _rth_cmd(args))
         except Exception as e:  # CLI boundary: show a message, not a traceback
             print(f"error: {e}", file=sys.stderr)
             return 1

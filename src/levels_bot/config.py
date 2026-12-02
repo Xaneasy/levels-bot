@@ -83,6 +83,18 @@ class StrategyCfg:
     v3_entry: str  # market | retest
     v3_htf: bool  # extra gate: bias score x d >= 2 and pre-market move h2 >= 0
     v3_fw: list  # v3 sweep (section 13): 9 factor weights h1..k3, normalised to sum 1; [] = use the layer weights v3_w
+    exit_mode: str  # section 15: v3 (section 12 management) | ladder
+    tp_mode: str  # c50 | tiers
+    tp_min_r: float
+    tp_fallback_r: float
+    f_lo: float
+    f_hi: float
+    p_lo: float
+    p_hi: float
+    lock: float
+    trail: str  # none | level | swing15 | swing5
+    trail_buf: int  # ticks
+    fractional: bool  # research only
 
     def __post_init__(self) -> None:
         if not (self.flow_min == 0 or self.flow_min >= 1.0):
@@ -92,7 +104,8 @@ class StrategyCfg:
                          ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip", "v3")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight")),
-                         ("v3_entry", ("market", "retest"))):
+                         ("v3_entry", ("market", "retest")), ("exit_mode", ("v3", "ladder")), ("tp_mode", ("c50", "tiers")),
+                         ("trail", ("none", "level", "swing15", "swing5"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
         if not 0 < self.p_min < 1:
@@ -116,6 +129,22 @@ class StrategyCfg:
             raise ValueError(f"strategy.v3_c_min must be a number in [-1, 1], got {self.v3_c_min!r}")
         if not isinstance(self.v3_htf, bool):
             raise ValueError(f"strategy.v3_htf must be true or false, got {self.v3_htf!r}")
+        for name in ("tp_min_r", "tp_fallback_r"):
+            if not isinstance(getattr(self, name), (int, float)) or getattr(self, name) <= 0:
+                raise ValueError(f"strategy.{name} must be a positive number, got {getattr(self, name)!r}")
+        for name in ("f_lo", "f_hi"):
+            if not isinstance(getattr(self, name), (int, float)) or not 0 < getattr(self, name) <= 1:
+                raise ValueError(f"strategy.{name} must be in (0, 1], got {getattr(self, name)!r}")
+        for name in ("p_lo", "p_hi"):
+            if not isinstance(getattr(self, name), (int, float)) or not 0 <= getattr(self, name) <= 1:
+                raise ValueError(f"strategy.{name} must be in [0, 1], got {getattr(self, name)!r}")
+        # lock < 1 keeps the locked stop strictly behind the trigger price, so it can't fire on the print that set it
+        if not isinstance(self.lock, (int, float)) or not 0 <= self.lock < 1:
+            raise ValueError(f"strategy.lock must be in [0, 1), got {self.lock!r}")
+        if not isinstance(self.trail_buf, int) or isinstance(self.trail_buf, bool) or self.trail_buf < 0:
+            raise ValueError(f"strategy.trail_buf must be a non-negative integer, got {self.trail_buf!r}")
+        if not isinstance(self.fractional, bool):
+            raise ValueError(f"strategy.fractional must be true or false, got {self.fractional!r}")
         if self.bias_min == 0 and self.setup not in ("keylevel", "sweep", "flip", "v3"):
             raise ValueError("strategy.bias_min 0 (bias filter off) is only valid for setup 'keylevel', 'sweep', 'flip' or 'v3'")
 

@@ -80,10 +80,14 @@ class Engine:
         closed = self.broker.on_trade(trade)
         self._journal_fill(trade)  # before the exit: a fill can be stopped on the same print
         self._exit(closed)
+        if rth and self.broker.position is not None and (part := getattr(self.strat, "partial", None)):
+            if (step := part(trade, self.broker.position)) is not None:
+                self._partial(trade, step)
         if rth and self.broker.position is not None and (manage := getattr(self.strat, "manage", None)):
+            self.strat.move_reason = None
             if (stop := manage(trade, self.broker.position)) is not None:  # trade management: move the resting stop
                 self.broker.modify_stop(stop)
-                self.journal.record({"type": "stop_move", "ts_ns": trade.ts_ns, "stop": stop})
+                self._journal_stop(trade, stop, self.strat.move_reason)
         if self.cfg.flatten <= ts.astimezone(ET).time() < _DAY_ROLL:
             self.flattened = True
             self.cancel_pending("flatten")
@@ -111,6 +115,26 @@ class Engine:
 
     def _phase(self, event: dict) -> None:
         self.journal.record({"type": "phase", **event})
+
+    def _journal_stop(self, trade: Trade, stop: float, reason: str | None) -> None:
+        self.journal.record({"type": "stop_move", "ts_ns": trade.ts_ns, "stop": stop,
+                             **({"reason": reason} if reason else {})})
+
+    def _partial(self, trade: Trade, step: dict) -> None:
+        """Section 15 partial: close step["k"] contracts at market (none with one contract), then lock the stop."""
+        k, pos = step["k"], self.broker.position
+        sign = 1 if pos.side == "long" else -1
+        fill = trade.price - sign * self.cfg.slippage_ticks * self.inst.tick_size
+        if k:
+            closed = self.broker.partial_close(trade, k)
+            fill = closed.exit_price
+            self.day_pnl += closed.pnl
+            self.account.balance += closed.pnl
+        self.journal.record({"type": "partial", "ts_ns": trade.ts_ns, "price": trade.price, "fill": fill, "qty": k,
+                             "qty_open": pos.qty - k, "p": step["p"], "trigger": step["trigger"], "stop": step["stop"]})
+        if sign * (step["stop"] - pos.stop) > 0:
+            self.broker.modify_stop(step["stop"])
+            self._journal_stop(trade, step["stop"], "lock")
 
     def _exit(self, closed: ClosedTrade | None) -> None:
         if closed is None:

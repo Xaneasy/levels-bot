@@ -6,6 +6,7 @@ The trigger, kill zone, seeding and stop S are the Flip model's; this class adds
 target, the entry mode (market / retest limit) and trade management (breakeven at +1R, then a trailing stop).
 """
 
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 
@@ -68,6 +69,47 @@ def pick_target(d: int, entry: float, S: float, C: float, levels) -> float:
     return entry + d * dist
 
 
+def c_rel(C: float, c_min: float) -> float:
+    """Section 15: 0 = just cleared the gate, 1 = maximum confidence."""
+    return _clamp((C - c_min) / max(1 - c_min, _EPS), 0.0, 1.0)
+
+
+def ladder_fp(st, cr: float) -> tuple[float, float]:
+    """Partial trigger fraction f (higher confidence waits longer) and share p of contracts closed (higher keeps more)."""
+    return st.f_lo + (st.f_hi - st.f_lo) * cr, st.p_hi - (st.p_hi - st.p_lo) * cr
+
+
+def ladder_target(d: int, entry: float, S: float, C: float, cr: float, st, levels) -> tuple[float, int | None, float | None]:
+    """Section 15 take-profit: (target, index among the candidates or None, level price or None). Candidates are the
+    distinct key-level prices beyond entry at least tp_min_r x S away, nearest first."""
+    ahead = sorted({lv for lv in levels if d * (lv - entry) >= st.tp_min_r * S - _EPS}, key=lambda lv: d * (lv - entry))
+    if not ahead:
+        return entry + d * st.tp_fallback_r * S, None, None
+    i = ((1 if C >= _STRONG - _EPS else 0) if st.tp_mode == "c50" else 0 if cr < 1 / 3 else 1 if cr < 2 / 3 else 2)
+    i = min(i, len(ahead) - 1)
+    return ahead[i], i, ahead[i]
+
+
+def partial_plan(qty: int, p: float) -> int:
+    """Contracts to close: round-half-up of p x qty, at least 1 and leaving 1; none with a single contract."""
+    return 0 if qty < 2 else min(max(int(p * qty + 0.5), 1), qty - 1)
+
+
+def trail_swings(cs, kind: str, seen: set, d: int, stop: float, price: float, st, tick: float) -> float:
+    """Stop 2 ticks beyond each newly confirmed swing of `kind` in cs (added to `seen`): only tightens, never placed
+    at or through `price`."""
+    out = stop
+    for sw in swings(cs, st.swing_n):
+        key = cs[sw.index].start_ns
+        if sw.kind != kind or key in seen:
+            continue
+        seen.add(key)
+        cand = sw.price - d * st.stop_buffer_ticks * tick
+        if d * (cand - out) > 0 and d * (price - cand) > 0:
+            out = cand
+    return out
+
+
 @dataclass
 class V3(Flip):
     c5: list = field(default_factory=list)  # RTH 5m candles of the day
@@ -77,6 +119,7 @@ class V3(Flip):
     _ctx: dict | None = None  # per-day: bias score, 09:30 price, prior RTH close / range, overnight high / low
     _trig: object = None  # the 5m candle _check is judging
     _live: dict | None = None  # the order the engine holds (or is about to place); cleared by release()
+    move_reason: str | None = None  # why manage() last returned a stop (ladder trails); the engine journals it
 
     def on_trade(self, trade: Trade, day, log) -> None:
         self._hi, self._lo, self._day = max(self._hi, trade.price), min(self._lo, trade.price), day
@@ -154,13 +197,21 @@ class V3(Flip):
             if S is None:
                 log({"phase": 2, "name": "skip", "ts_ns": trade.ts_ns, "reason": "no_stop", "side": side})
                 return
-        stop, target = entry - d * S, pick_target(d, entry, S, C, levels)
+        st, extra = cfg, {}
+        if st.exit_mode == "ladder":
+            on = [x for x in (self._ctx["on_hi"], self._ctx["on_lo"]) if x is not None]
+            keys = sorted({*levels, *on})  # exact-price dedupe; the prior-day H/L repeat a 4H level
+            cr = c_rel(C, st.v3_c_min)
+            target, idx, lvl = ladder_target(d, entry, S, C, cr, st, keys)
+            f, p = ladder_fp(st, cr)
+            extra = {"C_rel": cr, "tp_mode": st.tp_mode, "tp_index": idx, "tp_level": lvl, "f_trig": f, "p_close": p}
+        stop, target = entry - d * S, target if extra else pick_target(d, entry, S, C, levels)
         log({"phase": 2, "name": "entry", "ts_ns": trade.ts_ns, "side": side, "limit": limit, "stop": stop,
              "target": target})
         self._live = {"d": d, "entry": entry, "S": S, "target": target, "ts": trade.ts_ns, "be": False,
-                      "seen": set(), "n15": 0}
+                      "seen": set(), "n15": 0, "part": False, "keys": keys if extra else [], **extra}
         self.plan = Plan(side, limit, stop, target, {"strategy": "v3", "swing": swing_px, "S": S, "C": C,
-                                                     "strengths": s})
+                                                     "strengths": s, **extra})
 
     def cancel_reason(self, trade: Trade) -> str | None:
         """A resting retest order: pulled after 30 min, or when price gets to the target before the fill."""
@@ -173,12 +224,60 @@ class V3(Flip):
     def release(self) -> None:
         self._live = None
 
+    def partial(self, trade: Trade, pos) -> dict | None:
+        """Section 15, once per trade: when price reaches entry + f x (target - entry), the contracts to close (k, 0 with
+        a single contract) and the locked stop. Evaluated print by print after the entry fill."""
+        l = self._live
+        if l is None or self.cfg.exit_mode != "ladder" or l["part"]:
+            return None
+        d, entry = l["d"], l["entry"]
+        trig = entry + l["f_trig"] * (l["target"] - entry)
+        if d * (trade.price - trig) < -_EPS:
+            return None
+        l["part"] = True
+        tick = self.tick
+        lock = entry + self.cfg.lock * (trig - entry)
+        lock = (math.floor if d == 1 else math.ceil)(lock / tick + d * 1e-9) * tick  # on the tick grid, away from price
+        stop = lock if d * (lock - pos.stop) > 0 else pos.stop
+        kind = "low" if d == 1 else "high"
+        cs = self.c15 if self.cfg.trail == "swing15" else self.c5  # swings already confirmed don't count as new
+        l["seen"] = {cs[s.index].start_ns for s in swings(cs, self.cfg.swing_n) if s.kind == kind}
+        l["n"] = len(cs)
+        return {"k": partial_plan(pos.qty, l["p_close"]), "p": l["p_close"], "trigger": trig, "stop": stop}
+
+    def _ladder_trail(self, trade: Trade, pos) -> float | None:
+        l, st, tick = self._live, self.cfg, self.tick
+        if not l["part"] or st.trail == "none":
+            return None
+        d, stop, px = l["d"], pos.stop, trade.price
+        if st.trail == "level":
+            buf = st.trail_buf * tick
+            out = stop
+            for lv in l["keys"]:
+                cand = lv - d * buf
+                if d * (px - lv) >= buf - _EPS and d * (cand - out) > 0 and d * (px - cand) > 0:
+                    out = cand
+            why = "level"
+        else:
+            cs = self.c15 if st.trail == "swing15" else self.c5
+            if len(cs) == l["n"]:
+                return None
+            l["n"] = len(cs)
+            out = trail_swings(cs, "low" if d == 1 else "high", l["seen"], d, stop, px, st, tick)
+            why = "swing"
+        if out == stop:
+            return None
+        self.move_reason = why
+        return out
+
     def manage(self, trade: Trade, pos) -> float | None:
         """New stop for the open position, or None. +1R: breakeven. After that: 2 ticks beyond each newly confirmed
         15m swing in the trade's direction, never loosening and never at or through the current price."""
         l = self._live
         if l is None:
             return None
+        if self.cfg.exit_mode == "ladder":
+            return self._ladder_trail(trade, pos)
         d, stop = l["d"], pos.stop
         kind = "low" if d == 1 else "high"
         if not l["be"]:
@@ -191,13 +290,5 @@ class V3(Flip):
         if len(self.c15) == l["n15"]:
             return None
         l["n15"] = len(self.c15)
-        out = stop
-        for s in swings(self.c15, self.cfg.swing_n):
-            key = self.c15[s.index].start_ns
-            if s.kind != kind or key in l["seen"]:
-                continue
-            l["seen"].add(key)
-            cand = s.price - d * self.cfg.stop_buffer_ticks * self.tick
-            if d * (cand - out) > 0 and d * (trade.price - cand) > 0:
-                out = cand
+        out = trail_swings(self.c15, kind, l["seen"], d, stop, trade.price, self.cfg, self.tick)
         return out if out != stop else None

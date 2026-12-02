@@ -72,14 +72,36 @@ def replay(cfg, days, bars_all, noblow=False, bars_1m=None):
             eng.finish(ts[-1])
         if len(br.closed) > n0:
             prints[d] = (np.array([t.ts_ns for t in ts]), np.array([t.price for t in ts]), iid)
-    return trade_rows(br.closed, j.ev, prints, bars_all), j.ev
+    rows = trade_rows(br.closed, j.ev, prints, bars_all)
+    return (fractional_rows(rows, j.ev, i.point_value, i.commission_per_side) if cfg.strategy.fractional else rows), j.ev
+
+
+def fractional_rows(rows, events, point_value, commission_per_side) -> list[dict]:
+    """RESEARCH ONLY (section 15): rows with the partial step re-priced as if p x qty (unrounded) closed at its
+    journalled fill and the rest ran the same path. Real P&L is kept in pnl_real. Never use for pass/fail."""
+    parts = sorted((e for e in events if e["type"] == "partial"), key=lambda e: e["ts_ns"])
+    out = []
+    for r in rows:
+        e = next((e for e in parts if r["entry_ns"] <= e["ts_ns"] <= r["exit_ns"]), None)
+        if e is None or e["p"] <= 0:
+            out.append({**r, "pnl_real": r["pnl"]})
+            continue
+        sign = 1 if r["side"] == "long" else -1
+        q = e["p"] * r["qty"]
+        part = q * ((e["fill"] - r["entry"]) * sign * point_value - 2 * commission_per_side)
+        rest_qty = r["qty"] - r["partial_qty"]  # contracts that actually ran on after the real partial
+        rest = (r["pnl"] - r["partial_pnl"]) / rest_qty * (r["qty"] - q)
+        out.append({**r, "pnl": round(part + rest, 2), "pnl_real": r["pnl"]})
+    return out
 
 
 def trade_rows(closed, events, prints, bars_all) -> list[dict]:
     """One row per closed trade, with path statistics from the day's raw prints (prints: date -> (ts_ns, price, iid))."""
     entries = {e["ts_ns"]: e for e in events if e["type"] == "entry"}
+    parts = {c.entry_ts_ns: c for c in closed if c.reason == "partial"}  # folded into the round trip's last leg
     rows = []
-    for c in closed:
+    for c in (c for c in closed if c.reason != "partial"):
+        pc = parts.get(c.entry_ts_ns)
         e = entries.get(c.entry_ts_ns, {})
         s = 1 if c.side == "long" else -1
         now = et(c.entry_ts_ns); d = now.date()
@@ -117,7 +139,9 @@ def trade_rows(closed, events, prints, bars_all) -> list[dict]:
             "kind": e.get("kind"), "entry": ent, "stop": stop, "target": tgt, "risk_ticks": risk,
             "target_ticks": abs(tgt - ent) / TICK if tgt is not None else np.nan,
             "exit": c.reason, "exit_et": et(c.exit_ts_ns).strftime("%H:%M"),
-            "mins_in_trade": round((c.exit_ts_ns - c.entry_ts_ns) / 6e10, 1), "qty": c.qty, "pnl": round(c.pnl, 2),
+            "mins_in_trade": round((c.exit_ts_ns - c.entry_ts_ns) / 6e10, 1), "qty": c.qty + (pc.qty if pc else 0),
+            "pnl": round(c.pnl + (pc.pnl if pc else 0), 2), "partial_qty": pc.qty if pc else 0,
+            "partial_pnl": round(pc.pnl, 2) if pc else 0.0, "entry_ns": c.entry_ts_ns, "exit_ns": c.exit_ts_ns,
             "mae_ticks": mae, "mfe_ticks": mfe, "heat_before_1R_ticks": heat,
             "clean_entry": heat <= 4,  # never more than 1 pt against us before working
             "max_fav_by_close_ticks": f_rest.max(), "close_vs_entry_ticks": f_rest[-1],
@@ -152,9 +176,11 @@ def summary(name, rows):
     return "\n".join(out) + "\n"
 
 
-def v3_verdict(rows, events) -> str:
+def v3_verdict(rows, events, fractional=False) -> str:
     """STRATEGY.md section 12 reading rules: never blown, expectancy > 0, PF >= 1.3. No win-rate rule, no minimum
     trade count; under 15 trades is flagged."""
+    if fractional:  # section 15: fractional P&L is not real money, so it is never judged
+        return "v3 verdict: n/a\n"
     pnl = [r["pnl"] for r in rows]
     gl = -sum(p for p in pnl if p < 0)
     pf = sum(p for p in pnl if p > 0) / gl if gl else float("inf") if pnl else 0.0
@@ -186,11 +212,18 @@ def run_model(name, start: date, end: date, bars, symbols=("ES.v.0",), noblow=Fa
     if rows:
         with open(out / "trades.csv", "w", newline="") as f:
             w = csv.DictWriter(f, rows[0].keys()); w.writeheader(); w.writerows(rows)
+    text = report_text(name, rows, events, cfg)
+    (out / "summary.txt").write_text(text)
+    return text, out
+
+
+def report_text(name, rows, events, cfg) -> str:
     text = summary(name, rows)
     if cfg.strategy.flip_seed != "off":  # a seeded model with no 1m bars silently trades as v1; make that visible
         missing = sum(1 for e in events if e.get("name") == "seed_missing" and not e["warmup"])
         text += f"seed_missing days: {missing}\n"
     if cfg.strategy.setup == "v3":
-        text += v3_verdict(rows, events)
-    (out / "summary.txt").write_text(text)
-    return text, out
+        text += v3_verdict(rows, events, cfg.strategy.fractional)
+    if cfg.strategy.fractional:
+        text = "".join(f"FRACTIONAL (research) | {l}\n" if l else "\n" for l in text.splitlines())
+    return text

@@ -83,6 +83,20 @@ v3_entry = "market"       # v3: market (print after the trigger) | retest (limit
 v3_fw = []                # v3 sweep (section 13): 9 factor weights h1..k3 (normalised); [] = layer weights v3_w split equally
 v3_htf = false            # v3: also require bias score x side >= 2 and pre-market move >= 0
 
+# STRATEGY.md section 15 exit ladder (v3 only). exit_mode "v3" = section 12 management; the rest is ignored then.
+exit_mode = "v3"          # v3 | ladder
+tp_mode = "c50"           # c50 (section 12 rule on key levels) | tiers (C_rel thirds pick the 1st/2nd/3rd level)
+tp_min_r = 1.0            # target candidates must be at least this many S away
+tp_fallback_r = 2.0       # target in R when no key level qualifies
+f_lo = 0.5                # partial trigger = f of the way to the target; f = f_lo + (f_hi - f_lo) * C_rel
+f_hi = 0.5
+p_lo = 0.5                # share of contracts closed at the trigger; p = p_hi - (p_hi - p_lo) * C_rel
+p_hi = 0.5
+lock = 0.0                # after the partial the stop sits at entry + lock * (trigger - entry); 0 = breakeven
+trail = "none"            # none | level | swing15 | swing5
+trail_buf = 2             # ticks: level-trail trigger/offset
+fractional = false        # RESEARCH ONLY: partial P&L as if p x qty (unrounded) closed; never used for pass/fail
+
 [grid]  # STRATEGY.md section 7 pass rules, judged on in-sample days only
 min_trades = 30           # fewer in-sample trades = small sample flag
 min_expectancy = 0.0      # $ per trade after costs, must be above
