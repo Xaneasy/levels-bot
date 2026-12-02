@@ -103,7 +103,7 @@ Last updated: 2026-12-02
 ### M21: §15 exit ladder — done when: user stops the loop; each round logged below — [in progress]
 - [x] T21.1 ladder + exit sweep built b9bfb42; reviewed clean (no Critical/High), Mediums fixed e53a430 (611 tests). Market-entry lock measured from planned price (not fill): no effect on v4 (retest limit fills at limit)
 - [x] Round 1: grids/exits_r1.toml (29 combos × 3 models, train) → out/exits/r1. v3 exits (BE@1R + 15m swing trail) best on blend +$1296 PF1.64 and focus +$1153 PF2.23; ladder half@50% + swing5 best on robust +$724 PF1.70 (v3 +$642). Early partials (f .25-.5) and level trail lose; lock 0 at ≤50% of TP locks ~half of trades at entry. c50 == tiers (third level rarely reached)
-- [ ] Round 2: grids/exits_r2.toml (23 combos: f .6/.75/.5→.8 × tp_min_r 1/1.5/2 × swing5/15, level trail buf 4/8) → out/exits/r2
+- [ ] Round 2: grids/exits_r2.toml (23 combos: f .6/.75/.5→.8 × tp_min_r 1/1.5/2 × swing5/15, level trail buf 4/8) → out/exits/r2 (first launch died at 0 jobs: config.default.toml gained tp_front mid-run; relaunched 19:31. Rule: no default-config edits while a sweep runs)
 
 ## Checkpoints
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
