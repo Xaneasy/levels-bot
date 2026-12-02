@@ -45,14 +45,6 @@ def test_partial_close_must_leave_a_contract(qty):
         b.partial_close(tr(101), qty)
 
 
-def test_negative_lock_cuts_risk_below_entry():
-    # trigger 110, entry 100: lock -0.25 -> stop 97.5, above the original 96
-    r = ladder(lock=-0.25).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
-    assert r["stop"] == 97.5
-    r = ladder(lock=-0.5).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
-    assert r["stop"] == 96.0  # 95.0 would loosen: the stop stays put
-
-
 def test_short_partial_mirrors():
     b = SimBroker(0.25, 50, 1, 2.5)
     b.submit(Order("short", 2, 101, 98), tr(100))  # fills 99.75
@@ -124,6 +116,9 @@ def test_negative_lock_cuts_risk_below_entry():
     assert r["stop"] == 97.5
     r = ladder(lock=-0.5).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
     assert r["stop"] == 96.0  # 95.0 would loosen: the stop stays put
+    # short from 100, trigger 90: lock -0.3 -> 103.0; -0.33 -> 103.3 rounds up to 103.5 (toward the original stop)
+    assert ladder(-1, lock=-0.3).partial(pr(0, 90.0), Order("short", 1, 104.0, 80.0))["stop"] == 103.0
+    assert ladder(-1, lock=-0.33).partial(pr(0, 90.0), Order("short", 1, 104.0, 80.0))["stop"] == 103.5
 
 
 def test_short_partial_mirrors_and_never_loosens():
@@ -347,6 +342,11 @@ def test_exits_resume_skips_done_rows_and_rejects_an_edited_combo(tmp_path, monk
     g.write_text('[[combo]]\nname = "a"\nlock = 0.9\n')
     with pytest.raises(RuntimeError, match="differs"):
         ex.run_exits(*args, workers=1)
+    old = (out / "results.csv").read_text().replace(",tp_front", "", 1)  # a file from before a new combo key
+    (out / "results.csv").write_text(old)
+    with pytest.raises(RuntimeError, match="columns differ"):
+        ex.run_exits(*args, workers=1)
+    assert (out / "results.csv").read_text() == old  # refused before rewriting anything
 
 
 def test_ladder_is_refused_where_broker_closed_is_read_directly(tmp_path):

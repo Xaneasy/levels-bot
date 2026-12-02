@@ -100,6 +100,11 @@ def run_exits(models, grid_path, window, dataset, symbols, start: date, end: dat
     path = out / "results.csv"
     jobs = {job_name(m, c["name"]): (m, c) for m in models for c in combos}
     keys = {n: {k: v for k, v in c.items() if k != "name"} for n, (_, c) in jobs.items()}
+    if path.exists():  # rewriting under a wider header would blank the new columns, and _read then drops every row
+        with open(path, newline="", encoding="utf-8") as f:
+            head = next(csv.reader(f), [])
+        if head and head != cols:
+            raise RuntimeError(f"{path}: columns differ from this version ({sorted(set(cols) ^ set(head))}); use a new --out")
     rows = sw._read(path)
     sw._write(path, cols, rows)  # drops a row torn by a crash before appending
     for r in rows:  # a combo edited under the same name would silently mix two experiments
