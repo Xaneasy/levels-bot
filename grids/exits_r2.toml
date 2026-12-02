@@ -1,0 +1,286 @@
+# §15 round 2: later partial/lock, further targets (r1: early lock at entry chokes runners)
+[[combo]]
+name = "v3_exits"
+exit_mode = "v3"
+
+[[combo]]
+name = "c50_tp1.0_f60_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.0_f60_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.0_f75_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.0_f75_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.0_f50to80_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.0_f50to80_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.0
+tp_fallback_r = 2.0
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.5_f60_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.5_f60_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.5_f75_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.5_f75_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.5_f50to80_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp1.5_f50to80_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp2.0_f60_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp2.0_f60_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp2.0_f75_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp2.0_f75_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp2.0_f50to80_half_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_tp2.0_f50to80_half_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.5
+f_hi = 0.8
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_tp1.0_f60_half_level_b4"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+trail_buf = 4
+
+[[combo]]
+name = "c50_tp1.0_f75_half_level_b4"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+trail_buf = 4
+
+[[combo]]
+name = "c50_tp1.0_f60_half_level_b8"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.6
+f_hi = 0.6
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+trail_buf = 8
+
+[[combo]]
+name = "c50_tp1.0_f75_half_level_b8"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.75
+f_hi = 0.75
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+trail_buf = 8
