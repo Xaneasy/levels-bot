@@ -230,6 +230,22 @@ def test_trade_rows_fold_the_partial_into_one_round_trip(monkeypatch):
     assert (r["qty"], r["pnl"], r["partial_qty"], r["partial_pnl"], r["exit"]) == (4, 205.0, 2, 40.0, "target")
 
 
+def test_research_exit_is_the_qty_weighted_average_of_both_legs(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    from levels_bot.types import ClosedTrade
+    t0 = int(pd.Timestamp("2026-03-02 14:30", tz="UTC").value)
+    part = ClosedTrade("long", 1, t0, 100.25, t0 + 20, 100.75, "partial", 10.0, 20.0)
+    last = ClosedTrade("long", 3, t0, 100.25, t0 + 30, 102.0, "lock", 10.0, 165.0)
+    ev = [{"type": "entry", "ts_ns": t0, "stop": 99.0, "target": 103.0}]
+    monkeypatch.setattr(analysis, "levels_at", lambda b, now: {})
+    prints = {date(2026, 3, 2): (np.array([t0, t0 + 20, t0 + 30]), np.array([100.25, 100.75, 102.0]), 1)}
+    (r,) = analysis.trade_rows([part, last], ev, prints, pd.DataFrame({"instrument_id": [1]}))
+    assert r["exit_ticks"] == pytest.approx((0.5 * 1 + 1.75 * 3) / 4 / 0.25)  # not the last leg's 7 ticks
+    (r2,) = analysis.trade_rows([last], ev, prints, pd.DataFrame({"instrument_id": [1]}))
+    assert r2["exit_ticks"] == 7.0
+
+
 def test_fractional_reprices_the_partial_as_if_p_times_qty_closed():
     row = {"side": "long", "qty": 3, "entry": 100.25, "entry_ns": 10, "exit_ns": 30, "pnl": 120.0, "partial_qty": 2,
            "partial_pnl": 40.0}
@@ -261,7 +277,7 @@ def test_presets_run_the_old_section_12_management(name):
     assert (st.exit_mode, st.tp_mode, st.fractional, st.trail) == ("v3", "c50", False, "none")
 
 
-@pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"f_lo": 0.0}, {"p_hi": 1.5},
+@pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"f_lo": 0.0}, {"p_hi": 1.5}, {"p_lo": 0}, {"p_hi": 0},
                                  {"tp_min_r": 0}, {"trail_buf": -1}, {"fractional": 1}])
 def test_bad_ladder_settings_are_rejected(bad):
     with pytest.raises(ValueError):
@@ -278,6 +294,9 @@ def test_grid_file_validation(tmp_path):
         p.write_text(body)
         with pytest.raises(ValueError):
             ex.load_grid(p)
+    p.write_text('[[combo]]\nname = "a"\nfractional = true\n')
+    with pytest.raises(ValueError, match="fractional-too"):
+        ex.load_grid(p)
     assert ex.job_name("v4_blend", "x") == "v4_blend__x"
 
 
@@ -312,3 +331,13 @@ def test_exits_resume_skips_done_rows_and_rejects_an_edited_combo(tmp_path, monk
     g.write_text('[[combo]]\nname = "a"\nlock = 0.9\n')
     with pytest.raises(RuntimeError, match="differs"):
         ex.run_exits(*args, workers=1)
+
+
+def test_ladder_is_refused_where_broker_closed_is_read_directly(tmp_path):
+    from levels_bot import backtest
+    c = tmp_path / "c.toml"
+    c.write_text('[strategy]\nsetup = "v3"\nexit_mode = "ladder"\n')
+    with pytest.raises(ValueError, match="levels-bot exits"):
+        backtest(None, None, c, tmp_path / "out", feed=[])
+    with pytest.raises(ValueError, match="levels-bot exits"):
+        grid.run_combo({"strategy": {"setup": "v3", "exit_mode": "ladder"}}, [], None, date(2026, 3, 1))

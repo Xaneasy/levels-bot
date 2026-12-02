@@ -26,6 +26,8 @@ def load_grid(path) -> list[dict]:
     for c in combos:
         if not isinstance(c.get("name"), str) or bad_keys(c):
             raise ValueError(f"{path}: every combo needs a name and only these keys: {COMBO_KEYS}; got {sorted(c)}")
+    if any(c.get("fractional") for c in combos):  # the sweep applies fractional itself (--fractional-too); twice would double-count
+        raise ValueError(f"{path}: combos must not set fractional = true; use `levels-bot exits --fractional-too`")
     if len({c["name"] for c in combos}) != len(combos):
         raise ValueError(f"{path}: combo names must be unique")
     return combos

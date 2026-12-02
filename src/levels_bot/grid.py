@@ -144,6 +144,9 @@ def run_combo(overrides, days, bars, split: date, caches=None) -> dict:
     """days: [(date, npz, instrument_id)] in order. caches persists across combos in one worker."""
     caches = {} if caches is None else caches
     cfg = load_config(None, overrides)
+    if cfg.strategy.exit_mode == "ladder":
+        from levels_bot import LADDER_MSG
+        raise ValueError(LADDER_MSG)
     inst = cfg.instrument
     broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
     account = Account(cfg.account.start_balance)  # one balance across contract rolls

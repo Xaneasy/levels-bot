@@ -133,7 +133,9 @@ def trade_rows(closed, events, prints, bars_all) -> list[dict]:
         hs = np.nonzero(f_rest <= -risk)[0] if np.isfinite(risk) else np.array([], int)
         upto = f_rest[: hs[0] + 1] if len(hs) else f_rest
         best_exit = max(0.0, upto.max()); k = int(upto.argmax())
-        got = fav(np.array([c.exit_price]))[0]
+        # ladder trades exit in two legs: qty-weighted average, not just the last leg's price
+        xpx = (c.exit_price * c.qty + pc.exit_price * pc.qty) / (c.qty + pc.qty) if pc else c.exit_price
+        got = fav(np.array([xpx]))[0]
         rows.append({
             "date": str(d), "entry_et": now.strftime("%H:%M"), "side": c.side, "level": e.get("level"),
             "kind": e.get("kind"), "entry": ent, "stop": stop, "target": tgt, "risk_ticks": risk,

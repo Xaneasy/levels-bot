@@ -136,8 +136,8 @@ class StrategyCfg:
             if not isinstance(getattr(self, name), (int, float)) or not 0 < getattr(self, name) <= 1:
                 raise ValueError(f"strategy.{name} must be in (0, 1], got {getattr(self, name)!r}")
         for name in ("p_lo", "p_hi"):
-            if not isinstance(getattr(self, name), (int, float)) or not 0 <= getattr(self, name) <= 1:
-                raise ValueError(f"strategy.{name} must be in [0, 1], got {getattr(self, name)!r}")
+            if not isinstance(getattr(self, name), (int, float)) or not 0 < getattr(self, name) <= 1:
+                raise ValueError(f"strategy.{name} must be in (0, 1], got {getattr(self, name)!r}")
         # lock < 1 keeps the locked stop strictly behind the trigger price, so it can't fire on the print that set it
         if not isinstance(self.lock, (int, float)) or not 0 <= self.lock < 1:
             raise ValueError(f"strategy.lock must be in [0, 1), got {self.lock!r}")

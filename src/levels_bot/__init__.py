@@ -4,6 +4,10 @@ import time
 from pathlib import Path
 
 
+LADDER_MSG = ('exit_mode = "ladder" reports partial legs as separate trades here; use `levels-bot run --model` '
+              'or `levels-bot exits` instead')
+
+
 def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -> str:
     """Wire feed -> engine -> sim broker -> journal/report; returns the summary text.
 
@@ -18,6 +22,8 @@ def backtest(data, bars, config, out, feed=None, speed=None, sleep=time.sleep) -
     from levels_bot.report import format_summary, summarize, write_trades_csv
 
     cfg = load_config(config)
+    if cfg.strategy.exit_mode == "ladder":
+        raise ValueError(LADDER_MSG)
     inst = cfg.instrument
     broker = SimBroker(inst.tick_size, inst.point_value, cfg.slippage_ticks, inst.commission_per_side)
     bars_1h = load(bars).to_df() if bars else None
