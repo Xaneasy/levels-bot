@@ -438,7 +438,7 @@ User: entries are fine; exits should be driven by the confidence at entry and le
 C_rel = clamp((C − c_min) ÷ (1 − c_min), 0, 1): 0 = just cleared the gate, 1 = maximum confidence.
 
 ### Take-profit (level-based)
-Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact price). Candidates = levels beyond entry at least `tp_min_r` × S away, nearest first. `tp_front` (ticks, default 0, added 2026-12-02 after exit round 1) places a level TP that far before the level; candidates are still chosen on the level price, so a fronted TP may sit slightly inside `tp_min_r` × S (never at or through entry).
+Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact price). Candidates = levels beyond entry at least `tp_min_r` × S away, nearest first. `tp_r_hi` (default 0 = off, added 2026-12-03 after exit round 5): the minimum becomes `tp_min_r` + (`tp_r_hi` − `tp_min_r`) × C_rel, and the no-level fallback shifts by the same amount, so confidence sets how far the target must be. `tp_front` (ticks, default 0, added 2026-12-02 after exit round 1) places a level TP that far before the level; candidates are still chosen on the level price, so a fronted TP may sit slightly inside `tp_min_r` × S (never at or through entry).
 - `tp_mode = "c50"`: §12 rule (C ≥ 0.50 → 2nd candidate, else 1st; none → 2R).
 - `tp_mode = "tiers"`: C_rel < 1/3 → 1st, < 2/3 → 2nd, else 3rd (or the farthest that exists); none → `tp_fallback_r` × S.
 

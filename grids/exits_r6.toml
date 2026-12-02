@@ -1,0 +1,191 @@
+# §15 round 6: confidence-scaled target distance (tp_r_hi) + robustness around r5's tp3.0/fb4 peak
+[[combo]]
+name = "tp3.0_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp1.5_hi3.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 3.0
+
+[[combo]]
+name = "tp1.5_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 1.5
+tp_fallback_r = 2.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
+
+[[combo]]
+name = "tp2.0_hi3.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 3.0
+
+[[combo]]
+name = "tp2.0_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
+
+[[combo]]
+name = "tp2.5_hi3.5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 3.5
+
+[[combo]]
+name = "tp2.5_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
+
+[[combo]]
+name = "tp3.0_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
+
+[[combo]]
+name = "tp3.0_hi2.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 2.0
+
+[[combo]]
+name = "tp3.5_hi2.5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.5
+tp_fallback_r = 4.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 2.5
+
+[[combo]]
+name = "tp3.0_fb3.5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_fb4.5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.75_fb3.75"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.75
+tp_fallback_r = 3.75
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.25_fb4.25"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.25
+tp_fallback_r = 4.25
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"

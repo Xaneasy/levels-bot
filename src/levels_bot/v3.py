@@ -83,9 +83,12 @@ def ladder_target(d: int, entry: float, S: float, C: float, cr: float, st, level
                   tick: float = 0.25) -> tuple[float, int | None, float | None]:
     """Section 15 take-profit: (target, index among the candidates or None, level price or None). Candidates are the
     distinct key-level prices beyond entry at least tp_min_r x S away, nearest first."""
-    ahead = sorted({lv for lv in levels if d * (lv - entry) >= st.tp_min_r * S - _EPS}, key=lambda lv: d * (lv - entry))
+    # tp_r_hi: higher confidence demands a farther target; the fallback moves by the same amount
+    shift = (st.tp_r_hi - st.tp_min_r) * cr if st.tp_r_hi else 0.0
+    ahead = sorted({lv for lv in levels if d * (lv - entry) >= (st.tp_min_r + shift) * S - _EPS},
+                   key=lambda lv: d * (lv - entry))
     if not ahead:
-        return entry + d * st.tp_fallback_r * S, None, None
+        return entry + d * (st.tp_fallback_r + shift) * S, None, None
     i = ((1 if C >= _STRONG - _EPS else 0) if st.tp_mode == "c50" else 0 if cr < 1 / 3 else 1 if cr < 2 / 3 else 2)
     i = min(i, len(ahead) - 1)
     # tp_front: the target sits that many ticks before the level (still beyond entry); the level itself is reported

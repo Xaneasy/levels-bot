@@ -95,6 +95,7 @@ class StrategyCfg:
     trail: str  # none | level | swing15 | swing5
     trail_buf: int  # ticks
     tp_front: int  # ticks: a key-level TP sits this far before the level
+    tp_r_hi: float  # 0 = off; else the minimum target distance (R) at C_rel 1, scaled from tp_min_r at C_rel 0
     fractional: bool  # research only
 
     def __post_init__(self) -> None:
@@ -143,6 +144,8 @@ class StrategyCfg:
         # lock < 0 only cuts risk (stop between the original stop and entry), and the partial never loosens the stop
         if not isinstance(self.lock, (int, float)) or isinstance(self.lock, bool) or not -1 < self.lock < 1:
             raise ValueError(f"strategy.lock must be in (-1, 1), got {self.lock!r}")
+        if not isinstance(self.tp_r_hi, (int, float)) or isinstance(self.tp_r_hi, bool) or self.tp_r_hi < 0:
+            raise ValueError(f"strategy.tp_r_hi must be 0 (off) or a positive number, got {self.tp_r_hi!r}")
         if not isinstance(self.tp_front, int) or isinstance(self.tp_front, bool) or self.tp_front < 0:
             raise ValueError(f"strategy.tp_front must be a non-negative integer, got {self.tp_front!r}")
         if not isinstance(self.trail_buf, int) or isinstance(self.trail_buf, bool) or self.trail_buf < 0:

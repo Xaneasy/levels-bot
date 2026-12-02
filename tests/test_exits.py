@@ -289,7 +289,7 @@ def test_presets_run_the_old_section_12_management(name):
 
 
 @pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"lock": -1.0}, {"f_lo": 0.0}, {"p_hi": 1.5}, {"p_lo": 0}, {"p_hi": 0},
-                                 {"tp_min_r": 0}, {"trail_buf": -1}, {"tp_front": -1}, {"fractional": 1}])
+                                 {"tp_min_r": 0}, {"trail_buf": -1}, {"tp_front": -1}, {"tp_r_hi": -1}, {"fractional": 1}])
 def test_bad_ladder_settings_are_rejected(bad):
     with pytest.raises(ValueError):
         cfg(**bad)
@@ -367,3 +367,12 @@ def test_tp_front_places_a_level_target_before_the_level():
     assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st, [])[0] == 108.0  # fallback R target is not a level: unchanged
     st2 = cfg(tp_front=4, tp_min_r=0.1).strategy
     assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st2, [100.75]) == (100.75, 0, 100.75)  # would cross entry: keep level
+
+
+def test_tp_r_hi_scales_the_minimum_target_with_confidence():
+    st = cfg(tp_min_r=2.0, tp_fallback_r=3.0, tp_r_hi=4.0).strategy
+    lv = [110.0, 115.0]  # long from 100, S 4: 110 is 2.5R, 115 is 3.75R
+    assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st, lv)[0] == 110.0  # C_rel 0: min 2R
+    assert ladder_target(1, 100.0, 4.0, 0.0, 0.5, st, lv)[0] == 115.0  # C_rel .5: min 3R
+    assert ladder_target(1, 100.0, 4.0, 0.0, 1.0, st, lv) == (120.0, None, None)  # min 4R: none, fallback 3 + 2 = 5R
+    assert ladder_target(-1, 100.0, 4.0, 0.0, 1.0, st, []) == (80.0, None, None)
