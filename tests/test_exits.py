@@ -294,7 +294,7 @@ def test_presets_run_the_old_section_12_management(name):
 
 
 @pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"lock": -1.0}, {"f_lo": 0.0}, {"p_hi": 1.5}, {"p_lo": 0}, {"p_hi": 0},
-                                 {"tp_min_r": 0}, {"trail_buf": -1}, {"fractional": 1}])
+                                 {"tp_min_r": 0}, {"trail_buf": -1}, {"tp_front": -1}, {"fractional": 1}])
 def test_bad_ladder_settings_are_rejected(bad):
     with pytest.raises(ValueError):
         cfg(**bad)
@@ -357,3 +357,13 @@ def test_ladder_is_refused_where_broker_closed_is_read_directly(tmp_path):
         backtest(None, None, c, tmp_path / "out", feed=[])
     with pytest.raises(ValueError, match="levels-bot exits"):
         grid.run_combo({"strategy": {"setup": "v3", "exit_mode": "ladder"}}, [], None, date(2026, 3, 1))
+
+
+
+def test_tp_front_places_a_level_target_before_the_level():
+    st = cfg(tp_front=4).strategy
+    assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st, [110.0]) == (109.0, 0, 110.0)
+    assert ladder_target(-1, 100.0, 4.0, 0.0, 0.0, st, [90.0]) == (91.0, 0, 90.0)
+    assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st, [])[0] == 108.0  # fallback R target is not a level: unchanged
+    st2 = cfg(tp_front=4, tp_min_r=0.1).strategy
+    assert ladder_target(1, 100.0, 4.0, 0.0, 0.0, st2, [100.75]) == (100.75, 0, 100.75)  # would cross entry: keep level

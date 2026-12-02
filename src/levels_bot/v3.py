@@ -79,7 +79,8 @@ def ladder_fp(st, cr: float) -> tuple[float, float]:
     return st.f_lo + (st.f_hi - st.f_lo) * cr, st.p_hi - (st.p_hi - st.p_lo) * cr
 
 
-def ladder_target(d: int, entry: float, S: float, C: float, cr: float, st, levels) -> tuple[float, int | None, float | None]:
+def ladder_target(d: int, entry: float, S: float, C: float, cr: float, st, levels,
+                  tick: float = 0.25) -> tuple[float, int | None, float | None]:
     """Section 15 take-profit: (target, index among the candidates or None, level price or None). Candidates are the
     distinct key-level prices beyond entry at least tp_min_r x S away, nearest first."""
     ahead = sorted({lv for lv in levels if d * (lv - entry) >= st.tp_min_r * S - _EPS}, key=lambda lv: d * (lv - entry))
@@ -87,7 +88,9 @@ def ladder_target(d: int, entry: float, S: float, C: float, cr: float, st, level
         return entry + d * st.tp_fallback_r * S, None, None
     i = ((1 if C >= _STRONG - _EPS else 0) if st.tp_mode == "c50" else 0 if cr < 1 / 3 else 1 if cr < 2 / 3 else 2)
     i = min(i, len(ahead) - 1)
-    return ahead[i], i, ahead[i]
+    # tp_front: the target sits that many ticks before the level (still beyond entry); the level itself is reported
+    tgt = ahead[i] - d * st.tp_front * tick
+    return (tgt if d * (tgt - entry) > 0 else ahead[i]), i, ahead[i]
 
 
 def partial_plan(qty: int, p: float) -> int:
@@ -202,7 +205,7 @@ class V3(Flip):
             on = [x for x in (self._ctx["on_hi"], self._ctx["on_lo"]) if x is not None]
             keys = sorted({*levels, *on})  # exact-price dedupe; the prior-day H/L repeat a 4H level
             cr = c_rel(C, st.v3_c_min)
-            target, idx, lvl = ladder_target(d, entry, S, C, cr, st, keys)
+            target, idx, lvl = ladder_target(d, entry, S, C, cr, st, keys, self.tick)
             f, p = ladder_fp(st, cr)
             extra = {"C_rel": cr, "tp_mode": st.tp_mode, "tp_index": idx, "tp_level": lvl, "f_trig": f, "p_close": p}
         stop, target = entry - d * S, target if extra else pick_target(d, entry, S, C, levels)
