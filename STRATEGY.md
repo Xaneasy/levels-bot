@@ -420,6 +420,8 @@ Training-data evidence (750 runs): weight on h3 overnight range correlates +0.39
 |---|---|---|---|
 | v4_robust | mean of the 6 weight sets that passed in ≥ 4 of 5 types (rand_091/099/009/034/000/118): .080 .098 .305 .037 .094 .172 .072 .061 .081 | 0.30 | weights that worked whatever the entry style |
 | v4_blend | mean of the top 75 train runs: .075 .077 .180 .103 .135 .137 .164 .080 .049 | 0.30 | the contenders' average |
-| v4_focus | only the factors that helped: h3 .40, l3 .25, k1 .20, l2 .15, rest 0 | 0.40 | few, clear trades |
+| v4_focus | only the factors that helped: h3 .40, l3 .25, k1 .20, l2 .15, rest 0 | 0.60 | few, clear trades |
 
+Train-window amendment (before any held-out run): v4_focus at 0.40 took 71 trades (not selective); thresholds tried on TRAIN only: 0.50 → 56 tr PF 1.56, 0.55 → 40 tr PF 1.70, 0.60 → 29 tr PF 2.23; locked 0.60.
+Train results: v4_robust 34 tr +$642 PF 1.55; v4_blend 60 tr +$1,296 PF 1.64; v4_focus (0.60) 29 tr +$1,153 PF 2.23.
 Protocol: one sanity run on the train window; then ONE run each on held-out (2026-07-06 warm-up, 07-07 → 11-25). No changes after. Pass = §12 (never blown, expectancy > 0, PF ≥ 1.3; < 15 trades flagged).
