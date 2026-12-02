@@ -1,0 +1,79 @@
+# §15 round 9: re-tune the target with the day ending 15:15 (temp v5_*_f1515 copies)
+[[combo]]
+name = "tp3.0_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.5_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_fb3.5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.5_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.5
+tp_fallback_r = 4.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f85"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
