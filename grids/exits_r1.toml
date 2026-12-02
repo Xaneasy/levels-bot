@@ -1,0 +1,312 @@
+# §15 round 1: exit ladder shapes on the 3 v4 models (train window)
+[[combo]]
+name = "v3_exits"
+exit_mode = "v3"
+
+[[combo]]
+name = "c50_half_l0_none"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "c50_half_l0_level"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "c50_half_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_half_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_scaled_l0_none"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "c50_scaled_l0_level"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "c50_scaled_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_scaled_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "c50_early_l0_none"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "c50_early_l0_level"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "c50_early_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "c50_early_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "tiers_half_l0_none"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "tiers_half_l0_level"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "tiers_half_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tiers_half_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.5
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "tiers_scaled_l0_none"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "tiers_scaled_l0_level"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "tiers_scaled_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tiers_scaled_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "tiers_early_l0_none"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "none"
+
+[[combo]]
+name = "tiers_early_l0_level"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "level"
+
+[[combo]]
+name = "tiers_early_l0_swing15"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tiers_early_l0_swing5"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.25
+f_hi = 0.5
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "tiers_scaled_l25_none"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.25
+trail = "none"
+
+[[combo]]
+name = "tiers_scaled_l25_level"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.25
+trail = "level"
+
+[[combo]]
+name = "tiers_scaled_l25_swing15"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.25
+trail = "swing15"
+
+[[combo]]
+name = "tiers_scaled_l25_swing5"
+exit_mode = "ladder"
+tp_mode = "tiers"
+f_lo = 0.33
+f_hi = 0.66
+p_lo = 0.33
+p_hi = 0.66
+lock = 0.25
+trail = "swing5"

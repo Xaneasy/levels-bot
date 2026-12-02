@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: v4 — v4_blend passed held-out; next: user decides (paper-forward Dec 2026+ / structural fixes)
+Current milestone: M21 — §15 exit ladder rounds (unattended while user away; keep iterating until user stops)
 Branch: feat/strategy-v3
 Last updated: 2026-12-02
 
@@ -99,6 +99,10 @@ Last updated: 2026-12-02
 ### M20: v3 weight sweep — done when: per-factor weights in v3 (§12 output unchanged by default); 150 weight sets per §13; `levels-bot sweep` train → top 10% → held-out + all; scripts/overnight_weights.sh; tests; user runs it overnight — [in progress]
 - [x] T20.2 §13b: 5 model types × 150 weights (750), top 75 (lead, quick build). Deferred to after the run: per-weight robustness section in report, trade context files (built from finalists' journals + 1m cache, no rerun) — files: sweep_weights.py, __init__.py, scripts/overnight_weights.sh, tests
 - [x] T20.1 per-factor weights + sweep command + overnight script — files: v3.py, config.py, config.default.toml, src/levels_bot/sweep_weights.py (new), __init__.py, scripts/overnight_weights.sh, tests
+
+### M21: §15 exit ladder — done when: user stops the loop; each round logged below — [in progress]
+- [x] T21.1 ladder + exit sweep built b9bfb42 (607 tests); review running
+- [ ] Round 1: grids/exits_r1.toml (29 combos × 3 models, train) → out/exits/r1
 
 ## Checkpoints
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
