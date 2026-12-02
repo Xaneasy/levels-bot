@@ -450,7 +450,7 @@ Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact
 
 ### Trail (after the partial)
 - `none`: remainder rides to TP or the locked stop.
-- `late_trail` (default "off", added 2026-12-03 after the trade study: flattened trades gave back ~0.5R): from that ET time the stop also trails 2 ticks beyond each 5m swing confirmed after it, with or without a partial; the tighter of this and the trail above wins.
+- `late_trail` (default "off", added 2026-12-03 after the trade study: flattened trades gave back ~0.5R): from that ET time the stop also trails 2 ticks beyond each 5m swing confirmed after it, with or without a partial; the tighter of this and the trail above wins. Switch-on is the first print at or after that time with the position open, so for a retest filled later, swings confirmed before the fill count as old.
 - `level`: each time price trades `trail_buf` ticks beyond a key level in the trade's direction, the stop moves to that level − `trail_buf` ticks (only tightens).
 - `swing15` / `swing5`: 2 ticks beyond each newly confirmed 15m / 5m swing (only tightens).
 - Before the partial the stop stays at S (no BE at +1R; the ladder replaces §12's BE rule). Flat 15:55 as always.

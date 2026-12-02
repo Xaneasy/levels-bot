@@ -136,6 +136,7 @@ Last updated: 2026-12-02
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- late_trail: no test runs the plan-time late_ns ET computation (summer/winter), nor the partial-lock vs late-trail tie-break — review Medium 2026-12-03
 - Sweep review (Medium): gate_passes counts warm-up-day triggers (diagnostic only, not P&L/ranking); no unit tests for stats() or the final stage; one set failing every time stops the script (re-run resumes)
 - v3 review (Medium): BE/+1R use the signal price, not the fill (market BE exits lose ~1 tick + commission); retest order not pulled at kill-zone end (literal §12); resting retest skip logged as position_open; opening triggers can't score l1=+1 (RTH-only 5m); --noblow verdict always "never blown"
 - tests/test_models.py noblow replay test can't catch a regression (fixture never blows); engine-level test is the real guard
