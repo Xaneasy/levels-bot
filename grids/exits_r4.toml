@@ -1,0 +1,238 @@
+# §15 round 4: r3 says later partial + far target wins. Push f toward 1 (pure bracket), tp 2-3R, p size, tiers
+[[combo]]
+name = "v3_exits"
+exit_mode = "v3"
+
+[[combo]]
+name = "tp2.0_f85"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f90"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.9
+f_hi = 0.9
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f100"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 1.0
+f_hi = 1.0
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.5_f85"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.5_f90"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.9
+f_hi = 0.9
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.5_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.5_f100"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.5
+tp_fallback_r = 3.5
+f_lo = 1.0
+f_hi = 1.0
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_f85"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_f90"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.9
+f_hi = 0.9
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp3.0_f100"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 1.0
+f_hi = 1.0
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f85_p33"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.33
+p_hi = 0.33
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f85_p67"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.67
+p_hi = 0.67
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tiers_tp2.0_f85"
+exit_mode = "ladder"
+tp_mode = "tiers"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tiers_tp2.0_f90"
+exit_mode = "ladder"
+tp_mode = "tiers"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.9
+f_hi = 0.9
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_f85_swing5"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing5"
+
+[[combo]]
+name = "tp2.0_f85_fb2"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 2.0
+f_lo = 0.85
+f_hi = 0.85
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
