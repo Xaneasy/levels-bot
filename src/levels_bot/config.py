@@ -95,6 +95,7 @@ class StrategyCfg:
     trail: str  # none | level | swing15 | swing5
     trail_buf: int  # ticks
     tp_front: int  # ticks: a key-level TP sits this far before the level
+    late_trail: str  # "off" (not "": a blank csv field reads as a torn row in the sweep) or "HH:MM" ET: from then the stop also trails 5m swings (protects trades heading for the flatten)
     tp_r_hi: float  # 0 = off; else the minimum target distance (R) at C_rel 1, scaled from tp_min_r at C_rel 0
     fractional: bool  # research only
 
@@ -144,6 +145,11 @@ class StrategyCfg:
         # lock < 0 only cuts risk (stop between the original stop and entry), and the partial never loosens the stop
         if not isinstance(self.lock, (int, float)) or isinstance(self.lock, bool) or not -1 < self.lock < 1:
             raise ValueError(f"strategy.lock must be in (-1, 1), got {self.lock!r}")
+        if self.late_trail != "off":
+            try:
+                time.fromisoformat(self.late_trail)
+            except (TypeError, ValueError):
+                raise ValueError(f"strategy.late_trail must be \"off\" or \"HH:MM\", got {self.late_trail!r}") from None
         if not isinstance(self.tp_r_hi, (int, float)) or isinstance(self.tp_r_hi, bool) or self.tp_r_hi < 0:
             raise ValueError(f"strategy.tp_r_hi must be 0 (off) or a positive number, got {self.tp_r_hi!r}")
         # the fallback shifts by (tp_r_hi - tp_min_r) x C_rel; at C_rel 1 it must still sit beyond entry

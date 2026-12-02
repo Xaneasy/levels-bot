@@ -94,6 +94,7 @@ p_lo = 0.5                # share of contracts closed at the trigger; p = p_hi -
 p_hi = 0.5
 lock = 0.0                # after the partial the stop sits at entry + lock * (trigger - entry); 0 = breakeven, < 0 = part-way back to entry (cut risk only)
 trail = "none"            # none | level | swing15 | swing5
+late_trail = "off"        # "off" or "HH:MM" ET: from then a 5m swing trail protects the open ladder trade
 tp_r_hi = 0.0             # 0 = off; else min target R scales tp_min_r -> tp_r_hi with C_rel (fallback shifts the same)
 tp_front = 0              # ticks: key-level TP placed this far before the level (price often stalls short)
 trail_buf = 2             # ticks: level-trail trigger/offset

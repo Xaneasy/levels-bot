@@ -214,7 +214,13 @@ class V3(Flip):
         stop, target = entry - d * S, target if extra else pick_target(d, entry, S, C, levels)
         log({"phase": 2, "name": "entry", "ts_ns": trade.ts_ns, "side": side, "limit": limit, "stop": stop,
              "target": target})
+        late_ns = None
+        if extra and st.late_trail != "off":
+            t = time.fromisoformat(st.late_trail)
+            late_ns = int(datetime.fromtimestamp(trade.ts_ns / 1e9, ET).replace(
+                hour=t.hour, minute=t.minute, second=0, microsecond=0).timestamp() * 1e9)
         self._live = {"d": d, "entry": entry, "S": S, "target": target, "ts": trade.ts_ns, "be": False,
+                      "late_ns": late_ns, "late": False,
                       "seen": set(), "n15": 0, "part": False, "keys": keys if extra else [], **extra}
         self.plan = Plan(side, limit, stop, target, {"strategy": "v3", "swing": swing_px, "S": S, "C": C,
                                                      "strengths": s, **extra})
@@ -276,6 +282,23 @@ class V3(Flip):
         self.move_reason = why
         return out
 
+    def _late_trail(self, trade: Trade, pos) -> float | None:
+        """From late_trail ET on, 2 ticks beyond each 5m swing confirmed after that time, tightening only."""
+        l = self._live
+        if l.get("late_ns") is None or trade.ts_ns < l["late_ns"]:
+            return None
+        d, kind = l["d"], "low" if l["d"] == 1 else "high"
+        if not l.get("late"):  # swings already confirmed at the switch-on don't count as new
+            l["late"] = True
+            l["seen5"] = {self.c5[s.index].start_ns for s in swings(self.c5, self.cfg.swing_n) if s.kind == kind}
+            l["n5"] = len(self.c5)
+            return None
+        if len(self.c5) == l["n5"]:
+            return None
+        l["n5"] = len(self.c5)
+        out = trail_swings(self.c5, kind, l["seen5"], d, pos.stop, trade.price, self.cfg, self.tick)
+        return out if out != pos.stop else None
+
     def manage(self, trade: Trade, pos) -> float | None:
         """New stop for the open position, or None. +1R: breakeven. After that: 2 ticks beyond each newly confirmed
         15m swing in the trade's direction, never loosening and never at or through the current price."""
@@ -283,7 +306,12 @@ class V3(Flip):
         if l is None:
             return None
         if self.cfg.exit_mode == "ladder":
-            return self._ladder_trail(trade, pos)
+            a, b = self._ladder_trail(trade, pos), self._late_trail(trade, pos)
+            if a is None or (b is not None and l["d"] * (b - a) > 0):
+                if b is not None:
+                    self.move_reason = "late"
+                return b
+            return a
         d, stop = l["d"], pos.stop
         kind = "low" if d == 1 else "high"
         if not l["be"]:

@@ -386,3 +386,22 @@ def test_tp_r_hi_below_tp_min_r_brings_targets_nearer_and_must_keep_the_fallback
     assert ladder_target(-1, 100.0, 4.0, 0.0, 1.0, st, []) == (98.0, None, None)  # fallback 2 - 1.5 = 0.5R
     with pytest.raises(ValueError, match="crosses entry"):
         cfg(tp_min_r=3.0, tp_fallback_r=2.0, tp_r_hi=0.5)
+
+
+def test_late_trail_starts_at_its_time_ignores_older_swings_and_works_before_any_partial():
+    m = ladder(late_trail="15:00")  # trail "none", no partial yet
+    m._live["late_ns"] = T0 + 100
+    m.c5 = [c15(i, lo, 5) for i, lo in enumerate([99, 98, 97, 98, 99])]  # swing low 97 predates the switch-on
+    order = lambda stop: Order("long", 1, stop, 120.0)
+    m.c5.append(c15(5, 103, 5))
+    assert m.manage(pr(0, 105.0), order(96.0)) is None  # before 15:00
+    assert m.manage(pr(200, 105.0), order(96.0)) is None  # switch-on print: old swings only
+    for i, lo in ((6, 104), (7, 102), (8, 105), (9, 106)):  # new swing low 102 -> stop 101.5
+        m.c5.append(c15(i, lo, 5))
+    assert m.manage(pr(300, 107.0), order(96.0)) == 101.5 and m.move_reason == "late"
+    assert ladder().manage(pr(300, 107.0), order(96.0)) is None  # off by default
+
+
+def test_bad_late_trail_is_rejected():
+    with pytest.raises(ValueError, match="late_trail"):
+        cfg(late_trail="3pm")

@@ -13,7 +13,7 @@ from levels_bot.config import load_config
 from levels_bot.grid import MODELS_DIR, find_days
 
 COMBO_KEYS = ("exit_mode", "tp_mode", "tp_min_r", "tp_fallback_r", "f_lo", "f_hi", "p_lo", "p_hi", "lock", "trail",
-              "trail_buf", "tp_front", "tp_r_hi", "fractional")
+              "trail_buf", "tp_front", "tp_r_hi", "late_trail", "fractional")
 EXTRA_COLS = ("partials", "locks", "avg_r")
 FRAC_COLS = ("frac_research_net", "frac_research_pf", "frac_research_expectancy")  # FRACTIONAL (research)
 
