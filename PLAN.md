@@ -101,7 +101,7 @@ Last updated: 2026-12-02
 - [x] T20.1 per-factor weights + sweep command + overnight script — files: v3.py, config.py, config.default.toml, src/levels_bot/sweep_weights.py (new), __init__.py, scripts/overnight_weights.sh, tests
 
 ### M21: §15 exit ladder — done when: user stops the loop; each round logged below — [in progress]
-- [x] T21.1 ladder + exit sweep built b9bfb42 (607 tests); review running
+- [x] T21.1 ladder + exit sweep built b9bfb42; reviewed clean (no Critical/High), Mediums fixed e53a430 (611 tests). Market-entry lock measured from planned price (not fill): no effect on v4 (retest limit fills at limit)
 - [ ] Round 1: grids/exits_r1.toml (29 combos × 3 models, train) → out/exits/r1
 
 ## Checkpoints
