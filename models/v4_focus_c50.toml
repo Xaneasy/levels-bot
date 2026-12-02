@@ -1,0 +1,16 @@
+# research copy of v4_focus (§14) with v3_c_min 0.50, to retest the threshold under the §15 ladder exit (train only)
+[strategy]
+setup = "v3"
+model = "v4_focus_c50"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.50
+v3_w = [0.40, 0.35, 0.25]
+v3_fw = [0, 0, 0.40, 0, 0.15, 0.25, 0.20, 0, 0]
+v3_entry = "retest"
+v3_htf = false
+
+[risk]
+max_loss_per_trade = 150
