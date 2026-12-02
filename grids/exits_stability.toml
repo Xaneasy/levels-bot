@@ -1,0 +1,44 @@
+# per-trade dump over all 251 days for month-by-month stability of the finalists
+[[combo]]
+name = "v3_exits"
+exit_mode = "v3"
+
+[[combo]]
+name = "tp3.0_f95"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.75_fb3.75"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.75
+tp_fallback_r = 3.75
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[[combo]]
+name = "tp2.0_hi4.0"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+tp_r_hi = 4.0
