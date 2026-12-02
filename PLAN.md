@@ -104,7 +104,7 @@ Last updated: 2026-12-02
 - [x] T21.1 ladder + exit sweep built b9bfb42; reviewed clean (no Critical/High), Mediums fixed e53a430 (611 tests). Market-entry lock measured from planned price (not fill): no effect on v4 (retest limit fills at limit)
 - [x] Round 1: grids/exits_r1.toml (29 combos × 3 models, train) → out/exits/r1. v3 exits (BE@1R + 15m swing trail) best on blend +$1296 PF1.64 and focus +$1153 PF2.23; ladder half@50% + swing5 best on robust +$724 PF1.70 (v3 +$642). Early partials (f .25-.5) and level trail lose; lock 0 at ≤50% of TP locks ~half of trades at entry. c50 == tiers (third level rarely reached)
 - [x] Round 2 (train): half partial at f .75 beats v3 exits on all 3 models. Best: blend tp1.0_f75_level_b4 +$1531 PF1.75 (v3 1296); robust tp2.0_f75_swing5 +$888 (v3 642); focus tp2.0_f75_swing15 +$1472 PF2.55 (v3 1153). Shared tp2.0_f75_swing15: 1406/883/1472. tp_min_r 1.5 oddly worst (noise warning). f .5→.8 scaling worse than flat .75
-- [ ] Round 3: grids/exits_r3.toml (31: tp 1/2 × f .75/.85 × lock 0/−.25/−.5 × swing15/level4, + tp_front 2, tp 2.5, f .9) → out/exits/r3; held-out second look grids/exits_r2_held.toml → out/exits/r2_held
+- [ ] Round 3: grids/exits_r3.toml (31: tp 1/2 × f .75/.85 × lock 0/−.25/−.5 × swing15/level4, + tp_front 2, tp 2.5, f .9) → out/exits/r3; held-out second look grids/exits_r2_held.toml → out/exits/r2_held. HELD result: tp2.0_f75_half_swing15 vs v3 — blend +$808 vs +$851, robust +$336 PF1.34 PASS vs +$101 FAIL, focus −$174 vs −$353 (both FAIL); sum +$970 vs +$599. tp1.0_f75: 842/132/−362
 
 ## Checkpoints
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
