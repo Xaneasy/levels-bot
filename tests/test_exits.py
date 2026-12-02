@@ -376,3 +376,13 @@ def test_tp_r_hi_scales_the_minimum_target_with_confidence():
     assert ladder_target(1, 100.0, 4.0, 0.0, 0.5, st, lv)[0] == 115.0  # C_rel .5: min 3R
     assert ladder_target(1, 100.0, 4.0, 0.0, 1.0, st, lv) == (120.0, None, None)  # min 4R: none, fallback 3 + 2 = 5R
     assert ladder_target(-1, 100.0, 4.0, 0.0, 1.0, st, []) == (80.0, None, None)
+
+
+def test_tp_r_hi_below_tp_min_r_brings_targets_nearer_and_must_keep_the_fallback_beyond_entry():
+    st = cfg(tp_min_r=3.0, tp_fallback_r=2.0, tp_r_hi=1.5).strategy
+    lv = [94.0, 86.0]  # short from 100, S 4: 94 is 1.5R, 86 is 3.5R
+    assert ladder_target(-1, 100.0, 4.0, 0.0, 0.0, st, lv)[0] == 86.0  # C_rel 0: min 3R
+    assert ladder_target(-1, 100.0, 4.0, 0.0, 1.0, st, lv)[0] == 94.0  # C_rel 1: min 1.5R
+    assert ladder_target(-1, 100.0, 4.0, 0.0, 1.0, st, []) == (98.0, None, None)  # fallback 2 - 1.5 = 0.5R
+    with pytest.raises(ValueError, match="crosses entry"):
+        cfg(tp_min_r=3.0, tp_fallback_r=2.0, tp_r_hi=0.5)

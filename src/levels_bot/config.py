@@ -146,6 +146,10 @@ class StrategyCfg:
             raise ValueError(f"strategy.lock must be in (-1, 1), got {self.lock!r}")
         if not isinstance(self.tp_r_hi, (int, float)) or isinstance(self.tp_r_hi, bool) or self.tp_r_hi < 0:
             raise ValueError(f"strategy.tp_r_hi must be 0 (off) or a positive number, got {self.tp_r_hi!r}")
+        # the fallback shifts by (tp_r_hi - tp_min_r) x C_rel; at C_rel 1 it must still sit beyond entry
+        if self.tp_r_hi and self.tp_fallback_r + self.tp_r_hi - self.tp_min_r <= 0:
+            raise ValueError("strategy.tp_fallback_r + tp_r_hi - tp_min_r must be > 0, or the fallback target "
+                             f"crosses entry at full confidence; got {self.tp_fallback_r}, {self.tp_r_hi}, {self.tp_min_r}")
         if not isinstance(self.tp_front, int) or isinstance(self.tp_front, bool) or self.tp_front < 0:
             raise ValueError(f"strategy.tp_front must be a non-negative integer, got {self.tp_front!r}")
         if not isinstance(self.trail_buf, int) or isinstance(self.trail_buf, bool) or self.trail_buf < 0:
