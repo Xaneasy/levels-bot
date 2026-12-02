@@ -407,3 +407,19 @@ Purpose (user): same 9 factors, same formula, same rules as §12 v3_base; only t
 - Train ranking: all 750 by train net; top 10% (75) go to held-out + all months.
 - Report adds, per weight set: how many of its 5 types passed on held-out (robust across types = the signal).
 - For each finalist's all-months run, every trade is saved with its context: 1m candles (OHLCV + aggressive buy/sell volume) from 60 min before entry to 30 min after exit, the 9 strengths, C, target choice, key levels (4H, prior-day H/L, overnight range, the 15m swings behind the stop), every stop move, and the exit reason.
+
+---
+
+## 14. v4: three models from the weight sweep's training data (locked 2026-12-02, user asked for 1-3 strong models)
+
+Built ONLY from out/sweep/train.csv (the first 60%: 2025-11-25 → 2026-07-06). The sweep's final stage was stopped by the user; the 7 held-out rows it wrote were not opened. Everything is §12 v3 with retest entry (the best type: 34 of the top 75), no htf gate, $150 risk; only weights and c_min differ.
+
+Training-data evidence (750 runs): weight on h3 overnight range correlates +0.39 with net (positive in all 5 types), l3 order flow +0.18 (all 5), k1 key level +0.11, l2 sweep +0.10; h1 bias −0.21, k2 premium/discount −0.25, k3 room −0.31 (negative in nearly every type); l1 ≈ 0.
+
+| Model | Weights (h1 h2 h3 l1 l2 l3 k1 k2 k3) | c_min | Idea |
+|---|---|---|---|
+| v4_robust | mean of the 6 weight sets that passed in ≥ 4 of 5 types (rand_091/099/009/034/000/118): .080 .098 .305 .037 .094 .172 .072 .061 .081 | 0.30 | weights that worked whatever the entry style |
+| v4_blend | mean of the top 75 train runs: .075 .077 .180 .103 .135 .137 .164 .080 .049 | 0.30 | the contenders' average |
+| v4_focus | only the factors that helped: h3 .40, l3 .25, k1 .20, l2 .15, rest 0 | 0.40 | few, clear trades |
+
+Protocol: one sanity run on the train window; then ONE run each on held-out (2026-07-06 warm-up, 07-07 → 11-25). No changes after. Pass = §12 (never blown, expectancy > 0, PF ≥ 1.3; < 15 trades flagged).

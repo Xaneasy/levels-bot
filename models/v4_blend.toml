@@ -1,0 +1,16 @@
+# STRATEGY §14 (contender blend)
+[strategy]
+setup = "v3"
+model = "v4_blend"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.30
+v3_w = [0.40, 0.35, 0.25]
+v3_fw = [0.075, 0.077, 0.180, 0.103, 0.135, 0.137, 0.164, 0.080, 0.049]
+v3_entry = "retest"
+v3_htf = false
+
+[risk]
+max_loss_per_trade = 150
