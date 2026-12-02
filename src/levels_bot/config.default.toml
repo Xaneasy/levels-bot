@@ -92,7 +92,7 @@ f_lo = 0.5                # partial trigger = f of the way to the target; f = f_
 f_hi = 0.5
 p_lo = 0.5                # share of contracts closed at the trigger; p = p_hi - (p_hi - p_lo) * C_rel
 p_hi = 0.5
-lock = 0.0                # after the partial the stop sits at entry + lock * (trigger - entry); 0 = breakeven
+lock = 0.0                # after the partial the stop sits at entry + lock * (trigger - entry); 0 = breakeven, < 0 = part-way back to entry (cut risk only)
 trail = "none"            # none | level | swing15 | swing5
 trail_buf = 2             # ticks: level-trail trigger/offset
 fractional = false        # RESEARCH ONLY: partial P&L as if p x qty (unrounded) closed; never used for pass/fail

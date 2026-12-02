@@ -445,7 +445,7 @@ Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact
 ### Partial (the "half profit + stop to entry" step)
 - Trigger: price reaches entry + f × (TP − entry), f = f_lo + (f_hi − f_lo) × C_rel (higher confidence → wait longer).
 - Size: p = p_hi − (p_hi − p_lo) × C_rel of the contracts (higher confidence → keep more on). Contracts closed = round(p × qty), at least 1 and leaving at least 1; with qty 1 no contracts close (see lock).
-- Then the stop moves to entry + `lock` × (trigger price − entry) (lock 0 = breakeven). With qty 1 this lock is the whole partial step.
+- Then the stop moves to entry + `lock` × (trigger price − entry) (lock 0 = breakeven; lock in (−1, 0) only cuts risk, added 2026-12-02 after exit round 1). With qty 1 this lock is the whole partial step.
 - `fractional = true` (research only, labelled in every output): P&L is computed as if the position could be split exactly (p of the size closes at the trigger), to show the ladder's shape for an account large enough for ≥ 2 contracts. Never used for pass/fail.
 
 ### Trail (after the partial)

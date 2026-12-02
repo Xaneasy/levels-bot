@@ -45,6 +45,14 @@ def test_partial_close_must_leave_a_contract(qty):
         b.partial_close(tr(101), qty)
 
 
+def test_negative_lock_cuts_risk_below_entry():
+    # trigger 110, entry 100: lock -0.25 -> stop 97.5, above the original 96
+    r = ladder(lock=-0.25).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
+    assert r["stop"] == 97.5
+    r = ladder(lock=-0.5).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
+    assert r["stop"] == 96.0  # 95.0 would loosen: the stop stays put
+
+
 def test_short_partial_mirrors():
     b = SimBroker(0.25, 50, 1, 2.5)
     b.submit(Order("short", 2, 101, 98), tr(100))  # fills 99.75
@@ -108,6 +116,14 @@ def test_partial_fires_at_f_of_the_way_and_locks_the_stop_once():
 def test_qty_1_has_no_partial_close_only_the_lock():
     r = ladder(lock=0.0).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
     assert r["k"] == 0 and r["stop"] == 100.0
+
+
+def test_negative_lock_cuts_risk_below_entry():
+    # trigger 110, entry 100: lock -0.25 -> stop 97.5, above the original 96
+    r = ladder(lock=-0.25).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
+    assert r["stop"] == 97.5
+    r = ladder(lock=-0.5).partial(pr(0, 110.0), Order("long", 1, 96.0, 120.0))
+    assert r["stop"] == 96.0  # 95.0 would loosen: the stop stays put
 
 
 def test_short_partial_mirrors_and_never_loosens():
@@ -277,7 +293,7 @@ def test_presets_run_the_old_section_12_management(name):
     assert (st.exit_mode, st.tp_mode, st.fractional, st.trail) == ("v3", "c50", False, "none")
 
 
-@pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"f_lo": 0.0}, {"p_hi": 1.5}, {"p_lo": 0}, {"p_hi": 0},
+@pytest.mark.parametrize("bad", [{"exit_mode": "x"}, {"trail": "x"}, {"lock": 1.0}, {"lock": -1.0}, {"f_lo": 0.0}, {"p_hi": 1.5}, {"p_lo": 0}, {"p_hi": 0},
                                  {"tp_min_r": 0}, {"trail_buf": -1}, {"fractional": 1}])
 def test_bad_ladder_settings_are_rejected(bad):
     with pytest.raises(ValueError):

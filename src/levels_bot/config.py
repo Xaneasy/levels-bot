@@ -138,9 +138,10 @@ class StrategyCfg:
         for name in ("p_lo", "p_hi"):
             if not isinstance(getattr(self, name), (int, float)) or not 0 < getattr(self, name) <= 1:
                 raise ValueError(f"strategy.{name} must be in (0, 1], got {getattr(self, name)!r}")
-        # lock < 1 keeps the locked stop strictly behind the trigger price, so it can't fire on the print that set it
-        if not isinstance(self.lock, (int, float)) or not 0 <= self.lock < 1:
-            raise ValueError(f"strategy.lock must be in [0, 1), got {self.lock!r}")
+        # lock < 1 keeps the locked stop strictly behind the trigger price, so it can't fire on the print that set it;
+        # lock < 0 only cuts risk (stop between the original stop and entry), and the partial never loosens the stop
+        if not isinstance(self.lock, (int, float)) or isinstance(self.lock, bool) or not -1 < self.lock < 1:
+            raise ValueError(f"strategy.lock must be in (-1, 1), got {self.lock!r}")
         if not isinstance(self.trail_buf, int) or isinstance(self.trail_buf, bool) or self.trail_buf < 0:
             raise ValueError(f"strategy.trail_buf must be a non-negative integer, got {self.trail_buf!r}")
         if not isinstance(self.fractional, bool):
