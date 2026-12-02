@@ -427,3 +427,32 @@ Train results: v4_robust 34 tr +$642 PF 1.55; v4_blend 60 tr +$1,296 PF 1.64; v4
 Protocol: one sanity run on the train window; then ONE run each on held-out (2026-07-06 warm-up, 07-07 → 11-25). No changes after. Pass = §12 (never blown, expectancy > 0, PF ≥ 1.3; < 15 trades flagged).
 
 Held-out result (one run each, 2026-07-07 → 11-25, no changes after): v4_blend PASS 44 tr +$851 45% win PF 1.52 (+$511 without its biggest win); v4_robust FAIL 24 tr +$101 PF 1.10; v4_focus FAIL 18 tr −$353 PF 0.59. The most tuned model (focus) failed hardest; the plain average of the top 75 held up.
+
+---
+
+## 15. Confidence exit ladder for the 3 v4 models (user 2026-12-02; entries unchanged)
+
+User: entries are fine; exits should be driven by the confidence at entry and lean on key levels; take part of the profit on the way, move the stop to entry so the rest is "guaranteed", trail the rest. Ratios are explored, not fixed. Entries, weights, c_min, sizing ($150 risk) stay exactly §14.
+
+### Confidence scale
+C_rel = clamp((C − c_min) ÷ (1 − c_min), 0, 1): 0 = just cleared the gate, 1 = maximum confidence.
+
+### Take-profit (level-based)
+Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact price). Candidates = levels beyond entry at least `tp_min_r` × S away, nearest first.
+- `tp_mode = "c50"`: §12 rule (C ≥ 0.50 → 2nd candidate, else 1st; none → 2R).
+- `tp_mode = "tiers"`: C_rel < 1/3 → 1st, < 2/3 → 2nd, else 3rd (or the farthest that exists); none → `tp_fallback_r` × S.
+
+### Partial (the "half profit + stop to entry" step)
+- Trigger: price reaches entry + f × (TP − entry), f = f_lo + (f_hi − f_lo) × C_rel (higher confidence → wait longer).
+- Size: p = p_hi − (p_hi − p_lo) × C_rel of the contracts (higher confidence → keep more on). Contracts closed = round(p × qty), at least 1 and leaving at least 1; with qty 1 no contracts close (see lock).
+- Then the stop moves to entry + `lock` × (trigger price − entry) (lock 0 = breakeven). With qty 1 this lock is the whole partial step.
+- `fractional = true` (research only, labelled in every output): P&L is computed as if the position could be split exactly (p of the size closes at the trigger), to show the ladder's shape for an account large enough for ≥ 2 contracts. Never used for pass/fail.
+
+### Trail (after the partial)
+- `none`: remainder rides to TP or the locked stop.
+- `level`: each time price trades `trail_buf` ticks beyond a key level in the trade's direction, the stop moves to that level − `trail_buf` ticks (only tightens).
+- `swing15` / `swing5`: 2 ticks beyond each newly confirmed 15m / 5m swing (only tightens).
+- Before the partial the stop stays at S (no BE at +1R; the ladder replaces §12's BE rule). Flat 15:55 as always.
+
+### Testing (lead runs unattended while the user is away)
+Develop on the train window (2025-11-25 → 2026-07-06). Promising settings are checked on the last ~5 months (2026-07-06 warm-up → 11-25), which v4 has already seen once, so held-out here is a second look, not proof. The only clean test left is Dec 2026+.
