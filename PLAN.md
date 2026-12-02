@@ -107,6 +107,7 @@ Last updated: 2026-12-02
 - [x] Round 3: grids/exits_r3.toml (31: tp 1/2 × f .75/.85 × lock 0/−.25/−.5 × swing15/level4, + tp_front 2, tp 2.5, f .9) → out/exits/r3; held-out second look grids/exits_r2_held.toml → out/exits/r2_held. HELD result: tp2.0_f75_half_swing15 vs v3 — blend +$808 vs +$851, robust +$336 PF1.34 PASS vs +$101 FAIL, focus −$174 vs −$353 (both FAIL); sum +$970 vs +$599. tp1.0_f75: 842/132/−362
 - Round 3 result (train): later is better: tp2.0_f85_swing15 sum +$4426 (blend 1801/robust 918/focus 1707) vs v3 +$3090; f90 4419. Negative lock ≈ no effect (locks happen near TP). tp_front 2 helps blend tp1.0 level (+$1604) only. Level vs swing15 trail ≈ equal at f85
 - [ ] Round 4: grids/exits_r4.toml (19: tp 2/2.5/3 × f .85/.9/.95/1.0, p .33/.67, tiers, swing5, fallback 2R) → out/exits/r4; held check grids/exits_r3_held.toml → out/exits/r3_held. HELD: tp2.0_f90 blend +$921 / robust +$398 PF1.40 PASS / focus −$147 = +$1172 vs v3 +$599 (f85: 886/378/−157). Beats v3 on all 3 unseen
+- Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
 ## Checkpoints
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK

@@ -1,0 +1,13 @@
+# per-trade dump of the current best exit
+[[combo]]
+name = "tp2.0_f90"
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 2.0
+tp_fallback_r = 3.0
+f_lo = 0.9
+f_hi = 0.9
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
