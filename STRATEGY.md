@@ -457,3 +457,18 @@ Key levels = 4H highs/lows, prior-day high/low, overnight high/low (dedup, exact
 
 ### Testing (lead runs unattended while the user is away)
 Develop on the train window (2025-11-25 → 2026-07-06). Promising settings are checked on the last ~5 months (2026-07-06 warm-up → 11-25), which v4 has already seen once, so held-out here is a second look, not proof. The only clean test left is Dec 2026+.
+
+### 15b. Results (rounds 1-8, 2026-12-02/03; train = first 60%, held-out = last 101 days, a second look only)
+Grids `grids/exits_r1..r8.toml`, results `out/exits/r*/results.csv`, log in PLAN.md M21.
+- **Best shared exit: `tp3.0_f95`**: `tp_mode` c50, `tp_min_r` 3, `tp_fallback_r` 4, partial f .95, p .5, lock 0, trail swing15.
+  - Train: blend +$1998 (PF 1.76), robust +$1158 (PF 1.88), focus +$2128 (PF 3.24). Total +$5284 vs +$3090 for the §12 exits.
+  - Held-out: blend +$1408 (PF 1.80), robust +$731 (PF 1.73), focus +$62 (PF 1.07). Total +$2201 vs +$599.
+  - All 251 days: +$7485 vs +$3689. It beats the §12 exits in most months, with the same or fewer losing months.
+- **What it means:** a fixed stop, a target at a key level at least 3R away (else 4R), and the 15:55 flatten. Few trades reach 95% of the target, so the partial, trail, tiers and level trail seldom act. The trades flattened at 15:55 carry most of the profit.
+- **What failed:**
+  - Early partials or locks (25-50% of the way to TP) choke runners.
+  - The level trail and a 2R fallback both did worse.
+  - Above 3.25R or a 4.5R fallback, results drop off a cliff.
+  - The late-day 5m trail (`late_trail` 14:30) improved train (+$5938) but lost on held-out (+$2003 vs +$2201), so it was not adopted.
+- **Confidence and exits:** above the gate, C does not predict how far a trade runs. Correlation of C with MFE in R: blend 0.01, robust 0.17, focus −0.05. Scaling the minimum target with C (`tp_r_hi` 2→4) and the inverse (3→2) both tie a fixed 3R. C works as an entry filter, not as a sizing signal for TP/SL.
+- **Wider risk** ($200/$300 per trade, train only): PF falls on all 3 models, and at $300 the drawdown reaches $1859 on a $3k account. Not adopted; the user decides risk size.
