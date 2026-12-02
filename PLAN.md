@@ -108,7 +108,7 @@ Last updated: 2026-12-02
 - Round 3 result (train): later is better: tp2.0_f85_swing15 sum +$4426 (blend 1801/robust 918/focus 1707) vs v3 +$3090; f90 4419. Negative lock ≈ no effect (locks happen near TP). tp_front 2 helps blend tp1.0 level (+$1604) only. Level vs swing15 trail ≈ equal at f85
 - [x] Round 4: grids/exits_r4.toml (19: tp 2/2.5/3 × f .85/.9/.95/1.0, p .33/.67, tiers, swing5, fallback 2R) → out/exits/r4; held check grids/exits_r3_held.toml → out/exits/r3_held. HELD: tp2.0_f90 blend +$921 / robust +$398 PF1.40 PASS / focus −$147 = +$1172 vs v3 +$599 (f85: 886/378/−157). Beats v3 on all 3 unseen
 - Round 4 result (train): further = better. tp3.0_f95 sum +$5284 (blend 1998 PF1.76 / robust 1158 PF1.88 / focus 2128 PF3.24) vs v3 +$3090; tp3.0_f100 (pure bracket) 4939; fallback 2R worse (3702). p .33 ≈ +$100; tiers ≈ c50
-- [ ] Round 5: grids/exits_r5.toml (15: tp 3-5R × f .9/.95, fb 3/6, hold_to_close control, p33, level4, front2, tiers @tp3) → out/exits/r5; held check grids/exits_r4_held.toml → out/exits/r4_held
+- [ ] Round 5: grids/exits_r5.toml (15: tp 3-5R × f .9/.95, fb 3/6, hold_to_close control, p33, level4, front2, tiers @tp3) → out/exits/r5; held check grids/exits_r4_held.toml → out/exits/r4_held. HELD: tp3.0_f95 blend +$1408 PF1.80 / robust +$731 PF1.73 / focus +$62 PF1.07 = +$2201 vs v3 +$599 (tp2.5_f100: 1264/602/−27)
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
 ## Checkpoints
