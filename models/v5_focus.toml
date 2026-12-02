@@ -1,0 +1,27 @@
+# STRATEGY §15b: v4_focus entries + the best shared ladder exit (tp3.0_f95)
+[strategy]
+setup = "v3"
+model = "v5_focus"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.60
+v3_w = [0.40, 0.35, 0.25]
+v3_fw = [0, 0, 0.40, 0, 0.15, 0.25, 0.20, 0, 0]
+v3_entry = "retest"
+v3_htf = false
+
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+
+[risk]
+max_loss_per_trade = 150
