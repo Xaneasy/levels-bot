@@ -471,4 +471,5 @@ Grids `grids/exits_r1..r8.toml`, results `out/exits/r*/results.csv`, log in PLAN
   - Above 3.25R or a 4.5R fallback, results drop off a cliff.
   - The late-day 5m trail (`late_trail` 14:30) improved train (+$5938) but lost on held-out (+$2003 vs +$2201), so it was not adopted.
 - **Confidence and exits:** above the gate, C does not predict how far a trade runs. Correlation of C with MFE in R: blend 0.01, robust 0.17, focus −0.05. Scaling the minimum target with C (`tp_r_hi` 2→4) and the inverse (3→2) both tie a fixed 3R. C works as an entry filter, not as a sizing signal for TP/SL.
+- **Slippage stress** (all days, v5 models): with 3 ticks instead of 1 the total is +$6798 vs +$7485, PF 1.74-2.21, and every model still passes.
 - **Wider risk** ($200/$300 per trade, train only): PF falls on all 3 models, and at $300 the drawdown reaches $1859 on a $3k account. Not adopted; the user decides risk size.
