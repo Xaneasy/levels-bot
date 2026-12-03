@@ -1,0 +1,29 @@
+# M23: v6_fused threshold, train window only
+
+[[combo]]
+name = "c0.30"
+v3_c_min = 0.30
+
+[[combo]]
+name = "c0.35"
+v3_c_min = 0.35
+
+[[combo]]
+name = "c0.40"
+v3_c_min = 0.40
+
+[[combo]]
+name = "c0.45"
+v3_c_min = 0.45
+
+[[combo]]
+name = "c0.50"
+v3_c_min = 0.50
+
+[[combo]]
+name = "c0.55"
+v3_c_min = 0.55
+
+[[combo]]
+name = "c0.60"
+v3_c_min = 0.60
