@@ -156,6 +156,8 @@ Last updated: 2026-12-03
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- v3 S floor: 0.5xATR on quiet days gives 2.5-3.5 pt stops → 6-9 MES; consider min S or max qty (user)
+- l2 sweep factor ~always +1 at a flip (dense 4H levels): adds a constant to C, not information (user/trader)
 - late_trail: plan-time late_ns tested in EST only (no summer date)
 - Sweep review (Medium): gate_passes counts warm-up-day triggers (diagnostic only, not P&L/ranking); one set failing every time stops the script (re-run resumes)
 - v3 review (Medium): BE/+1R use the signal price, not the fill (market BE exits lose ~1 tick + commission); retest order not pulled at kill-zone end (literal §12); resting retest skip logged as position_open; opening triggers can't score l1=+1 (RTH-only 5m); --noblow verdict always "never blown"
@@ -208,3 +210,4 @@ Last updated: 2026-12-03
 - 2026-12-02 Sweep train done (750). Top-10% analysis: h3 overnight + l3 flow help in all types; h1 bias, k2, k3 hurt; retest best. Final stage stopped by user (7 held-out rows unopened). v4 (§14) held-out: blend PASS 44 tr +$851 PF 1.52; robust 24 tr +$101 PF 1.10; focus 18 tr -$353 PF 0.59
 - 2026-12-03 M21 done: user adopted v5 (tp3.0_f95) + flatten 15:15 (models/v5_*.toml). Risk: user asked to size by C; v5 thirds by C (all days, seen): blend/robust top third ~2x avg R, focus not → test on held-out (M22)
 - 2026-12-03 M22 held (out/exits/size_*): net/PF/DD flat vs qty2 vs risk2 — blend 1915/2.27/347 · 2366/2.20/551 · 2847/2.25/763; robust 1024/2.32/384 · 1581/2.51/653 · 2360/3.26/653; focus 461/1.67/356 · 528/1.48/764 · 509/1.46/783. Extra $/scaled trade vs avg (qty2): blend 45 vs 46, robust 111 vs 45, focus 13 vs 27 → C edge holds on robust only (5 trades); rest is just bigger size. Recommend flat $150 until Dec data
+- 2026-12-03 v5 final run, all 251 days (out/exits/v5_final_all, analysis out/analysis/v5_final via scripts/analyze_trades.py): blend 96 tr +$3,840 PF1.99 DD414; robust 54 +$2,712 PF2.46; focus 46 +$2,714 PF2.85; none blown. Audit: 0 pnl/fill/size/gate/overlap/cross-model errors. Flags: 2 retest fills after 11:00 (both lose); 2 blend trades with 2.5-3.5 pt stops sized 6-9 MES (stopped in 1-3 min, -$259); l2 sweep = +1 on 227/228 fired (near-constant, also l1, k1); flatten exits = all the profit, stops avg -1R; S 25-30 pts weakest bucket
