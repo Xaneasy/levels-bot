@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M25 — unseen older-data test (2025-08-04 → 11-21)
+Current milestone: none — M25 done (unseen test weak); next: user decides fine-tuning vs forward test
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -144,11 +144,11 @@ Last updated: 2026-12-03
 - [x] T24.2 (+ round 2: zone, zone_tp6, zone_run8, guard_run8) models/v7_*.toml: stop5m, deep, tp6, tp8, run8 (TP 8R + trail 2S after 2R), guard (min 4 / max 25 pts), buffer (8-tick stop buffer)
 - [x] T24.3 → out/analysis/v7_REPORT.md run all + analyze_trades + comparison; combined model only from train-window evidence
 
-### M25: unseen older-data test — done when: 2025-08-04 → 11-21 bought (user: $40 budget); main models run ONCE on it, locked, no changes after; results + per-trade analysis reported — [in progress]
+### M25: unseen older-data test — done when: 2025-08-04 → 11-21 bought (user: $40 budget); main models run ONCE on it, locked, no changes after; results + per-trade analysis reported — [done: FAIL by §7 (PF 1.22-1.26, 25 trades) but positive, never blown]
 - Locked before the run (2026-12-03): models v8_guard, v8_guard_run8 (compounding 5%, $3,000 start) + v7_guard, v7_guard_run8 (fixed $150) + v5_blend (control), files as of commit cba859e. Pass = §7: never blown, expectancy > 0, PF >= 1.3, >= 30 trades. First day = warm-up. Databento flags 2025-09-17 and 09-24 degraded.
 - [x] bars: 1H 14db3e33 (2025-04-01 → 11-26), 1m d89292a4 (2025-07-31 → 11-26) ~$0.40
-- [ ] RTH trades 2025-08-04 → 11-21 (~$36.90, cap $38)
-- [ ] one run + analyze_trades + compare
+- [x] RTH trades: credit ran out after 54 days (2025-08-04 → 10-17, 10-16 missing); 26 later days not bought (402 insufficient funds)
+- [x] one run 08-04 → 10-15 (out/exits/m25_unseen, out/analysis/m25_unseen)
 
 ## Checkpoints
 - M24 build: 84ecd30, b09b832 — reviewed clean (Mediums: trail_r outside ladder fixed; test gaps deferred)
@@ -228,3 +228,4 @@ Last updated: 2026-12-03
 - 2026-12-03 Blend deep dive (out/analysis/blend_deep, scripts/blend_deep.py): top 10 trades = 98% of net; median day range = 3.3 stops so 6.7R days are ~2/96; 30/31 stops hit at the original stop; TP 6R/8R ≈ +6R vs actual on 1m approx (in-sample lead, not tested in engine)
 - 2026-12-03 M24 (out/analysis/v7_REPORT.md): 12 one-change variants vs v5_blend. guard (4-25 pt stops) = same net, PF 2.19, adopt candidate; guard_run8 best held (+$2,636 PF 2.99) but train -$547 vs control; tight zone stops fail (25% win, 64/85 stops wicked out); deeper limits miss runners; 5m stops not tighter
 - 2026-12-03 User adopted v7_guard + v7_guard_run8 as main; compounding added (risk.risk_pct, daily cap scales with day-start balance) → v8_guard / v8_guard_run8 (5%). All 251 days from $3,000: v8_guard $10,222 (+241%) DD $923 (15.7%) PF 2.10; v8_guard_run8 $11,304 (+277%) DD $784 (15.8%) PF 2.37; fixed-risk v7: $6,728 / $7,015. Audit (now compounding-aware) clean
+- 2026-12-03 M25 unseen 2025-08-04 → 10-15 (one locked run): v5_blend = v7_guard 25 tr +$328 32% win PF 1.22; v7_guard_run8 +$392 PF 1.26; v8_guard $3,005 (low $2,283, -24%); v8_guard_run8 $3,062. FAIL §7 (PF < 1.3, < 30 tr), not blown. 3 targets = +$1,384; 13 stops -$1,411; flatten median R 0.03 (year: 0.53). 9h +$1,119 PF 4.0 again best; 10h -$521; high-C third lost again

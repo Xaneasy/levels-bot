@@ -1,0 +1,7 @@
+53 days (0 weekdays without a file); window all: 53 days
+0 done, 5 to run on 5 workers
+1/5 done, 79s elapsed, last v8_guard__own
+2/5 done, 80s elapsed, last v5_blend__own
+3/5 done, 80s elapsed, last v7_guard__own
+4/5 done, 80s elapsed, last v7_guard_run8__own
+5/5 done, 80s elapsed, last v8_guard_run8__own

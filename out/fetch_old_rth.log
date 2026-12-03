@@ -1,0 +1,141 @@
+/Users/xander/Developer/levels-bot/src/levels_bot/data.py:81: BentoWarning: The streaming request contained one or more days which have reduced quality: 2025-09-17 (degraded). See: https://databento.com/docs/api-reference-historical/metadata/metadata-get-dataset-condition
+  client.timeseries.get_range(**req, path=tmp)
+/Users/xander/Developer/levels-bot/src/levels_bot/data.py:81: BentoWarning: The streaming request contained one or more days which have reduced quality: 2025-09-24 (degraded). See: https://databento.com/docs/api-reference-historical/metadata/metadata-get-dataset-condition
+  client.timeseries.get_range(**req, path=tmp)
+error: 26 day(s) failed: ['2025-10-16', '2025-10-20', '2025-10-21', '2025-10-22', '2025-10-23', '2025-10-24', '2025-10-27', '2025-10-28', '2025-10-29', '2025-10-30', '2025-10-31', '2025-11-03', '2025-11-04', '2025-11-05', '2025-11-06', '2025-11-07', '2025-11-10', '2025-11-11', '2025-11-12', '2025-11-13', '2025-11-14', '2025-11-17', '2025-11-18', '2025-11-19', '2025-11-20', '2025-11-21'] (re-run to resume)
+[1/80] 2025-08-04
+[2/80] 2025-08-05
+[3/80] 2025-08-06
+[4/80] 2025-08-07
+[5/80] 2025-08-08
+[6/80] 2025-08-11
+[7/80] 2025-08-12
+[8/80] 2025-08-13
+[9/80] 2025-08-14
+[10/80] 2025-08-15
+[11/80] 2025-08-18
+[12/80] 2025-08-19
+[13/80] 2025-08-20
+[14/80] 2025-08-21
+[15/80] 2025-08-22
+[16/80] 2025-08-25
+[17/80] 2025-08-26
+[18/80] 2025-08-27
+[19/80] 2025-08-28
+[20/80] 2025-08-29
+[21/80] 2025-09-01
+[22/80] 2025-09-02
+2025-09-11: BentoError("Error streaming response: HTTPSConnectionPool(host='hist.databento.com', port=443): Read timed out."), retry 1/3 in 10s
+2025-09-10: BentoError("Error streaming response: HTTPSConnectionPool(host='hist.databento.com', port=443): Read timed out."), retry 1/3 in 10s
+2025-09-12: BentoError("Error streaming response: HTTPSConnectionPool(host='hist.databento.com', port=443): Read timed out."), retry 1/3 in 10s
+2025-09-03: BentoError("Error streaming response: HTTPSConnectionPool(host='hist.databento.com', port=443): Read timed out."), retry 1/3 in 10s
+[23/80] 2025-09-03
+[24/80] 2025-09-04
+[25/80] 2025-09-05
+[26/80] 2025-09-08
+[27/80] 2025-09-09
+[28/80] 2025-09-10
+[29/80] 2025-09-11
+[30/80] 2025-09-12
+[31/80] 2025-09-15
+[32/80] 2025-09-16
+[33/80] 2025-09-17
+[34/80] 2025-09-18
+[35/80] 2025-09-19
+[36/80] 2025-09-22
+[37/80] 2025-09-23
+[38/80] 2025-09-24
+[39/80] 2025-09-25
+[40/80] 2025-09-26
+[41/80] 2025-09-29
+[42/80] 2025-09-30
+[43/80] 2025-10-01
+[44/80] 2025-10-02
+[45/80] 2025-10-03
+[46/80] 2025-10-06
+[47/80] 2025-10-07
+[48/80] 2025-10-08
+[49/80] 2025-10-09
+[50/80] 2025-10-10
+[51/80] 2025-10-13
+[52/80] 2025-10-14
+[53/80] 2025-10-15
+[54/80] 2025-10-16 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[55/80] 2025-10-17
+[56/80] 2025-10-20 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[57/80] 2025-10-21 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[58/80] 2025-10-22 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[59/80] 2025-10-23 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[60/80] 2025-10-24 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[61/80] 2025-10-27 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[62/80] 2025-10-28 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[63/80] 2025-10-29 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[64/80] 2025-10-30 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[65/80] 2025-10-31 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[66/80] 2025-11-03 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[67/80] 2025-11-04 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[68/80] 2025-11-05 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[69/80] 2025-11-06 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[70/80] 2025-11-07 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[71/80] 2025-11-10 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[72/80] 2025-11-11 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[73/80] 2025-11-12 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[74/80] 2025-11-13 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[75/80] 2025-11-14 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[76/80] 2025-11-17 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[77/80] 2025-11-18 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[78/80] 2025-11-19 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[79/80] 2025-11-20 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)
+[80/80] 2025-11-21 FAILED: BentoClientError(request_id=None, http_status=402, message=account_insufficient_funds
+You don't have sufficient budget to create the request.
+documentation: https://databento.com/docs/portal/billing)

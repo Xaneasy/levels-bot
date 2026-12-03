@@ -1,0 +1,684 @@
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754314200000964487, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754314500003099953, "side": "long", "swing": 6305.0, "S": 21.25, "strengths": {"h1": -0.4, "h2": 1.0, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.48040455120101133, "k1": 1.0, "k2": -0.9922480620155039, "k3": -0.13529411764705884}, "C": 0.4673061667885924, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754314500003099953, "side": "long", "limit": 6309.0, "stop": 6294.25, "target": 6427.0}
+{"strategy": "v3", "swing": 6305.0, "S": 14.75, "C": 0.4673061667885924, "strengths": {"h1": -0.4, "h2": 1.0, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.48040455120101133, "k1": 1.0, "k2": -0.9922480620155039, "k3": -0.13529411764705884}, "C_rel": 0.23900880969798916, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754314500003099953, "price": 6309.0, "side": "long", "stop": 6294.25, "target": 6427.0, "qty": 0, "taken": false, "reason": "warmup"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754335200000303015, "side": "long", "swing": 6350.5, "S": 11.25, "strengths": {"h1": -0.4, "h2": 1.0, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": -0.2844027388752407, "k1": 0.0, "k2": -0.9414634146341463, "k3": -0.4444444444444444}, "C": 0.18744197382558253, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754400600001233337, "bars_1m": 1380, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754415000006492437, "side": "long", "swing": 6342.0, "S": 19.75, "strengths": {"h1": 0.2, "h2": 0.23893805309734514, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": 0.12903225806451613, "k3": -0.47468354430379744}, "C": 0.3279613170627708, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754415000006492437, "side": "long", "limit": 6341.0, "stop": 6322.75, "target": 6487.0}
+{"strategy": "v3", "swing": 6342.0, "S": 18.25, "C": 0.3279613170627708, "strengths": {"h1": 0.2, "h2": 0.23893805309734514, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": 0.12903225806451613, "k3": -0.47468354430379744}, "C_rel": 0.03994473866110119, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754415000006492437, "price": 6341.0, "side": "long", "stop": 6322.75, "target": 6487.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6342.0, "S": 18.25, "C": 0.3279613170627708, "strengths": {"h1": 0.2, "h2": 0.23893805309734514, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": 0.12903225806451613, "k3": -0.47468354430379744}, "C_rel": 0.03994473866110119, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1754415261000152119, "side": "long", "qty": 1, "price": 6341.0, "stop": 6322.75, "target": 6487.0}
+{"type": "exit", "ts_ns": 1754421300326585673, "side": "long", "qty": 1, "entry_ts_ns": 1754415261000152119, "entry_price": 6341.0, "exit_ts_ns": 1754421300326585673, "exit_price": 6333.75, "reason": "flatten", "commission": 1.5, "pnl": -37.75}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754487000000213351, "bars_1m": 1380, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754487600010564251, "side": "short", "swing": 6330.75, "S": 15.25, "strengths": {"h1": 0.4, "h2": -0.3466666666666667, "h3": 0.15000000000000002, "l1": 0.5, "l2": 1.0, "l3": 0.22158721991497934, "k1": 1.0, "k2": -0.30000000000000004, "k3": -0.22950819672131145}, "C": 0.3759182141556746, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754487600010564251, "side": "short", "limit": 6333.25, "stop": 6344.25, "target": 6245.25}
+{"strategy": "v3", "swing": 6330.75, "S": 11.0, "C": 0.3759182141556746, "strengths": {"h1": 0.4, "h2": -0.3466666666666667, "h3": 0.15000000000000002, "l1": 0.5, "l2": 1.0, "l3": 0.22158721991497934, "k1": 1.0, "k2": -0.30000000000000004, "k3": -0.22950819672131145}, "C_rel": 0.10845459165096376, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754487600010564251, "price": 6333.25, "side": "short", "stop": 6344.25, "target": 6245.25, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6330.75, "S": 11.0, "C": 0.3759182141556746, "strengths": {"h1": 0.4, "h2": -0.3466666666666667, "h3": 0.15000000000000002, "l1": 0.5, "l2": 1.0, "l3": 0.22158721991497934, "k1": 1.0, "k2": -0.30000000000000004, "k3": -0.22950819672131145}, "C_rel": 0.10845459165096376, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1754487871297181203, "side": "short", "qty": 2, "price": 6333.25, "stop": 6344.25, "target": 6245.25}
+{"type": "exit", "ts_ns": 1754488521239158473, "side": "short", "qty": 2, "entry_ts_ns": 1754487871297181203, "entry_price": 6333.25, "exit_ts_ns": 1754488521239158473, "exit_price": 6344.5, "reason": "stop", "commission": 3.0, "pnl": -115.5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754489100009492865, "side": "long", "swing": 6343.75, "S": 17.5, "strengths": {"h1": -0.4, "h2": 0.3466666666666667, "h3": 0.2666666666666667, "l1": 0.5, "l2": 1.0, "l3": 0.21523691232130188, "k1": 1.0, "k2": -0.5333333333333334, "k3": -0.41428571428571426}, "C": 0.361714123654685, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754489100009492865, "side": "long", "limit": 6340.0, "stop": 6330.25, "target": 6418.0}
+{"strategy": "v3", "swing": 6343.75, "S": 9.75, "C": 0.361714123654685, "strengths": {"h1": -0.4, "h2": 0.3466666666666667, "h3": 0.2666666666666667, "l1": 0.5, "l2": 1.0, "l3": 0.21523691232130188, "k1": 1.0, "k2": -0.5333333333333334, "k3": -0.41428571428571426}, "C_rel": 0.0881630337924072, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754489100009492865, "price": 6340.0, "side": "long", "stop": 6330.25, "target": 6418.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6343.75, "S": 9.75, "C": 0.361714123654685, "strengths": {"h1": -0.4, "h2": 0.3466666666666667, "h3": 0.2666666666666667, "l1": 0.5, "l2": 1.0, "l3": 0.21523691232130188, "k1": 1.0, "k2": -0.5333333333333334, "k3": -0.41428571428571426}, "C_rel": 0.0881630337924072, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1754489695057417729, "side": "long", "qty": 2, "price": 6340.0, "stop": 6330.25, "target": 6418.0}
+{"type": "exit", "ts_ns": 1754490208135663207, "side": "long", "qty": 2, "entry_ts_ns": 1754489695057417729, "entry_price": 6340.0, "exit_ts_ns": 1754490208135663207, "exit_price": 6330.0, "reason": "stop", "commission": 3.0, "pnl": -103.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754505300017140365, "side": "long", "swing": 6375.0, "S": 13.25, "strengths": {"h1": -0.4, "h2": 0.3466666666666667, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.23783937947858727, "k1": 1.0, "k2": -0.9763779527559056, "k3": -0.44339622641509435}, "C": 0.3699406770070877, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754505300017140365, "side": "long", "limit": 6374.5, "stop": 6362.75, "target": 6468.5}
+{"strategy": "v3", "swing": 6375.0, "S": 11.75, "C": 0.3699406770070877, "strengths": {"h1": -0.4, "h2": 0.3466666666666667, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.23783937947858727, "k1": 1.0, "k2": -0.9763779527559056, "k3": -0.44339622641509435}, "C_rel": 0.09991525286726818, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754505300017140365, "price": 6374.5, "side": "long", "stop": 6362.75, "target": 6468.5, "qty": 0, "taken": false, "reason": "max_trades"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754573400000214331, "bars_1m": 1380, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754574600014526627, "side": "short", "swing": 6405.25, "S": 12.5, "strengths": {"h1": 0.0, "h2": -1.0, "h3": -0.09599999999999997, "l1": 0.5, "l2": 0.0, "l3": 0.3118494450914282, "k1": 0.0, "k2": 0.19199999999999995, "k3": -0.09999999999999998}, "C": 0.010403373977525669, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754659800000144131, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754661000005771779, "side": "long", "swing": 6389.75, "S": 18.75, "strengths": {"h1": -0.8, "h2": 0.3875, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.002367945264248738, "k1": 1.0, "k2": -0.8407079646017699, "k3": -0.44666666666666666}, "C": 0.41151860466639384, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754661000005771779, "side": "long", "limit": 6393.0, "stop": 6376.5, "target": 6525.0}
+{"strategy": "v3", "swing": 6389.75, "S": 16.5, "C": 0.41151860466639384, "strengths": {"h1": -0.8, "h2": 0.3875, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.002367945264248738, "k1": 1.0, "k2": -0.8407079646017699, "k3": -0.44666666666666666}, "C_rel": 0.15931229238056266, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754661000005771779, "price": 6393.0, "side": "long", "stop": 6376.5, "target": 6525.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6389.75, "S": 16.5, "C": 0.41151860466639384, "strengths": {"h1": -0.8, "h2": 0.3875, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.002367945264248738, "k1": 1.0, "k2": -0.8407079646017699, "k3": -0.44666666666666666}, "C_rel": 0.15931229238056266, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1754661025305898087, "side": "long", "qty": 1, "price": 6393.0, "stop": 6376.5, "target": 6525.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754676300021736857, "side": "long", "swing": 6416.0, "S": 14.25, "strengths": {"h1": -0.8, "h2": 0.3875, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.1722702018185343, "k1": 1.0, "k2": -0.9296482412060301, "k3": -0.38596491228070173}, "C": 0.4306543776509024, "fired": false, "reason": "position_open"}
+{"type": "exit", "ts_ns": 1754680500002940495, "side": "long", "qty": 1, "entry_ts_ns": 1754661025305898087, "entry_price": 6393.0, "exit_ts_ns": 1754680500002940495, "exit_price": 6414.25, "reason": "flatten", "commission": 1.5, "pnl": 104.75}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1754919000000201069, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1754923800005002969, "side": "short", "swing": 6410.0, "S": 18.0, "strengths": {"h1": 0.0, "h2": -0.11464968152866242, "h3": 0.4642857142857143, "l1": 0.5, "l2": 1.0, "l3": 0.1636723058428416, "k1": 1.0, "k2": -0.7802197802197802, "k3": -0.3194444444444444}, "C": 0.3695961487988307, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1754923800005002969, "side": "short", "limit": 6411.0, "stop": 6427.25, "target": 6281.0}
+{"strategy": "v3", "swing": 6410.0, "S": 16.25, "C": 0.3695961487988307, "strengths": {"h1": 0.0, "h2": -0.11464968152866242, "h3": 0.4642857142857143, "l1": 0.5, "l2": 1.0, "l3": 0.1636723058428416, "k1": 1.0, "k2": -0.7802197802197802, "k3": -0.3194444444444444}, "C_rel": 0.09942306971261528, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1754923800005002969, "price": 6411.0, "side": "short", "stop": 6427.25, "target": 6281.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6410.0, "S": 16.25, "C": 0.3695961487988307, "strengths": {"h1": 0.0, "h2": -0.11464968152866242, "h3": 0.4642857142857143, "l1": 0.5, "l2": 1.0, "l3": 0.1636723058428416, "k1": 1.0, "k2": -0.7802197802197802, "k3": -0.3194444444444444}, "C_rel": 0.09942306971261528, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1754923837013934881, "side": "short", "qty": 1, "price": 6411.0, "stop": 6427.25, "target": 6281.0}
+{"type": "exit", "ts_ns": 1754928518357540101, "side": "short", "qty": 1, "entry_ts_ns": 1754923837013934881, "entry_price": 6411.0, "exit_ts_ns": 1754928518357540101, "exit_price": 6427.5, "reason": "stop", "commission": 1.5, "pnl": -84.0}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755005400001658929, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755021000452145471, "side": "long", "swing": 6461.25, "S": 53.5, "strengths": {"h1": -0.4, "h2": 1.0, "h3": 0.5, "l1": 0.5, "l2": 0.0, "l3": -0.1509429758602639, "k1": 0.0, "k2": -0.9858657243816253, "k3": -1.0}, "C": 0.03995155435661381, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755091800000005259, "bars_1m": 1380, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755095400132176127, "side": "short", "swing": 6485.0, "S": 20.75, "strengths": {"h1": 0.0, "h2": -0.7154471544715447, "h3": -0.23275862068965514, "l1": 0.5, "l2": 1.0, "l3": 0.6216711005901449, "k1": 1.0, "k2": 0.024096385542168752, "k3": -0.41566265060240964}, "C": 0.3202431991262584, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755095400132176127, "side": "short", "limit": 6483.0, "stop": 6503.0, "target": 6323.0}
+{"strategy": "v3", "swing": 6485.0, "S": 20.0, "C": 0.3202431991262584, "strengths": {"h1": 0.0, "h2": -0.7154471544715447, "h3": -0.23275862068965514, "l1": 0.5, "l2": 1.0, "l3": 0.6216711005901449, "k1": 1.0, "k2": 0.024096385542168752, "k3": -0.41566265060240964}, "C_rel": 0.028918855894654913, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755095400132176127, "price": 6483.0, "side": "short", "stop": 6503.0, "target": 6323.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6485.0, "S": 20.0, "C": 0.3202431991262584, "strengths": {"h1": 0.0, "h2": -0.7154471544715447, "h3": -0.23275862068965514, "l1": 0.5, "l2": 1.0, "l3": 0.6216711005901449, "k1": 1.0, "k2": 0.024096385542168752, "k3": -0.41566265060240964}, "C_rel": 0.028918855894654913, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755095415043057931, "side": "short", "qty": 1, "price": 6483.0, "stop": 6503.0, "target": 6323.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755112500014974085, "side": "long", "swing": 6482.75, "S": 11.25, "strengths": {"h1": 0.0, "h2": 0.7154471544715447, "h3": 0.26724137931034486, "l1": 0.5, "l2": 1.0, "l3": 0.4701228803942544, "k1": 0.0, "k2": -0.07228915662650603, "k3": -0.45555555555555555}, "C": 0.3259943590318412, "fired": false, "reason": "position_open"}
+{"type": "exit", "ts_ns": 1755112500014974085, "side": "short", "qty": 1, "entry_ts_ns": 1755095415043057931, "entry_price": 6483.0, "exit_ts_ns": 1755112500014974085, "exit_price": 6483.5, "reason": "flatten", "commission": 1.5, "pnl": -4.0}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755178200001576767, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755264600000189321, "bars_1m": 1380, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755264900006031755, "side": "short", "swing": 6492.0, "S": 14.25, "strengths": {"h1": -0.4, "h2": -0.48120300751879697, "h3": 0.42045454545454547, "l1": 0.5, "l2": 1.0, "l3": -0.5632977731945786, "k1": 1.0, "k2": -0.8409090909090909, "k3": -0.4385964912280702}, "C": 0.19319343633231084, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755279300005955837, "side": "long", "swing": 6479.5, "S": 19.5, "strengths": {"h1": 0.4, "h2": 0.48120300751879697, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.46993559383142997, "k1": 1.0, "k2": 0.1957671957671958, "k3": -0.33974358974358976}, "C": 0.30094774769779303, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755279300005955837, "side": "long", "limit": 6480.25, "stop": 6461.0, "target": 6634.25}
+{"strategy": "v3", "swing": 6479.5, "S": 19.25, "C": 0.30094774769779303, "strengths": {"h1": 0.4, "h2": 0.48120300751879697, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.46993559383142997, "k1": 1.0, "k2": 0.1957671957671958, "k3": -0.33974358974358976}, "C_rel": 0.001353925282561492, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755279300005955837, "price": 6480.25, "side": "long", "stop": 6461.0, "target": 6634.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6479.5, "S": 19.25, "C": 0.30094774769779303, "strengths": {"h1": 0.4, "h2": 0.48120300751879697, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.46993559383142997, "k1": 1.0, "k2": 0.1957671957671958, "k3": -0.33974358974358976}, "C_rel": 0.001353925282561492, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755279326738391811, "side": "long", "qty": 1, "price": 6480.25, "stop": 6461.0, "target": 6634.25}
+{"type": "exit", "ts_ns": 1755285300020761085, "side": "long", "qty": 1, "entry_ts_ns": 1755279326738391811, "entry_price": 6480.25, "exit_ts_ns": 1755285300020761085, "exit_price": 6475.5, "reason": "flatten", "commission": 1.5, "pnl": -25.25}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755523800000005141, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755538500120087655, "side": "long", "swing": 6469.75, "S": 13.25, "strengths": {"h1": -0.2, "h2": -0.3835616438356164, "h3": -0.004424778761061954, "l1": 0.5, "l2": 1.0, "l3": 0.8410068649885583, "k1": 0.0, "k2": 0.008849557522123908, "k3": -0.3679245283018868}, "C": 0.23906689646607635, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755610200000434987, "bars_1m": 1379, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755610500025304785, "side": "short", "swing": 6459.5, "S": 13.0, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.4042553191489362, "l1": 0.5, "l2": 1.0, "l3": 0.6153045926016582, "k1": 1.0, "k2": -0.8085106382978724, "k3": -0.4423076923076923}, "C": 0.45759764753521787, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755610500025304785, "side": "short", "limit": 6461.25, "stop": 6469.25, "target": 6397.25}
+{"strategy": "v3", "swing": 6459.5, "S": 8.0, "C": 0.45759764753521787, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.4042553191489362, "l1": 0.5, "l2": 1.0, "l3": 0.6153045926016582, "k1": 1.0, "k2": -0.8085106382978724, "k3": -0.4423076923076923}, "C_rel": 0.2251394964788827, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755610500025304785, "price": 6461.25, "side": "short", "stop": 6469.25, "target": 6397.25, "qty": 3, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6459.5, "S": 8.0, "C": 0.45759764753521787, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.4042553191489362, "l1": 0.5, "l2": 1.0, "l3": 0.6153045926016582, "k1": 1.0, "k2": -0.8085106382978724, "k3": -0.4423076923076923}, "C_rel": 0.2251394964788827, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755610670441052377, "side": "short", "qty": 3, "price": 6461.25, "stop": 6469.25, "target": 6397.25}
+{"type": "exit", "ts_ns": 1755610935035081753, "side": "short", "qty": 3, "entry_ts_ns": 1755610670441052377, "entry_price": 6461.25, "exit_ts_ns": 1755610935035081753, "exit_price": 6469.5, "reason": "stop", "commission": 4.5, "pnl": -128.25}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755612300001933713, "side": "long", "swing": 6468.75, "S": 17.0, "strengths": {"h1": -0.2, "h2": -0.2777777777777778, "h3": 0.43617021276595747, "l1": 0.5, "l2": 1.0, "l3": 0.7515442365842967, "k1": 1.0, "k2": -0.8723404255319149, "k3": -0.47058823529411764}, "C": 0.40273725224906715, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755612300001933713, "side": "long", "limit": 6469.75, "stop": 6459.0, "target": 6555.75}
+{"strategy": "v3", "swing": 6468.75, "S": 10.75, "C": 0.40273725224906715, "strengths": {"h1": -0.2, "h2": -0.2777777777777778, "h3": 0.43617021276595747, "l1": 0.5, "l2": 1.0, "l3": 0.7515442365842967, "k1": 1.0, "k2": -0.8723404255319149, "k3": -0.47058823529411764}, "C_rel": 0.1467675032129531, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755612300001933713, "price": 6469.75, "side": "long", "stop": 6459.0, "target": 6555.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6468.75, "S": 10.75, "C": 0.40273725224906715, "strengths": {"h1": -0.2, "h2": -0.2777777777777778, "h3": 0.43617021276595747, "l1": 0.5, "l2": 1.0, "l3": 0.7515442365842967, "k1": 1.0, "k2": -0.8723404255319149, "k3": -0.47058823529411764}, "C_rel": 0.1467675032129531, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755613670549519355, "side": "long", "qty": 2, "price": 6469.75, "stop": 6459.0, "target": 6555.75}
+{"type": "exit", "ts_ns": 1755614526675816841, "side": "long", "qty": 2, "entry_ts_ns": 1755613670549519355, "entry_price": 6469.75, "exit_ts_ns": 1755614526675816841, "exit_price": 6458.75, "reason": "stop", "commission": 3.0, "pnl": -113.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755615000004078485, "side": "short", "swing": 6454.75, "S": 23.0, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.6059545508540713, "k1": 1.0, "k2": -0.8095238095238095, "k3": -1.0}, "C": 0.4461427575939919, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755615000004078485, "side": "short", "limit": 6454.5, "stop": 6476.75, "target": 6276.5}
+{"strategy": "v3", "swing": 6454.75, "S": 22.25, "C": 0.4461427575939919, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.6059545508540713, "k1": 1.0, "k2": -0.8095238095238095, "k3": -1.0}, "C_rel": 0.20877536799141705, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755615000004078485, "price": 6454.5, "side": "short", "stop": 6476.75, "target": 6276.5, "qty": 0, "taken": false, "reason": "max_trades"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755630600015268775, "side": "short", "swing": 6422.5, "S": 14.25, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.2748547196481857, "k1": 1.0, "k2": -0.9055793991416309, "k3": -1.0}, "C": 0.39309763354935984, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755630600015268775, "side": "short", "limit": 6422.5, "stop": 6436.25, "target": 6312.5}
+{"strategy": "v3", "swing": 6422.5, "S": 13.75, "C": 0.39309763354935984, "strengths": {"h1": 0.2, "h2": 0.2777777777777778, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.2748547196481857, "k1": 1.0, "k2": -0.9055793991416309, "k3": -1.0}, "C_rel": 0.13299661935622836, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755630600015268775, "price": 6422.5, "side": "short", "stop": 6436.25, "target": 6312.5, "qty": 0, "taken": false, "reason": "max_trades"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755696600000595969, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755697200001480745, "side": "short", "swing": 6421.5, "S": 11.25, "strengths": {"h1": -0.2, "h2": 0.16666666666666666, "h3": 0.15517241379310343, "l1": 0.5, "l2": 1.0, "l3": 0.2751471831829468, "k1": 1.0, "k2": -0.31034482758620685, "k3": -0.43333333333333335}, "C": 0.3678986123719258, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755697200001480745, "side": "short", "limit": 6421.75, "stop": 6430.25, "target": 6353.75}
+{"strategy": "v3", "swing": 6421.5, "S": 8.5, "C": 0.3678986123719258, "strengths": {"h1": -0.2, "h2": 0.16666666666666666, "h3": 0.15517241379310343, "l1": 0.5, "l2": 1.0, "l3": 0.2751471831829468, "k1": 1.0, "k2": -0.31034482758620685, "k3": -0.43333333333333335}, "C_rel": 0.0969980176741797, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755697200001480745, "price": 6421.75, "side": "short", "stop": 6430.25, "target": 6353.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6421.5, "S": 8.5, "C": 0.3678986123719258, "strengths": {"h1": -0.2, "h2": 0.16666666666666666, "h3": 0.15517241379310343, "l1": 0.5, "l2": 1.0, "l3": 0.2751471831829468, "k1": 1.0, "k2": -0.31034482758620685, "k3": -0.43333333333333335}, "C_rel": 0.0969980176741797, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755697369000224945, "side": "short", "qty": 3, "price": 6421.75, "stop": 6430.25, "target": 6353.75}
+{"type": "stop_move", "ts_ns": 1755697816774484457, "stop": 6421.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697817264090173, "stop": 6421.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697817646526589, "stop": 6421.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697821973301787, "stop": 6421.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697822078966411, "stop": 6420.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697822078966411, "stop": 6420.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697822078966411, "stop": 6420.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697823744566107, "stop": 6420.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697873120916255, "stop": 6419.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697873132644383, "stop": 6419.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697873278924261, "stop": 6419.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697873355585669, "stop": 6419.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697874432391119, "stop": 6418.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697874587278113, "stop": 6418.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878180456965, "stop": 6418.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878347388163, "stop": 6418.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878349875913, "stop": 6417.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878356042815, "stop": 6417.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878480749641, "stop": 6417.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878959130451, "stop": 6417.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697878960509967, "stop": 6416.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697879200737597, "stop": 6416.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697879253942345, "stop": 6416.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697892870292331, "stop": 6416.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697892993346055, "stop": 6415.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697892993346055, "stop": 6415.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697893707888871, "stop": 6415.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697894461701057, "stop": 6415.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697894524830711, "stop": 6414.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697994890796035, "stop": 6414.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697995930338897, "stop": 6414.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697996149055951, "stop": 6414.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697996149055951, "stop": 6413.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697996680630889, "stop": 6413.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697997538257317, "stop": 6413.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697998180533609, "stop": 6413.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697998222530889, "stop": 6412.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697998748275041, "stop": 6412.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755697998748275041, "stop": 6412.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698000509528271, "stop": 6412.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6411.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6411.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6411.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6411.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6410.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6410.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6410.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6410.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6409.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6409.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6409.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6409.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6408.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6408.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6408.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6408.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022510916895, "stop": 6407.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022515371195, "stop": 6407.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698022517511537, "stop": 6407.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698046120643943, "stop": 6407.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698051046274317, "stop": 6406.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698051294368009, "stop": 6406.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698053399160597, "stop": 6406.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698061404857857, "stop": 6406.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698061404857857, "stop": 6405.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698061404857857, "stop": 6405.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698062779051425, "stop": 6405.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698062909537141, "stop": 6405.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698081876966189, "stop": 6404.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698172390365159, "stop": 6404.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698172390365159, "stop": 6404.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698172390365159, "stop": 6404.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698173355466561, "stop": 6403.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698173946484007, "stop": 6403.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698175824823091, "stop": 6403.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698175824823091, "stop": 6403.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698175827205689, "stop": 6402.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698175827205689, "stop": 6402.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698176111967031, "stop": 6402.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698177128220359, "stop": 6402.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698177213391025, "stop": 6401.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698178222212587, "stop": 6401.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698179630179145, "stop": 6401.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698185941575945, "stop": 6401.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698185972120817, "stop": 6400.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698186133532177, "stop": 6400.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698186138313783, "stop": 6400.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698186332288713, "stop": 6400.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698807395938841, "stop": 6399.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698807395938841, "stop": 6399.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698817986111413, "stop": 6399.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698817986111413, "stop": 6399.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698818015030885, "stop": 6398.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698818828655409, "stop": 6398.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698818839210893, "stop": 6398.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698824618964181, "stop": 6398.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698824642717853, "stop": 6397.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698824988140171, "stop": 6397.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698825397495453, "stop": 6397.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698825423467183, "stop": 6397.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698837361153113, "stop": 6396.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698856204514383, "stop": 6396.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698856448681243, "stop": 6396.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698859623149291, "stop": 6396.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902233577061, "stop": 6395.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902356794401, "stop": 6395.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902356794401, "stop": 6395.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902482570643, "stop": 6395.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902484418369, "stop": 6394.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698902484482877, "stop": 6394.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698908615958671, "stop": 6394.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698908673183069, "stop": 6394.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698944699427951, "stop": 6393.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698945945060987, "stop": 6393.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698945945060987, "stop": 6393.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698946852360731, "stop": 6393.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755698991781806325, "stop": 6392.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699067708259447, "stop": 6392.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699373192411211, "stop": 6392.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699373192411211, "stop": 6392.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699378950645751, "stop": 6391.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699380210429957, "stop": 6391.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699380218477551, "stop": 6391.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699383637215213, "stop": 6391.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699383644033637, "stop": 6390.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699390798794647, "stop": 6390.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699390798794647, "stop": 6390.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699390798794647, "stop": 6390.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699392347465449, "stop": 6389.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699392529091027, "stop": 6389.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699392707097447, "stop": 6389.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699394714843749, "stop": 6389.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699395781106891, "stop": 6388.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699395945684961, "stop": 6388.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699396147830033, "stop": 6388.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699432041449115, "stop": 6388.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699432302238765, "stop": 6387.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699433730818495, "stop": 6387.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699434224673225, "stop": 6387.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755699436471496089, "stop": 6387.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700278318269793, "stop": 6386.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700278319514399, "stop": 6386.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700278332735991, "stop": 6386.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700867098001937, "stop": 6386.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700867098001937, "stop": 6385.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700867098001937, "stop": 6385.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700867149921549, "stop": 6385.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700867149921549, "stop": 6385.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700868322283277, "stop": 6384.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700868781545541, "stop": 6384.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755700877971720673, "stop": 6384.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701182279095525, "stop": 6384.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701187565623863, "stop": 6383.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701188669923891, "stop": 6383.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701188987917869, "stop": 6383.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701191170414483, "stop": 6383.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701191523136407, "stop": 6382.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701191907250285, "stop": 6382.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701192256476449, "stop": 6382.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701192633560425, "stop": 6382.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701192646388377, "stop": 6381.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701192675459635, "stop": 6381.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701194218633703, "stop": 6381.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701194408871631, "stop": 6381.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701197606827457, "stop": 6380.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701634099284967, "stop": 6380.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701637351440431, "stop": 6380.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701638525138631, "stop": 6380.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1755701638525138631, "stop": 6379.75, "reason": "trail_r"}
+{"type": "exit", "ts_ns": 1755702558951260443, "side": "short", "qty": 3, "entry_ts_ns": 1755697369000224945, "entry_price": 6421.75, "exit_ts_ns": 1755702558951260443, "exit_price": 6380.0, "reason": "stop", "commission": 4.5, "pnl": 621.75}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755711900001410153, "side": "long", "swing": 6408.5, "S": 17.5, "strengths": {"h1": 0.2, "h2": -0.16666666666666666, "h3": -0.46551724137931033, "l1": 0.5, "l2": 1.0, "l3": 0.8797671152961044, "k1": 1.0, "k2": -0.2558139534883721, "k3": -0.4642857142857143}, "C": 0.3461865417348874, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755711900001410153, "side": "long", "limit": 6408.5, "stop": 6392.5, "target": 6536.5}
+{"strategy": "v3", "swing": 6408.5, "S": 16.0, "C": 0.3461865417348874, "strengths": {"h1": 0.2, "h2": -0.16666666666666666, "h3": -0.46551724137931033, "l1": 0.5, "l2": 1.0, "l3": 0.8797671152961044, "k1": 1.0, "k2": -0.2558139534883721, "k3": -0.4642857142857143}, "C_rel": 0.065980773906982, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755711900001410153, "price": 6408.5, "side": "long", "stop": 6392.5, "target": 6536.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6408.5, "S": 16.0, "C": 0.3461865417348874, "strengths": {"h1": 0.2, "h2": -0.16666666666666666, "h3": -0.46551724137931033, "l1": 0.5, "l2": 1.0, "l3": 0.8797671152961044, "k1": 1.0, "k2": -0.2558139534883721, "k3": -0.4642857142857143}, "C_rel": 0.065980773906982, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755712238326653733, "side": "long", "qty": 1, "price": 6408.5, "stop": 6392.5, "target": 6536.5}
+{"type": "exit", "ts_ns": 1755712981459125065, "side": "long", "qty": 1, "entry_ts_ns": 1755712238326653733, "entry_price": 6408.5, "exit_ts_ns": 1755712981459125065, "exit_price": 6392.25, "reason": "stop", "commission": 1.5, "pnl": -82.75}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755714000027737119, "side": "short", "swing": 6393.0, "S": 20.0, "strengths": {"h1": -0.2, "h2": 0.16666666666666666, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.246957758736849, "k1": 0.0, "k2": -0.3023255813953488, "k3": -0.35}, "C": 0.26683049976865375, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755717300047861159, "side": "long", "swing": 6413.25, "S": 30.25, "strengths": {"h1": 0.2, "h2": -0.16666666666666666, "h3": -0.28448275862068967, "l1": 0.5, "l2": 1.0, "l3": 0.3876716993983422, "k1": 1.0, "k2": -0.39534883720930236, "k3": -0.4628099173553719}, "C": 0.300265200005358, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755717300047861159, "side": "long", "limit": 6412.25, "stop": 6385.0, "target": 6630.25}
+{"strategy": "v3", "swing": 6413.25, "S": 27.25, "C": 0.300265200005358, "strengths": {"h1": 0.2, "h2": -0.16666666666666666, "h3": -0.28448275862068967, "l1": 0.5, "l2": 1.0, "l3": 0.3876716993983422, "k1": 1.0, "k2": -0.39534883720930236, "k3": -0.4628099173553719}, "C_rel": 0.00037885715051144686, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755717300047861159, "price": 6412.25, "side": "long", "stop": 6385.0, "target": 6630.25, "qty": 0, "taken": false, "reason": "flattened"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755783000000192233, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755786300013077033, "side": "long", "swing": 6408.25, "S": 26.0, "strengths": {"h1": 0.6, "h2": -0.5441176470588235, "h3": 0.22340425531914898, "l1": 0.5, "l2": 1.0, "l3": 0.32682975141131043, "k1": 1.0, "k2": -0.5517241379310345, "k3": -0.46153846153846156}, "C": 0.37183806742739955, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1755786300013077033, "side": "long", "limit": 6408.0, "stop": 6383.25, "target": 6606.0}
+{"strategy": "v3", "swing": 6408.25, "S": 24.75, "C": 0.37183806742739955, "strengths": {"h1": 0.6, "h2": -0.5441176470588235, "h3": 0.22340425531914898, "l1": 0.5, "l2": 1.0, "l3": 0.32682975141131043, "k1": 1.0, "k2": -0.5517241379310345, "k3": -0.46153846153846156}, "C_rel": 0.10262581061057081, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1755786300013077033, "price": 6408.0, "side": "long", "stop": 6383.25, "target": 6606.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6408.25, "S": 24.75, "C": 0.37183806742739955, "strengths": {"h1": 0.6, "h2": -0.5441176470588235, "h3": 0.22340425531914898, "l1": 0.5, "l2": 1.0, "l3": 0.32682975141131043, "k1": 1.0, "k2": -0.5517241379310345, "k3": -0.46153846153846156}, "C_rel": 0.10262581061057081, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1755786342988709147, "side": "long", "qty": 1, "price": 6408.0, "stop": 6383.25, "target": 6606.0}
+{"type": "exit", "ts_ns": 1755792077434729465, "side": "long", "qty": 1, "entry_ts_ns": 1755786342988709147, "entry_price": 6408.0, "exit_ts_ns": 1755792077434729465, "exit_price": 6383.0, "reason": "stop", "commission": 1.5, "pnl": -126.5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1755800400434246771, "side": "long", "swing": 6392.75, "S": 23.5, "strengths": {"h1": 0.6, "h2": -0.5441176470588235, "h3": -0.23049645390070922, "l1": 0.5, "l2": 1.0, "l3": -0.18555649359786136, "k1": 0.0, "k2": 0.05641025641025643, "k3": -0.3351063829787234}, "C": 0.110784947598299, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1755869400000043487, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756128600000317363, "bars_1m": 1379, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756148400003299087, "side": "short", "swing": 6469.75, "S": 14.25, "strengths": {"h1": -0.2, "h2": 0.2826666666666667, "h3": 0.2518796992481203, "l1": 0.5, "l2": 1.0, "l3": 0.20608879081987713, "k1": 0.0, "k2": -0.5037593984962406, "k3": -0.4298245614035088}, "C": 0.20547568815184697, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756215000002185225, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756215300027925911, "side": "long", "swing": 6453.5, "S": 12.5, "strengths": {"h1": -0.6, "h2": -0.2542372881355932, "h3": 0.23484848484848486, "l1": 0.5, "l2": 1.0, "l3": 0.09743414224832724, "k1": 1.0, "k2": -0.4696969696969697, "k3": -0.27}, "C": 0.29073917599854987, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756233300021301299, "side": "long", "swing": 6464.75, "S": 12.25, "strengths": {"h1": -0.6, "h2": -0.2542372881355932, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 0.0, "k2": -0.9166666666666667, "k3": -0.4387755102040816}, "C": 0.254090395480226, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756301400000715309, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756304400020369481, "side": "long", "swing": 6488.5, "S": 19.25, "strengths": {"h1": 0.2, "h2": -0.345679012345679, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.5552923096625467, "k1": 1.0, "k2": -0.9736842105263157, "k3": -1.0}, "C": 0.46806302563104635, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756304400020369481, "side": "long", "limit": 6489.0, "stop": 6471.75, "target": 6627.0}
+{"strategy": "v3", "swing": 6488.5, "S": 17.25, "C": 0.46806302563104635, "strengths": {"h1": 0.2, "h2": -0.345679012345679, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.5552923096625467, "k1": 1.0, "k2": -0.9736842105263157, "k3": -1.0}, "C_rel": 0.24009003661578052, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756304400020369481, "price": 6489.0, "side": "long", "stop": 6471.75, "target": 6627.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6488.5, "S": 17.25, "C": 0.46806302563104635, "strengths": {"h1": 0.2, "h2": -0.345679012345679, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.5552923096625467, "k1": 1.0, "k2": -0.9736842105263157, "k3": -1.0}, "C_rel": 0.24009003661578052, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1756304590038249943, "side": "long", "qty": 1, "price": 6489.0, "stop": 6471.75, "target": 6627.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756317300562233077, "side": "long", "swing": 6495.5, "S": 14.25, "strengths": {"h1": 0.2, "h2": -0.345679012345679, "h3": 1.0, "l1": 0.5, "l2": 0.25, "l3": -0.23682917020420988, "k1": 0.0, "k2": -0.9583333333333333, "k3": -1.0}, "C": 0.09552045306473929, "fired": false, "reason": "position_open"}
+{"type": "exit", "ts_ns": 1756322100005687431, "side": "long", "qty": 1, "entry_ts_ns": 1756304590038249943, "entry_price": 6489.0, "exit_ts_ns": 1756322100005687431, "exit_price": 6489.75, "reason": "flatten", "commission": 1.5, "pnl": 2.25}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756387800000507509, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756389300006669989, "side": "short", "swing": 6492.0, "S": 12.25, "strengths": {"h1": 0.0, "h2": -0.3865546218487395, "h3": 0.03146853146853146, "l1": 0.5, "l2": 1.0, "l3": 0.3234737058097423, "k1": 1.0, "k2": -0.10666666666666669, "k3": -0.3877551020408163}, "C": 0.34318219414458406, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756389300006669989, "side": "short", "limit": 6489.0, "stop": 6500.0, "target": 6401.0}
+{"strategy": "v3", "swing": 6492.0, "S": 11.0, "C": 0.34318219414458406, "strengths": {"h1": 0.0, "h2": -0.3865546218487395, "h3": 0.03146853146853146, "l1": 0.5, "l2": 1.0, "l3": 0.3234737058097423, "k1": 1.0, "k2": -0.10666666666666669, "k3": -0.3877551020408163}, "C_rel": 0.06168884877797725, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756389300006669989, "price": 6489.0, "side": "short", "stop": 6500.0, "target": 6401.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6492.0, "S": 11.0, "C": 0.34318219414458406, "strengths": {"h1": 0.0, "h2": -0.3865546218487395, "h3": 0.03146853146853146, "l1": 0.5, "l2": 1.0, "l3": 0.3234737058097423, "k1": 1.0, "k2": -0.10666666666666669, "k3": -0.3877551020408163}, "C_rel": 0.06168884877797725, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1756389731290910917, "side": "short", "qty": 2, "price": 6489.0, "stop": 6500.0, "target": 6401.0}
+{"type": "exit", "ts_ns": 1756394165692487063, "side": "short", "qty": 2, "entry_ts_ns": 1756389731290910917, "entry_price": 6489.0, "exit_ts_ns": 1756394165692487063, "exit_price": 6500.25, "reason": "stop", "commission": 3.0, "pnl": -115.5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756405800139609851, "side": "long", "swing": 6513.0, "S": 12.75, "strengths": {"h1": 0.0, "h2": 0.3865546218487395, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.5836175559144275, "k1": 0.0, "k2": -0.9885714285714287, "k3": -1.0}, "C": 0.25813459675691525, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756474200000005415, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756475400009783569, "side": "short", "swing": 6491.75, "S": 21.0, "strengths": {"h1": -0.2, "h2": 0.8520710059171598, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.8910243116138653, "k1": 1.0, "k2": -0.9699248120300752, "k3": -0.4523809523809524}, "C": 0.5134191465176482, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756475400009783569, "side": "short", "limit": 6489.5, "stop": 6506.25, "target": 6355.5}
+{"strategy": "v3", "swing": 6491.75, "S": 16.75, "C": 0.5134191465176482, "strengths": {"h1": -0.2, "h2": 0.8520710059171598, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.8910243116138653, "k1": 1.0, "k2": -0.9699248120300752, "k3": -0.4523809523809524}, "C_rel": 0.30488449502521175, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756475400009783569, "price": 6489.5, "side": "short", "stop": 6506.25, "target": 6355.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6491.75, "S": 16.75, "C": 0.5134191465176482, "strengths": {"h1": -0.2, "h2": 0.8520710059171598, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.8910243116138653, "k1": 1.0, "k2": -0.9699248120300752, "k3": -0.4523809523809524}, "C_rel": 0.30488449502521175, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1756477200018884835, "side": "short", "limit": 6489.5, "reason": "timeout"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756733400000801495, "bars_1m": 1380, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756734300021410761, "side": "long", "swing": 6475.5, "S": 5.25, "strengths": {"h1": 0.0, "h2": -0.05291005291005291, "h3": 0.0, "l1": 0.5, "l2": 1.0, "l3": 0.04310875723611238, "k1": 0.0, "k2": 0.0, "k3": -0.35714285714285715}, "C": 0.17083182566727334, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756819800000178309, "bars_1m": 1140, "c15": 76, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756820100000113763, "side": "short", "swing": 6387.25, "S": 59.75, "strengths": {"h1": -0.6, "h2": 1.0, "h3": 0.5, "l1": 0.5, "l2": 0.0, "l3": 0.5907874088433489, "k1": 0.0, "k2": -0.9292929292929293, "k3": -1.0}, "C": 0.13109444066810444, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756840800004868105, "side": "long", "swing": 6413.75, "S": 18.75, "strengths": {"h1": 0.6, "h2": -1.0, "h3": -0.21578947368421053, "l1": 0.5, "l2": 0.0, "l3": 0.2621919244887257, "k1": 0.0, "k2": 0.23076923076923073, "k3": -0.21333333333333332}, "C": 0.02458639352000265, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756906200000312487, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756908000003482681, "side": "short", "swing": 6444.25, "S": 19.0, "strengths": {"h1": -1.0, "h2": -0.8125, "h3": 0.03237410071942448, "l1": 0.5, "l2": 1.0, "l3": 0.034527481992348584, "k1": 0.0, "k2": -0.06474820143884896, "k3": -0.4605263157894737}, "C": 0.031749457573656055, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756910700001914353, "side": "long", "swing": 6454.5, "S": 21.5, "strengths": {"h1": 1.0, "h2": 0.8125, "h3": 0.45683453237410077, "l1": 0.5, "l2": 1.0, "l3": 0.386438662640612, "k1": 1.0, "k2": -0.8732394366197183, "k3": -0.46511627906976744}, "C": 0.5305849600051059, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756910700001914353, "side": "long", "limit": 6457.5, "stop": 6437.25, "target": 6619.5}
+{"strategy": "v3", "swing": 6454.5, "S": 20.25, "C": 0.5305849600051059, "strengths": {"h1": 1.0, "h2": 0.8125, "h3": 0.45683453237410077, "l1": 0.5, "l2": 1.0, "l3": 0.386438662640612, "k1": 1.0, "k2": -0.8732394366197183, "k3": -0.46511627906976744}, "C_rel": 0.3294070857215799, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756910700001914353, "price": 6457.5, "side": "long", "stop": 6437.25, "target": 6619.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6454.5, "S": 20.25, "C": 0.5305849600051059, "strengths": {"h1": 1.0, "h2": 0.8125, "h3": 0.45683453237410077, "l1": 0.5, "l2": 1.0, "l3": 0.386438662640612, "k1": 1.0, "k2": -0.8732394366197183, "k3": -0.46511627906976744}, "C_rel": 0.3294070857215799, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1756912430247804613, "side": "long", "qty": 1, "price": 6457.5, "stop": 6437.25, "target": 6619.5}
+{"type": "exit", "ts_ns": 1756918157327023477, "side": "long", "qty": 1, "entry_ts_ns": 1756912430247804613, "entry_price": 6457.5, "exit_ts_ns": 1756918157327023477, "exit_price": 6437.0, "reason": "stop", "commission": 1.5, "pnl": -104.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756921500002157335, "side": "short", "swing": 6436.0, "S": 19.5, "strengths": {"h1": -1.0, "h2": -0.8125, "h3": 0.24820143884892087, "l1": 0.5, "l2": 1.0, "l3": 0.49337942479648067, "k1": 1.0, "k2": -0.5483870967741935, "k3": -0.3782051282051282}, "C": 0.26280372116593687, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1756992600000776153, "bars_1m": 1380, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756995000006484697, "side": "short", "swing": 6461.25, "S": 12.0, "strengths": {"h1": -1.0, "h2": -0.3841059602649007, "h3": 0.2012987012987013, "l1": 0.5, "l2": 1.0, "l3": 0.5958308247302605, "k1": 1.0, "k2": -0.4320987654320988, "k3": -0.4270833333333333}, "C": 0.30829144571351336, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756995000006484697, "side": "short", "limit": 6461.5, "stop": 6472.25, "target": 6375.5}
+{"strategy": "v3", "swing": 6461.25, "S": 10.75, "C": 0.30829144571351336, "strengths": {"h1": -1.0, "h2": -0.3841059602649007, "h3": 0.2012987012987013, "l1": 0.5, "l2": 1.0, "l3": 0.5958308247302605, "k1": 1.0, "k2": -0.4320987654320988, "k3": -0.4270833333333333}, "C_rel": 0.01184492244787624, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756995000006484697, "price": 6461.5, "side": "short", "stop": 6472.25, "target": 6375.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6461.25, "S": 10.75, "C": 0.30829144571351336, "strengths": {"h1": -1.0, "h2": -0.3841059602649007, "h3": 0.2012987012987013, "l1": 0.5, "l2": 1.0, "l3": 0.5958308247302605, "k1": 1.0, "k2": -0.4320987654320988, "k3": -0.4270833333333333}, "C_rel": 0.01184492244787624, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1756995068795212815, "side": "short", "qty": 2, "price": 6461.5, "stop": 6472.25, "target": 6375.5}
+{"type": "exit", "ts_ns": 1756995958271098369, "side": "short", "qty": 2, "entry_ts_ns": 1756995068795212815, "entry_price": 6461.5, "exit_ts_ns": 1756995958271098369, "exit_price": 6472.5, "reason": "stop", "commission": 3.0, "pnl": -113.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1756996800033962113, "side": "long", "swing": 6474.75, "S": 16.75, "strengths": {"h1": 1.0, "h2": 0.3841059602649007, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.549264538237794, "k1": 1.0, "k2": -0.8585858585858586, "k3": -1.0}, "C": 0.5026385319921064, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1756996800033962113, "side": "long", "limit": 6476.0, "stop": 6460.75, "target": 6598.0}
+{"strategy": "v3", "swing": 6474.75, "S": 15.25, "C": 0.5026385319921064, "strengths": {"h1": 1.0, "h2": 0.3841059602649007, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.549264538237794, "k1": 1.0, "k2": -0.8585858585858586, "k3": -1.0}, "C_rel": 0.2894836171315806, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1756996800033962113, "price": 6476.0, "side": "long", "stop": 6460.75, "target": 6598.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6474.75, "S": 15.25, "C": 0.5026385319921064, "strengths": {"h1": 1.0, "h2": 0.3841059602649007, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.549264538237794, "k1": 1.0, "k2": -0.8585858585858586, "k3": -1.0}, "C_rel": 0.2894836171315806, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1756996810522465129, "side": "long", "qty": 1, "price": 6476.0, "stop": 6460.75, "target": 6598.0}
+{"type": "exit", "ts_ns": 1757013300070072171, "side": "long", "qty": 1, "entry_ts_ns": 1756996810522465129, "entry_price": 6476.0, "exit_ts_ns": 1757013300070072171, "exit_price": 6503.0, "reason": "flatten", "commission": 1.5, "pnl": 133.5}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757079000000511589, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757082000008933821, "side": "short", "swing": 6502.5, "S": 32.75, "strengths": {"h1": -0.6, "h2": -0.7876106194690266, "h3": 0.5, "l1": 1.0, "l2": 1.0, "l3": 0.298443807659501, "k1": 1.0, "k2": -0.9895287958115183, "k3": -0.46946564885496184}, "C": 0.325074663491422, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1757082000008933821, "side": "short", "limit": 6513.0, "stop": 6527.0, "target": 6401.0}
+{"strategy": "v3", "swing": 6502.5, "S": 14.0, "C": 0.325074663491422, "strengths": {"h1": -0.6, "h2": -0.7876106194690266, "h3": 0.5, "l1": 1.0, "l2": 1.0, "l3": 0.298443807659501, "k1": 1.0, "k2": -0.9895287958115183, "k3": -0.46946564885496184}, "C_rel": 0.03582094784488859, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1757082000008933821, "price": 6513.0, "side": "short", "stop": 6527.0, "target": 6401.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6502.5, "S": 14.0, "C": 0.325074663491422, "strengths": {"h1": -0.6, "h2": -0.7876106194690266, "h3": 0.5, "l1": 1.0, "l2": 1.0, "l3": 0.298443807659501, "k1": 1.0, "k2": -0.9895287958115183, "k3": -0.46946564885496184}, "C_rel": 0.03582094784488859, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1757083800010451973, "side": "short", "limit": 6513.0, "reason": "timeout"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757094600000005023, "side": "short", "swing": 6471.0, "S": 19.0, "strengths": {"h1": -0.6, "h2": -0.7876106194690266, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.19902393580419414, "k1": 1.0, "k2": -0.6100278551532033, "k3": -0.28289473684210525}, "C": 0.29945619098854015, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757099400016952819, "side": "long", "swing": 6484.25, "S": 21.5, "strengths": {"h1": 0.6, "h2": 0.7876106194690266, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.1634724806271562, "k1": 0.0, "k2": 0.24791086350974934, "k3": -0.3488372093023256}, "C": 0.13728159337000145, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757338200000346277, "bars_1m": 1380, "c15": 92, "spent": 9}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757342700009853865, "side": "long", "swing": 6509.0, "S": 14.5, "strengths": {"h1": 0.0, "h2": 0.3008356545961003, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": -0.0012118812841089698, "k1": 0.0, "k2": -0.921259842519685, "k3": -0.4224137931034483}, "C": 0.29509925440433304, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757354100008585365, "side": "short", "swing": 6495.75, "S": 14.5, "strengths": {"h1": 0.0, "h2": -0.3008356545961003, "h3": -0.01754385964912286, "l1": 0.5, "l2": 1.0, "l3": 0.8255736128348922, "k1": 0.0, "k2": -0.18620689655172418, "k3": -0.4568965517241379}, "C": 0.2359968620590177, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757424600000431111, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757428500009257075, "side": "short", "swing": 6502.0, "S": 21.5, "strengths": {"h1": -0.4, "h2": -0.01904761904761905, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.6474622467364101, "k1": 1.0, "k2": -0.9834710743801653, "k3": -0.4476744186046512}, "C": 0.3971219286741804, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1757428500009257075, "side": "short", "limit": 6499.25, "stop": 6515.0, "target": 6373.25}
+{"strategy": "v3", "swing": 6502.0, "S": 15.75, "C": 0.3971219286741804, "strengths": {"h1": -0.4, "h2": -0.01904761904761905, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.6474622467364101, "k1": 1.0, "k2": -0.9834710743801653, "k3": -0.4476744186046512}, "C_rel": 0.13874561239168628, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1757428500009257075, "price": 6499.25, "side": "short", "stop": 6515.0, "target": 6373.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6502.0, "S": 15.75, "C": 0.3971219286741804, "strengths": {"h1": -0.4, "h2": -0.01904761904761905, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.6474622467364101, "k1": 1.0, "k2": -0.9834710743801653, "k3": -0.4476744186046512}, "C_rel": 0.13874561239168628, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1757429576542578593, "side": "short", "qty": 1, "price": 6499.25, "stop": 6515.0, "target": 6373.25}
+{"type": "exit", "ts_ns": 1757438782845468745, "side": "short", "qty": 1, "entry_ts_ns": 1757429576542578593, "entry_price": 6499.25, "exit_ts_ns": 1757438782845468745, "exit_price": 6515.25, "reason": "stop", "commission": 1.5, "pnl": -81.5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757440500010204323, "side": "long", "swing": 6515.0, "S": 19.0, "strengths": {"h1": 0.4, "h2": 0.01904761904761905, "h3": 0.13953488372093026, "l1": 0.5, "l2": 1.0, "l3": -0.11576824883273379, "k1": 0.0, "k2": -0.5474452554744527, "k3": -0.29605263157894735}, "C": 0.16892049626102495, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757443800459152811, "side": "long", "swing": 6517.5, "S": 21.0, "strengths": {"h1": 0.4, "h2": 0.01904761904761905, "h3": 0.2325581395348837, "l1": 0.5, "l2": 1.0, "l3": 0.7815653988342294, "k1": 1.0, "k2": -0.6642335766423357, "k3": -0.3630952380952381}, "C": 0.45997123862518163, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1757443800459152811, "side": "long", "limit": 6516.5, "stop": 6496.75, "target": 6674.5}
+{"strategy": "v3", "swing": 6517.5, "S": 19.75, "C": 0.45997123862518163, "strengths": {"h1": 0.4, "h2": 0.01904761904761905, "h3": 0.2325581395348837, "l1": 0.5, "l2": 1.0, "l3": 0.7815653988342294, "k1": 1.0, "k2": -0.6642335766423357, "k3": -0.3630952380952381}, "C_rel": 0.22853034089311666, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1757443800459152811, "price": 6516.5, "side": "long", "stop": 6496.75, "target": 6674.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6517.5, "S": 19.75, "C": 0.45997123862518163, "strengths": {"h1": 0.4, "h2": 0.01904761904761905, "h3": 0.2325581395348837, "l1": 0.5, "l2": 1.0, "l3": 0.7815653988342294, "k1": 1.0, "k2": -0.6642335766423357, "k3": -0.3630952380952381}, "C_rel": 0.22853034089311666, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1757444125384723203, "side": "long", "qty": 1, "price": 6516.5, "stop": 6496.75, "target": 6674.5}
+{"type": "exit", "ts_ns": 1757445300002655179, "side": "long", "qty": 1, "entry_ts_ns": 1757444125384723203, "entry_price": 6516.5, "exit_ts_ns": 1757445300002655179, "exit_price": 6512.75, "reason": "flatten", "commission": 1.5, "pnl": -20.25}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757511000000897879, "bars_1m": 1378, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757513700008364239, "side": "long", "swing": 6559.25, "S": 17.25, "strengths": {"h1": 0.4, "h2": 1.0, "h3": 0.37662337662337664, "l1": 0.5, "l2": 0.0, "l3": 0.18873828942478837, "k1": 0.0, "k2": -0.7532467532467533, "k3": -0.36231884057971014}, "C": 0.17413598999525773, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757597400000177559, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757598900158639945, "side": "long", "swing": 6562.25, "S": 32.5, "strengths": {"h1": 0.0, "h2": 0.9308176100628931, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.13569850155433819, "k1": 1.0, "k2": -0.9692307692307693, "k3": -1.0}, "C": 0.4042251891493256, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1757598900158639945, "side": "long", "limit": 6563.5, "stop": 6535.0, "target": 6791.5}
+{"strategy": "v3", "swing": 6562.25, "S": 28.5, "C": 0.4042251891493256, "strengths": {"h1": 0.0, "h2": 0.9308176100628931, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.13569850155433819, "k1": 1.0, "k2": -0.9692307692307693, "k3": -1.0}, "C_rel": 0.14889312735617943, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1757598900158639945, "price": 6563.5, "side": "long", "stop": 6535.0, "target": 6791.5, "qty": 0, "taken": false, "reason": "too_wide"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757618400198467251, "side": "long", "swing": 6593.0, "S": 8.0, "strengths": {"h1": 0.0, "h2": 0.9308176100628931, "h3": 0.5, "l1": 0.5, "l2": 0.0, "l3": 0.09464514952212845, "k1": 0.0, "k2": -0.9663865546218486, "k3": -0.4375}, "C": 0.12739091708962647, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757683800000551349, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757686200004789789, "side": "long", "swing": 6593.25, "S": 11.5, "strengths": {"h1": 0.4, "h2": -0.10416666666666667, "h3": 0.4629629629629629, "l1": 0.5, "l2": 1.0, "l3": 0.15452362800541639, "k1": 1.0, "k2": -0.9259259259259258, "k3": -0.30434782608695654}, "C": 0.3879951194844071, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1757686200004789789, "side": "long", "limit": 6593.5, "stop": 6584.0, "target": 6669.5}
+{"strategy": "v3", "swing": 6593.25, "S": 9.5, "C": 0.3879951194844071, "strengths": {"h1": 0.4, "h2": -0.10416666666666667, "h3": 0.4629629629629629, "l1": 0.5, "l2": 1.0, "l3": 0.15452362800541639, "k1": 1.0, "k2": -0.9259259259259258, "k3": -0.30434782608695654}, "C_rel": 0.12570731354915307, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1757686200004789789, "price": 6593.5, "side": "long", "stop": 6584.0, "target": 6669.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6593.25, "S": 9.5, "C": 0.3879951194844071, "strengths": {"h1": 0.4, "h2": -0.10416666666666667, "h3": 0.4629629629629629, "l1": 0.5, "l2": 1.0, "l3": 0.15452362800541639, "k1": 1.0, "k2": -0.9259259259259258, "k3": -0.30434782608695654}, "C_rel": 0.12570731354915307, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1757686244779213091, "side": "long", "qty": 2, "price": 6593.5, "stop": 6584.0, "target": 6669.5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757688900107194301, "side": "long", "swing": 6595.75, "S": 11.25, "strengths": {"h1": 0.4, "h2": -0.10416666666666667, "h3": 0.47530864197530864, "l1": 0.5, "l2": 1.0, "l3": 0.3055138776857842, "k1": 1.0, "k2": -0.9506172839506173, "k3": -0.3111111111111111}, "C": 0.40859629630468086, "fired": false, "reason": "position_open"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1757701800000806723, "side": "long", "swing": 6598.75, "S": 13.75, "strengths": {"h1": 0.4, "h2": -0.10416666666666667, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.4668764135804806, "k1": 1.0, "k2": -0.9574468085106382, "k3": -0.4636363636363636}, "C": 0.5171273088281596, "fired": false, "reason": "position_open"}
+{"type": "exit", "ts_ns": 1757704500001077717, "side": "long", "qty": 2, "entry_ts_ns": 1757686244779213091, "entry_price": 6593.5, "exit_ts_ns": 1757704500001077717, "exit_price": 6599.75, "reason": "flatten", "commission": 3.0, "pnl": 59.5}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1757943000000540339, "bars_1m": 1377, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758029400003777663, "bars_1m": 1377, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758030000002755195, "side": "short", "swing": 6624.0, "S": 11.0, "strengths": {"h1": -0.6, "h2": -0.5833333333333334, "h3": 0.2, "l1": 0.5, "l2": 1.0, "l3": 0.20063534525999038, "k1": 1.0, "k2": -0.4, "k3": -0.4318181818181818}, "C": 0.27091128472486115, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758048600055146859, "side": "long", "swing": 6616.75, "S": 6.75, "strengths": {"h1": 0.6, "h2": 0.5833333333333334, "h3": -0.35, "l1": 0.5, "l2": 1.0, "l3": -0.9147300117199784, "k1": 0.0, "k2": 0.2230215827338129, "k3": -0.35185185185185186}, "C": 0.0886996409389939, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed_missing", "ts_ns": 1758115800000836919, "reason": "no_1m_bars", "warmup": true}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758132000152201969, "side": "long", "swing": 6662.25, "S": 9.0, "strengths": {"h1": 0.0, "h2": 0.0, "h3": 0.0, "l1": 0.5, "l2": 1.0, "l3": 0.7086633040602878, "k1": 1.0, "k2": -0.20388349514563098, "k3": -0.375}, "C": 0.412901193044609, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758132000152201969, "side": "long", "limit": 6663.0, "stop": 6656.5, "target": 6715.0}
+{"strategy": "v3", "swing": 6662.25, "S": 6.5, "C": 0.412901193044609, "strengths": {"h1": 0.0, "h2": 0.0, "h3": 0.0, "l1": 0.5, "l2": 1.0, "l3": 0.7086633040602878, "k1": 1.0, "k2": -0.20388349514563098, "k3": -0.375}, "C_rel": 0.16128741863515572, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758132000152201969, "price": 6663.0, "side": "long", "stop": 6656.5, "target": 6715.0, "qty": 0, "taken": false, "reason": "warmup"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758202200000189415, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758221100560536927, "side": "short", "swing": 6693.5, "S": 19.0, "strengths": {"h1": -0.4, "h2": -0.7019867549668874, "h3": -0.011210762331838597, "l1": 0.5, "l2": 1.0, "l3": 0.33660292794033936, "k1": 1.0, "k2": 0.022421524663677195, "k3": -0.3815789473684211}, "C": 0.2936400373276868, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758288600000444891, "bars_1m": 1380, "c15": 92, "spent": 13}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758303900451374035, "side": "long", "swing": 6712.25, "S": 25.75, "strengths": {"h1": 0.4, "h2": 0.6178010471204188, "h3": 0.5, "l1": 0.5, "l2": 0.0, "l3": 0.75355908051805, "k1": 0.0, "k2": -0.9411764705882353, "k3": -0.39805825242718446}, "C": 0.22750930264325422, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758308400006744307, "side": "long", "swing": 6714.0, "S": 8.75, "strengths": {"h1": 0.4, "h2": 0.6178010471204188, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": -0.9866666666666666, "k3": -0.44285714285714284}, "C": 0.554437347294939, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758308400006744307, "side": "long", "limit": 6714.5, "stop": 6708.0, "target": 6766.5}
+{"strategy": "v3", "swing": 6714.0, "S": 6.5, "C": 0.554437347294939, "strengths": {"h1": 0.4, "h2": 0.6178010471204188, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": -0.9866666666666666, "k3": -0.44285714285714284}, "C_rel": 0.36348192470705576, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758308400006744307, "price": 6714.5, "side": "long", "stop": 6708.0, "target": 6766.5, "qty": 4, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6714.0, "S": 6.5, "C": 0.554437347294939, "strengths": {"h1": 0.4, "h2": 0.6178010471204188, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 1.0, "k1": 1.0, "k2": -0.9866666666666666, "k3": -0.44285714285714284}, "C_rel": 0.36348192470705576, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1758309300020382247, "side": "long", "limit": 6714.5, "reason": "flatten"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758547800000177025, "bars_1m": 1379, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758548100017813799, "side": "long", "swing": 6708.5, "S": 11.5, "strengths": {"h1": -0.2, "h2": -0.711864406779661, "h3": 0.07692307692307687, "l1": 0.5, "l2": 1.0, "l3": 0.5254838844127826, "k1": 1.0, "k2": -0.15384615384615374, "k3": -0.40217391304347827}, "C": 0.33450967264184844, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758548100017813799, "side": "long", "limit": 6709.0, "stop": 6698.75, "target": 6791.0}
+{"strategy": "v3", "swing": 6708.5, "S": 10.25, "C": 0.33450967264184844, "strengths": {"h1": -0.2, "h2": -0.711864406779661, "h3": 0.07692307692307687, "l1": 0.5, "l2": 1.0, "l3": 0.5254838844127826, "k1": 1.0, "k2": -0.15384615384615374, "k3": -0.40217391304347827}, "C_rel": 0.0492995323454978, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758548100017813799, "price": 6709.0, "side": "long", "stop": 6698.75, "target": 6791.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6708.5, "S": 10.25, "C": 0.33450967264184844, "strengths": {"h1": -0.2, "h2": -0.711864406779661, "h3": 0.07692307692307687, "l1": 0.5, "l2": 1.0, "l3": 0.5254838844127826, "k1": 1.0, "k2": -0.15384615384615374, "k3": -0.40217391304347827}, "C_rel": 0.0492995323454978, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1758548158794935241, "side": "long", "qty": 2, "price": 6709.0, "stop": 6698.75, "target": 6791.0}
+{"type": "stop_move", "ts_ns": 1758552219004840483, "stop": 6709.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552279646104489, "stop": 6709.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552332450170517, "stop": 6709.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552332464022245, "stop": 6709.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552340759768613, "stop": 6710.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552374664082225, "stop": 6710.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552464493111017, "stop": 6710.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552464493111017, "stop": 6710.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552465914560801, "stop": 6711.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552480111861817, "stop": 6711.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552480125928231, "stop": 6711.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552496456153555, "stop": 6711.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552509057730097, "stop": 6712.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552665572769245, "stop": 6712.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552665572769245, "stop": 6712.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552665572769245, "stop": 6712.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552670877805761, "stop": 6713.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552672985891413, "stop": 6713.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552692594890005, "stop": 6713.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758552693567403295, "stop": 6713.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553056437727117, "stop": 6714.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553062805957137, "stop": 6714.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553245421557343, "stop": 6714.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553245450046523, "stop": 6714.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553247712521019, "stop": 6715.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553266509934717, "stop": 6715.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553267992124543, "stop": 6715.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553269594842763, "stop": 6715.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553270600322709, "stop": 6716.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553270600322709, "stop": 6716.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553270600322709, "stop": 6716.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553270600322709, "stop": 6716.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758553310621035991, "stop": 6717.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557734238724787, "stop": 6717.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557738026851073, "stop": 6717.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557762716291851, "stop": 6717.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557762725710265, "stop": 6718.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557762819889947, "stop": 6718.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557767943248107, "stop": 6718.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557788207585717, "stop": 6718.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557881102300271, "stop": 6719.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557883834043309, "stop": 6719.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557886857867987, "stop": 6719.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557886880197389, "stop": 6719.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557886884937487, "stop": 6720.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758557886969973995, "stop": 6720.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558367330547957, "stop": 6720.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558371499981629, "stop": 6720.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558371499981629, "stop": 6721.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558475189751199, "stop": 6721.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558475189751199, "stop": 6721.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558481845614959, "stop": 6721.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558491058791125, "stop": 6722.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558493517966973, "stop": 6722.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558523730726701, "stop": 6722.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558564035529351, "stop": 6722.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558564035529351, "stop": 6723.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558705617843923, "stop": 6723.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558880305027831, "stop": 6723.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558880305027831, "stop": 6723.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558880305027831, "stop": 6724.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758558919894478253, "stop": 6724.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559058740928689, "stop": 6724.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559179283485913, "stop": 6724.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559179307716435, "stop": 6725.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559179307716435, "stop": 6725.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559179307716435, "stop": 6725.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559226174302565, "stop": 6725.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559716566668305, "stop": 6726.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559813021922161, "stop": 6726.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559840248439449, "stop": 6726.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559845896333429, "stop": 6726.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559848531625059, "stop": 6727.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758559852510767805, "stop": 6727.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560041745179549, "stop": 6727.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560043715507333, "stop": 6727.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560175843090531, "stop": 6728.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560176189682449, "stop": 6728.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560196702457695, "stop": 6728.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758560257136368793, "stop": 6728.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562166476660189, "stop": 6729.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562166510011575, "stop": 6729.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562210048792079, "stop": 6729.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562283121200725, "stop": 6729.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562346828337435, "stop": 6730.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562351389649959, "stop": 6730.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562363435362337, "stop": 6730.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758562374313005439, "stop": 6730.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758563087956077829, "stop": 6731.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758563325984286911, "stop": 6731.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758563326335107383, "stop": 6731.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758566394649780113, "stop": 6731.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758567454505503783, "stop": 6732.0, "reason": "trail_r"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758567600069017489, "side": "long", "swing": 6752.0, "S": 8.0, "strengths": {"h1": -0.2, "h2": -0.711864406779661, "h3": 0.5, "l1": 0.5, "l2": 0.0, "l3": -0.5983941826995913, "k1": 1.0, "k2": -0.982532751091703, "k3": -1.0}, "C": 0.026103817560785843, "fired": false, "reason": "position_open"}
+{"type": "stop_move", "ts_ns": 1758567625515506475, "stop": 6732.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758567625515506475, "stop": 6732.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758567650662775093, "stop": 6732.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568051207680667, "stop": 6733.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568089567966347, "stop": 6733.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568156192364065, "stop": 6733.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568157797083627, "stop": 6733.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568228946944155, "stop": 6734.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568260981119015, "stop": 6734.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568261156114421, "stop": 6734.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568274286830019, "stop": 6734.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568274838859631, "stop": 6735.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568279770813973, "stop": 6735.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758568283875483337, "stop": 6735.5, "reason": "trail_r"}
+{"type": "exit", "ts_ns": 1758568500236283203, "side": "long", "qty": 2, "entry_ts_ns": 1758548158794935241, "entry_price": 6709.0, "exit_ts_ns": 1758568500236283203, "exit_price": 6755.25, "reason": "flatten", "commission": 3.0, "pnl": 459.5}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758634200000178719, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758634500014922413, "side": "long", "swing": 6752.75, "S": 6.0, "strengths": {"h1": 0.2, "h2": -0.058823529411764705, "h3": 0.38372093023255816, "l1": 0.5, "l2": 1.0, "l3": 0.5159843365761141, "k1": 1.0, "k2": -0.7272727272727273, "k3": -0.3958333333333333}, "C": 0.42315255827293075, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758634500014922413, "side": "long", "limit": 6752.0, "stop": 6747.5, "target": 6788.0}
+{"strategy": "v3", "swing": 6752.75, "S": 4.5, "C": 0.42315255827293075, "strengths": {"h1": 0.2, "h2": -0.058823529411764705, "h3": 0.38372093023255816, "l1": 0.5, "l2": 1.0, "l3": 0.5159843365761141, "k1": 1.0, "k2": -0.7272727272727273, "k3": -0.3958333333333333}, "C_rel": 0.1759322261041868, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758634500014922413, "price": 6752.0, "side": "long", "stop": 6747.5, "target": 6788.0, "qty": 5, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6752.75, "S": 4.5, "C": 0.42315255827293075, "strengths": {"h1": 0.2, "h2": -0.058823529411764705, "h3": 0.38372093023255816, "l1": 0.5, "l2": 1.0, "l3": 0.5159843365761141, "k1": 1.0, "k2": -0.7272727272727273, "k3": -0.3958333333333333}, "C_rel": 0.1759322261041868, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1758634611915699953, "side": "long", "qty": 5, "price": 6752.0, "stop": 6747.5, "target": 6788.0}
+{"type": "exit", "ts_ns": 1758636223470885607, "side": "long", "qty": 5, "entry_ts_ns": 1758634611915699953, "entry_price": 6752.0, "exit_ts_ns": 1758636223470885607, "exit_price": 6747.25, "reason": "stop", "commission": 7.5, "pnl": -126.25}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758637500010586445, "side": "short", "swing": 6748.0, "S": 6.0, "strengths": {"h1": -0.2, "h2": 0.058823529411764705, "h3": 0.19767441860465118, "l1": 0.5, "l2": 1.0, "l3": 0.6774774572256296, "k1": 0.0, "k2": -0.48, "k3": -0.4166666666666667}, "C": 0.2456085520867877, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758720600000180153, "bars_1m": 1379, "c15": 92, "spent": 3}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758721200006166407, "side": "short", "swing": 6721.5, "S": 10.75, "strengths": {"h1": 0.6, "h2": -0.4200913242009132, "h3": 0.10294117647058826, "l1": 0.5, "l2": 1.0, "l3": 0.12759732821064085, "k1": 1.0, "k2": -0.20588235294117652, "k3": -0.36046511627906974}, "C": 0.36502983483312484, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758721200006166407, "side": "short", "limit": 6720.5, "stop": 6729.25, "target": 6650.5}
+{"strategy": "v3", "swing": 6721.5, "S": 8.75, "C": 0.36502983483312484, "strengths": {"h1": 0.6, "h2": -0.4200913242009132, "h3": 0.10294117647058826, "l1": 0.5, "l2": 1.0, "l3": 0.12759732821064085, "k1": 1.0, "k2": -0.20588235294117652, "k3": -0.36046511627906974}, "C_rel": 0.09289976404732123, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758721200006166407, "price": 6720.5, "side": "short", "stop": 6729.25, "target": 6650.5, "qty": 3, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6721.5, "S": 8.75, "C": 0.36502983483312484, "strengths": {"h1": 0.6, "h2": -0.4200913242009132, "h3": 0.10294117647058826, "l1": 0.5, "l2": 1.0, "l3": 0.12759732821064085, "k1": 1.0, "k2": -0.20588235294117652, "k3": -0.36046511627906974}, "C_rel": 0.09289976404732123, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1758721402201716895, "side": "short", "qty": 3, "price": 6720.5, "stop": 6729.25, "target": 6650.5}
+{"type": "stop_move", "ts_ns": 1758728133912617941, "stop": 6720.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728513076115241, "stop": 6720.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728520411331461, "stop": 6720.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728746486645403, "stop": 6719.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728747956462547, "stop": 6719.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728747957580515, "stop": 6719.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728765857679035, "stop": 6719.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728765870787833, "stop": 6718.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728772861012219, "stop": 6718.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728773005884963, "stop": 6718.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728776463234541, "stop": 6718.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728776463234541, "stop": 6717.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728786461291773, "stop": 6717.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728792189724651, "stop": 6717.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728793725691883, "stop": 6717.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728804752631581, "stop": 6716.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728808034345423, "stop": 6716.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728808108689731, "stop": 6716.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728813488523853, "stop": 6716.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728813529739963, "stop": 6715.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728813649262123, "stop": 6715.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728868274571393, "stop": 6715.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728874852770437, "stop": 6715.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728874857884841, "stop": 6714.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728874859362081, "stop": 6714.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728892918335761, "stop": 6714.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728911260084869, "stop": 6714.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728922638873085, "stop": 6713.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728923768467155, "stop": 6713.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728992659810701, "stop": 6713.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728992927119755, "stop": 6713.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758728996352191063, "stop": 6712.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729039587931981, "stop": 6712.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729039588898255, "stop": 6712.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729040387210587, "stop": 6712.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729047483733583, "stop": 6711.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729050674928741, "stop": 6711.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729065288433597, "stop": 6711.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729066575650899, "stop": 6711.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729066575984965, "stop": 6710.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729066625394833, "stop": 6710.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729066695574709, "stop": 6710.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729073629102797, "stop": 6710.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729083372557029, "stop": 6709.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729141046367805, "stop": 6709.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729141536467687, "stop": 6709.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729143698049461, "stop": 6709.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729179704545189, "stop": 6708.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729349925349941, "stop": 6708.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729352487129951, "stop": 6708.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729367623078277, "stop": 6708.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729375863821179, "stop": 6707.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729376599603343, "stop": 6707.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729391553469665, "stop": 6707.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729394705665187, "stop": 6707.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729395370060703, "stop": 6706.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729395709402649, "stop": 6706.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729395749159279, "stop": 6706.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729404038688001, "stop": 6706.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500768763515, "stop": 6705.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500813924189, "stop": 6705.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500858807551, "stop": 6705.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500887039371, "stop": 6705.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500904938783, "stop": 6704.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500923411883, "stop": 6704.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729500995109379, "stop": 6704.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501033039037, "stop": 6704.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501162826765, "stop": 6703.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501179961185, "stop": 6703.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501199203135, "stop": 6703.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501220609481, "stop": 6703.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729501911898667, "stop": 6702.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729508426719653, "stop": 6702.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729512712650185, "stop": 6702.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729512719190973, "stop": 6702.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729575941305215, "stop": 6701.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729575941305215, "stop": 6701.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729575941305215, "stop": 6701.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729631624794057, "stop": 6701.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729638160562089, "stop": 6700.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729638160562089, "stop": 6700.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729744420970913, "stop": 6700.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729744767789879, "stop": 6700.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729993410708335, "stop": 6699.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758729994037397775, "stop": 6699.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730010362827967, "stop": 6699.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730012414584527, "stop": 6699.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730180059111751, "stop": 6698.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730180273870039, "stop": 6698.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730180628054357, "stop": 6698.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730231583560799, "stop": 6698.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730231691042967, "stop": 6697.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730235727231771, "stop": 6697.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730326008565089, "stop": 6697.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730326038109919, "stop": 6697.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730337143356855, "stop": 6696.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730337396380091, "stop": 6696.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730338173762995, "stop": 6696.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730338458503447, "stop": 6696.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730354505034977, "stop": 6695.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1758730355275424481, "stop": 6695.5, "reason": "trail_r"}
+{"type": "exit", "ts_ns": 1758733808845393209, "side": "short", "qty": 3, "entry_ts_ns": 1758721402201716895, "entry_price": 6720.5, "exit_ts_ns": 1758733808845393209, "exit_price": 6695.75, "reason": "stop", "commission": 4.5, "pnl": 366.75}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758807000000177707, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758810000011619395, "side": "long", "swing": 6662.75, "S": 34.25, "strengths": {"h1": -0.2, "h2": -1.0, "h3": -0.27403846153846156, "l1": 0.5, "l2": 0.0, "l3": 0.7466813264992646, "k1": 0.0, "k2": 0.08783783783783783, "k3": -0.3102189781021898}, "C": 0.004294715753495897, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1758893400000179275, "bars_1m": 1380, "c15": 92, "spent": 10}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758894600006812691, "side": "long", "swing": 6690.25, "S": 38.75, "strengths": {"h1": 0.0, "h2": 0.5123152709359606, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": -0.06695581577995272, "k1": 1.0, "k2": -0.9090909090909092, "k3": -0.44516129032258067}, "C": 0.3762351531471363, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1758894600006812691, "side": "long", "limit": 6690.0, "stop": 6656.5, "target": 6958.0}
+{"strategy": "v3", "swing": 6690.25, "S": 33.5, "C": 0.3762351531471363, "strengths": {"h1": 0.0, "h2": 0.5123152709359606, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": -0.06695581577995272, "k1": 1.0, "k2": -0.9090909090909092, "k3": -0.44516129032258067}, "C_rel": 0.10890736163876616, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1758894600006812691, "price": 6690.0, "side": "long", "stop": 6656.5, "target": 6958.0, "qty": 0, "taken": false, "reason": "too_wide"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1758896700004509383, "side": "short", "swing": 6667.5, "S": 24.0, "strengths": {"h1": 0.0, "h2": -0.5123152709359606, "h3": 0.13513513513513514, "l1": 0.5, "l2": 1.0, "l3": 0.15647952992271844, "k1": 1.0, "k2": -0.4653465346534653, "k3": -0.4375}, "C": 0.29814852128939057, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759152600001667915, "bars_1m": 1380, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759239000001005005, "bars_1m": 1379, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759243200004125257, "side": "short", "swing": 6696.75, "S": 16.0, "strengths": {"h1": 0.4, "h2": 0.42857142857142855, "h3": 0.46703296703296704, "l1": 0.5, "l2": 1.0, "l3": 0.40035006707299065, "k1": 1.0, "k2": -0.9340659340659341, "k3": -1.0}, "C": 0.42868861852965906, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1759243200004125257, "side": "short", "limit": 6699.75, "stop": 6711.0, "target": 6609.75}
+{"strategy": "v3", "swing": 6696.75, "S": 11.25, "C": 0.42868861852965906, "strengths": {"h1": 0.4, "h2": 0.42857142857142855, "h3": 0.46703296703296704, "l1": 0.5, "l2": 1.0, "l3": 0.40035006707299065, "k1": 1.0, "k2": -0.9340659340659341, "k3": -1.0}, "C_rel": 0.1838408836137987, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1759243200004125257, "price": 6699.75, "side": "short", "stop": 6711.0, "target": 6609.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6696.75, "S": 11.25, "C": 0.42868861852965906, "strengths": {"h1": 0.4, "h2": 0.42857142857142855, "h3": 0.46703296703296704, "l1": 0.5, "l2": 1.0, "l3": 0.40035006707299065, "k1": 1.0, "k2": -0.9340659340659341, "k3": -1.0}, "C_rel": 0.1838408836137987, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1759243316625260297, "side": "short", "qty": 2, "price": 6699.75, "stop": 6711.0, "target": 6609.75}
+{"type": "exit", "ts_ns": 1759244150382835961, "side": "short", "qty": 2, "entry_ts_ns": 1759243316625260297, "entry_price": 6699.75, "exit_ts_ns": 1759244150382835961, "exit_price": 6711.25, "reason": "stop", "commission": 3.0, "pnl": -118.0}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759257900006162151, "side": "long", "swing": 6718.0, "S": 25.75, "strengths": {"h1": -0.4, "h2": -0.42857142857142855, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.7473757409185732, "k1": 1.0, "k2": -0.962962962962963, "k3": -0.27184466019417475}, "C": 0.38953305111929293, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1759257900006162151, "side": "long", "limit": 6718.0, "stop": 6693.75, "target": 6912.0}
+{"strategy": "v3", "swing": 6718.0, "S": 24.25, "C": 0.38953305111929293, "strengths": {"h1": -0.4, "h2": -0.42857142857142855, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.7473757409185732, "k1": 1.0, "k2": -0.962962962962963, "k3": -0.27184466019417475}, "C_rel": 0.12790435874184705, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1759257900006162151, "price": 6718.0, "side": "long", "stop": 6693.75, "target": 6912.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6718.0, "S": 24.25, "C": 0.38953305111929293, "strengths": {"h1": -0.4, "h2": -0.42857142857142855, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.7473757409185732, "k1": 1.0, "k2": -0.962962962962963, "k3": -0.27184466019417475}, "C_rel": 0.12790435874184705, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1759259700113474881, "side": "long", "limit": 6718.0, "reason": "timeout"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759325400000331319, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759329000098705303, "side": "long", "swing": 6729.0, "S": 29.0, "strengths": {"h1": 0.0, "h2": -1.0, "h3": 0.4483568075117371, "l1": 0.5, "l2": 1.0, "l3": 0.24963594757645133, "k1": 1.0, "k2": -0.8967136150234742, "k3": -0.4525862068965517}, "C": 0.29449053683027754, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759341900008597833, "side": "long", "swing": 6756.5, "S": 19.0, "strengths": {"h1": 0.0, "h2": -1.0, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.27935495579580555, "k1": 1.0, "k2": -0.9435736677115987, "k3": -1.0}, "C": 0.27728573552709745, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759411800000102069, "bars_1m": 1378, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759412100030926019, "side": "short", "swing": 6776.75, "S": 4.75, "strengths": {"h1": -0.6, "h2": -0.5758754863813229, "h3": -0.29047619047619044, "l1": 0.5, "l2": 0.0, "l3": -0.14335402071827624, "k1": 0.0, "k2": 0.6599999999999999, "k3": -0.3157894736842105}, "C": -0.07244131178600631, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759498200001365757, "bars_1m": 1380, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759502100010559071, "side": "long", "swing": 6788.25, "S": 23.0, "strengths": {"h1": 0.6, "h2": 0.2709677419354839, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.37068814529556365, "k1": 1.0, "k2": -0.9836065573770492, "k3": -1.0}, "C": 0.42946026744436056, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1759502100010559071, "side": "long", "limit": 6787.5, "stop": 6766.0, "target": 6959.5}
+{"strategy": "v3", "swing": 6788.25, "S": 21.5, "C": 0.42946026744436056, "strengths": {"h1": 0.6, "h2": 0.2709677419354839, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.37068814529556365, "k1": 1.0, "k2": -0.9836065573770492, "k3": -1.0}, "C_rel": 0.1849432392062294, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1759502100010559071, "price": 6787.5, "side": "long", "stop": 6766.0, "target": 6959.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6788.25, "S": 21.5, "C": 0.42946026744436056, "strengths": {"h1": 0.6, "h2": 0.2709677419354839, "h3": 0.5, "l1": 0.5, "l2": 1.0, "l3": 0.37068814529556365, "k1": 1.0, "k2": -0.9836065573770492, "k3": -1.0}, "C_rel": 0.1849432392062294, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1759503900031057437, "side": "long", "limit": 6787.5, "reason": "timeout"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759757400000338851, "bars_1m": 1378, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759843800000724637, "bars_1m": 1379, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759847400009838065, "side": "short", "swing": 6784.75, "S": 19.25, "strengths": {"h1": -0.6, "h2": -0.56, "h3": 0.15217391304347827, "l1": 0.5, "l2": 1.0, "l3": 0.5524780698532108, "k1": 1.0, "k2": -0.30434782608695654, "k3": -0.36363636363636365}, "C": 0.32329479201257766, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1759847400009838065, "side": "short", "limit": 6786.5, "stop": 6803.25, "target": 6652.5}
+{"strategy": "v3", "swing": 6784.75, "S": 16.75, "C": 0.32329479201257766, "strengths": {"h1": -0.6, "h2": -0.56, "h3": 0.15217391304347827, "l1": 0.5, "l2": 1.0, "l3": 0.5524780698532108, "k1": 1.0, "k2": -0.30434782608695654, "k3": -0.36363636363636365}, "C_rel": 0.03327827430368239, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1759847400009838065, "price": 6786.5, "side": "short", "stop": 6803.25, "target": 6652.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6784.75, "S": 16.75, "C": 0.32329479201257766, "strengths": {"h1": -0.6, "h2": -0.56, "h3": 0.15217391304347827, "l1": 0.5, "l2": 1.0, "l3": 0.5524780698532108, "k1": 1.0, "k2": -0.30434782608695654, "k3": -0.36363636363636365}, "C_rel": 0.03327827430368239, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "entry", "ts_ns": 1759847537921142455, "side": "short", "qty": 1, "price": 6786.5, "stop": 6803.25, "target": 6652.5}
+{"type": "stop_move", "ts_ns": 1759851525011754611, "stop": 6786.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851547510586129, "stop": 6786.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851550376647943, "stop": 6786.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851552739529211, "stop": 6785.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851553010108961, "stop": 6785.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851553010108961, "stop": 6785.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851553011345655, "stop": 6785.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851553117359105, "stop": 6784.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759851554000310669, "stop": 6784.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852066116747157, "stop": 6784.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852066118554489, "stop": 6784.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852066147398665, "stop": 6783.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852069771982509, "stop": 6783.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852069781848801, "stop": 6783.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852069781848801, "stop": 6783.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852081533872801, "stop": 6782.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852092477095725, "stop": 6782.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852092494806311, "stop": 6782.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852094463441655, "stop": 6782.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852102286879599, "stop": 6781.75, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852107761292041, "stop": 6781.5, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852107878726801, "stop": 6781.25, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852283961703903, "stop": 6781.0, "reason": "trail_r"}
+{"type": "stop_move", "ts_ns": 1759852283979735135, "stop": 6780.75, "reason": "trail_r"}
+{"type": "exit", "ts_ns": 1759864500009962807, "side": "short", "qty": 1, "entry_ts_ns": 1759847537921142455, "entry_price": 6786.5, "exit_ts_ns": 1759864500009962807, "exit_price": 6757.75, "reason": "flatten", "commission": 1.5, "pnl": 142.25}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1759930200000934323, "bars_1m": 1380, "c15": 92, "spent": 7}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759932300006293287, "side": "long", "swing": 6776.25, "S": 18.5, "strengths": {"h1": -0.2, "h2": 0.3944954128440367, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.35078796400870643, "k1": 1.0, "k2": -0.9615384615384615, "k3": -0.4391891891891892}, "C": 0.49549075066483644, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1759932300006293287, "side": "long", "limit": 6779.0, "stop": 6765.25, "target": 6889.0}
+{"strategy": "v3", "swing": 6776.25, "S": 13.75, "C": 0.49549075066483644, "strengths": {"h1": -0.2, "h2": 0.3944954128440367, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.35078796400870643, "k1": 1.0, "k2": -0.9615384615384615, "k3": -0.4391891891891892}, "C_rel": 0.27927250094976636, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1759932300006293287, "price": 6779.0, "side": "long", "stop": 6765.25, "target": 6889.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6776.25, "S": 13.75, "C": 0.49549075066483644, "strengths": {"h1": -0.2, "h2": 0.3944954128440367, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.35078796400870643, "k1": 1.0, "k2": -0.9615384615384615, "k3": -0.4391891891891892}, "C_rel": 0.27927250094976636, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1759934100385759343, "side": "long", "limit": 6779.0, "reason": "timeout"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759947600024266041, "side": "long", "swing": 6801.75, "S": 9.0, "strengths": {"h1": -0.2, "h2": 0.3944954128440367, "h3": 1.0, "l1": 0.5, "l2": 0.0, "l3": 0.22354992481684066, "k1": 0.0, "k2": -0.9775280898876404, "k3": -1.0}, "C": 0.15030023929788675, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1759949400001682359, "side": "short", "swing": 6793.75, "S": 9.25, "strengths": {"h1": 0.2, "h2": -0.3944954128440367, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.4009372559229367, "k1": 0.0, "k2": 0.5617977528089888, "k3": -0.16216216216216217}, "C": 0.08305013155122468, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1760016600000177253, "bars_1m": 1379, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760017500001377385, "side": "short", "swing": 6799.75, "S": 9.25, "strengths": {"h1": -0.6, "h2": -0.18064516129032257, "h3": 0.35915492957746475, "l1": 0.5, "l2": 1.0, "l3": 0.20934370285126414, "k1": 1.0, "k2": -0.7183098591549295, "k3": -0.4189189189189189}, "C": 0.3069264814357906, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1760017500001377385, "side": "short", "limit": 6801.0, "stop": 6806.25, "target": 6759.0}
+{"strategy": "v3", "swing": 6799.75, "S": 5.25, "C": 0.3069264814357906, "strengths": {"h1": -0.6, "h2": -0.18064516129032257, "h3": 0.35915492957746475, "l1": 0.5, "l2": 1.0, "l3": 0.20934370285126414, "k1": 1.0, "k2": -0.7183098591549295, "k3": -0.4189189189189189}, "C_rel": 0.009894973479700872, "tp_mode": "c50", "tp_index": 0, "tp_level": 6759.0, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1760017500001377385, "price": 6801.0, "side": "short", "stop": 6806.25, "target": 6759.0, "qty": 4, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6799.75, "S": 5.25, "C": 0.3069264814357906, "strengths": {"h1": -0.6, "h2": -0.18064516129032257, "h3": 0.35915492957746475, "l1": 0.5, "l2": 1.0, "l3": 0.20934370285126414, "k1": 1.0, "k2": -0.7183098591549295, "k3": -0.4189189189189189}, "C_rel": 0.009894973479700872, "tp_mode": "c50", "tp_index": 0, "tp_level": 6759.0, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1760019300025719691, "side": "short", "limit": 6801.0, "reason": "timeout"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760037600005929977, "side": "long", "swing": 6772.75, "S": 13.25, "strengths": {"h1": 0.6, "h2": 0.18064516129032257, "h3": -1.0, "l1": 0.5, "l2": 1.0, "l3": 0.12190398633483653, "k1": 1.0, "k2": 0.5048543689320388, "k3": -0.46226415094339623}, "C": 0.26384792966556414, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1760103000000174311, "bars_1m": 1380, "c15": 92, "spent": 5}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760103300077997357, "side": "long", "swing": 6790.5, "S": 11.0, "strengths": {"h1": -0.2, "h2": 0.27692307692307694, "h3": 0.43827160493827155, "l1": 0.5, "l2": 0.125, "l3": 0.18008586624284978, "k1": 0.0, "k2": -0.7272727272727273, "k3": -0.4431818181818182}, "C": 0.09836100221450896, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760122200005957329, "side": "short", "swing": 6641.5, "S": 33.25, "strengths": {"h1": 0.2, "h2": -0.27692307692307694, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.16691295864070518, "k1": 1.0, "k2": -0.9644444444444444, "k3": -1.0}, "C": 0.42088844285514415, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1760122200005957329, "side": "short", "limit": 6643.5, "stop": 6674.0, "target": 6399.5}
+{"strategy": "v3", "swing": 6641.5, "S": 30.5, "C": 0.42088844285514415, "strengths": {"h1": 0.2, "h2": -0.27692307692307694, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.16691295864070518, "k1": 1.0, "k2": -0.9644444444444444, "k3": -1.0}, "C_rel": 0.17269777550734883, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1760122200005957329, "price": 6643.5, "side": "short", "stop": 6674.0, "target": 6399.5, "qty": 0, "taken": false, "reason": "too_wide"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1760362200001588481, "bars_1m": 1380, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760381700009697413, "side": "short", "swing": 6688.25, "S": 24.25, "strengths": {"h1": 0.6, "h2": -0.7008149010477299, "h3": -0.25084175084175087, "l1": 0.5, "l2": 1.0, "l3": -0.13996592368088864, "k1": 0.0, "k2": 0.40251572327044016, "k3": -0.44329896907216493}, "C": 0.12369001430062704, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1760448600000498189, "bars_1m": 1380, "c15": 92, "spent": 8}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760449200002609785, "side": "short", "swing": 6616.0, "S": 28.25, "strengths": {"h1": 0.0, "h2": 1.0, "h3": 0.42017738359201773, "l1": 0.5, "l2": 1.0, "l3": 0.2672156957732828, "k1": 0.0, "k2": -0.8403547671840355, "k3": -1.0}, "C": 0.2595120979927801, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760451300014997671, "side": "long", "swing": 6638.75, "S": 29.25, "strengths": {"h1": 0.0, "h2": -1.0, "h3": -0.1541019955654102, "l1": 0.5, "l2": 1.0, "l3": 0.22719873575083893, "k1": 1.0, "k2": 0.17764471057884235, "k3": -0.35470085470085466}, "C": 0.2737191025620566, "fired": false, "reason": "c_min"}
+{"type": "phase", "phase": 0, "name": "seed", "ts_ns": 1760535000001345733, "bars_1m": 1380, "c15": 92, "spent": 6}
+{"type": "phase", "phase": 1, "name": "v3", "ts_ns": 1760536800002817389, "side": "long", "swing": 6741.0, "S": 23.25, "strengths": {"h1": 0.0, "h2": 0.7117988394584139, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.3982811026097891, "k1": 0.0, "k2": -0.9097744360902256, "k3": -0.43548387096774194}, "C": 0.3817523571312016, "fired": true, "reason": null}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1760536800002817389, "side": "long", "limit": 6744.5, "stop": 6723.75, "target": 6910.5}
+{"strategy": "v3", "swing": 6741.0, "S": 20.75, "C": 0.3817523571312016, "strengths": {"h1": 0.0, "h2": 0.7117988394584139, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.3982811026097891, "k1": 0.0, "k2": -0.9097744360902256, "k3": -0.43548387096774194}, "C_rel": 0.1167890816160023, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "signal", "ts_ns": 1760536800002817389, "price": 6744.5, "side": "long", "stop": 6723.75, "target": 6910.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "v3", "swing": 6741.0, "S": 20.75, "C": 0.3817523571312016, "strengths": {"h1": 0.0, "h2": 0.7117988394584139, "h3": 1.0, "l1": 0.5, "l2": 1.0, "l3": 0.3982811026097891, "k1": 0.0, "k2": -0.9097744360902256, "k3": -0.43548387096774194}, "C_rel": 0.1167890816160023, "tp_mode": "c50", "tp_index": null, "tp_level": null, "f_trig": 0.95, "p_close": 0.5, "type": "cancel", "ts_ns": 1760538600006490741, "side": "long", "limit": 6744.5, "reason": "timeout"}

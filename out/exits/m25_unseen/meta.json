@@ -1,0 +1,10 @@
+{
+ "days": [
+  "2025-08-04",
+  "2025-10-15",
+  53
+ ],
+ "window": "all",
+ "train_frac": 0.6,
+ "fractional_too": false
+}
