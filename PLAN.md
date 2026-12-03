@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: none — main models v8_guard + v8_guard_run8 (compounding 5%); next: December forward test
+Current milestone: M25 — unseen older-data test (2025-08-04 → 11-21)
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -143,6 +143,12 @@ Last updated: 2026-12-03
 - [x] T24.1 (84ecd30, review clean; zone stop + trail_r validation b09b832) options: v3_stop_tf 5m, v3_limit_frac, trail_r_after/dist, max_stop_ticks (coder) + review
 - [x] T24.2 (+ round 2: zone, zone_tp6, zone_run8, guard_run8) models/v7_*.toml: stop5m, deep, tp6, tp8, run8 (TP 8R + trail 2S after 2R), guard (min 4 / max 25 pts), buffer (8-tick stop buffer)
 - [x] T24.3 → out/analysis/v7_REPORT.md run all + analyze_trades + comparison; combined model only from train-window evidence
+
+### M25: unseen older-data test — done when: 2025-08-04 → 11-21 bought (user: $40 budget); main models run ONCE on it, locked, no changes after; results + per-trade analysis reported — [in progress]
+- Locked before the run (2026-12-03): models v8_guard, v8_guard_run8 (compounding 5%, $3,000 start) + v7_guard, v7_guard_run8 (fixed $150) + v5_blend (control), files as of commit cba859e. Pass = §7: never blown, expectancy > 0, PF >= 1.3, >= 30 trades. First day = warm-up. Databento flags 2025-09-17 and 09-24 degraded.
+- [x] bars: 1H 14db3e33 (2025-04-01 → 11-26), 1m d89292a4 (2025-07-31 → 11-26) ~$0.40
+- [ ] RTH trades 2025-08-04 → 11-21 (~$36.90, cap $38)
+- [ ] one run + analyze_trades + compare
 
 ## Checkpoints
 - M24 build: 84ecd30, b09b832 — reviewed clean (Mediums: trail_r outside ladder fixed; test gaps deferred)
