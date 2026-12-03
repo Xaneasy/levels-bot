@@ -90,3 +90,10 @@ def test_sizing_exit_option_defaults_are_off():
     c = load_config()
     s = c.strategy
     assert (c.max_stop_ticks, s.v3_stop_tf, s.v3_limit_frac, s.trail_r_after, s.trail_r_dist) == (0, "15m", 0.5, 0.0, 1.0)
+
+
+def test_trail_r_needs_the_ladder():
+    with pytest.raises(ValueError, match="ladder"):
+        load_config(None, {"strategy": {"trail_r_after": 1.0, "exit_mode": "v3"}})
+    assert load_config(None, {"strategy": {"trail_r_after": 1.0, "exit_mode": "ladder"}}).strategy.trail_r_after == 1.0
+    assert load_config(None, {"strategy": {"v3_stop_tf": "zone"}}).strategy.v3_stop_tf == "zone"

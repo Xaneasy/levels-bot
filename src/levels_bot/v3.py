@@ -187,19 +187,29 @@ class V3(Flip):
                 if S > _EPS:
                     self._stop_src = "5m"
                     return S
+        elif cfg.v3_stop_tf == "zone" and self._trig is not None:  # tight: just beyond the zone the retest buys
+            S = _ceil_ticks(d * (entry - (self._zone(d)[1] - d * cfg.stop_buffer_ticks * t)), t)
+            if S > _EPS:
+                self._stop_src = "zone"
+                return S
         return super()._stop(d, entry, sw)
 
-    def _limit(self, d: int, side: str) -> float:
-        """Retest entry: v3_limit_frac of the way from the near edge to the far edge of the displacement's FVG, else of
-        the trigger candle (0.5: the FVG CE / the high-low midpoint)."""
+    def _zone(self, d: int) -> tuple[float, float]:
+        """(near, far) edges of the displacement's FVG, else of the trigger candle; near = the edge a pullback reaches first."""
         cs, cfg, tick = self.c5, self.cfg, self.tick
-        i, c = len(cs) - 1, self._trig
+        i, c, side = len(cs) - 1, self._trig, "long" if d == 1 else "short"
         run = displacement(cs, i, side, cfg.disp_min_run, cfg.disp_body_ratio, 0, cfg.fvg_min_ticks, tick)
         zone = run and next((z for k in range(max(run[0] + 1, 2), i + 1)
                              if (z := fvg_at(cs, k, side, cfg.fvg_min_ticks, tick))), None)
         lo, hi = (zone.low, zone.high) if zone else (c.low, c.high)
-        near, far = (hi, lo) if d == 1 else (lo, hi)  # near = the edge a pullback reaches first
-        f = cfg.v3_limit_frac
+        return (hi, lo) if d == 1 else (lo, hi)
+
+    def _limit(self, d: int, side: str) -> float:
+        """Retest entry: v3_limit_frac of the way from the near edge to the far edge of the displacement's FVG, else of
+        the trigger candle (0.5: the FVG CE / the high-low midpoint)."""
+        tick = self.tick
+        near, far = self._zone(d)
+        f = self.cfg.v3_limit_frac
         return round((near * (1 - f) + far * f) / tick) * tick  # at f = 0.5 this is exactly (lo + hi) / 2
 
     def _trigger(self, side: str, swing_px: float, trade: Trade, sw, log) -> None:

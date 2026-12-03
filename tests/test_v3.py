@@ -497,3 +497,13 @@ def test_trail_r_short_mirrors_and_is_off_by_default():
     assert m.manage(pr(0, 93.0), Order("short", 1, 104.0, 60.0)) == 97.0
     off = _ladder()
     assert off.manage(pr(0, 120.0), Order("long", 1, 96.0, 140.0)) is None
+
+
+def test_zone_stop_sits_just_beyond_the_far_edge():
+    c = _c(0, 100, 110, 100, 105, 1, 1)  # no FVG: the trigger candle 100-110 is the zone
+    m = mk(v3_stop_tf="zone")
+    m.c5, m._trig = [c], c
+    sw = v3.swings(_managed().c15, m.cfg.swing_n)
+    assert m._stop(1, 105.0, sw) == 105.0 - (100.0 - 2 * 0.25) and m._stop_src == "zone"
+    assert m._stop(-1, 105.0, sw) == (110.0 + 2 * 0.25) - 105.0
+    assert m._stop(1, 99.0, sw) != 99.0 - 99.5 and m._stop_src == "15m"  # entry below the zone: falls back to 15m

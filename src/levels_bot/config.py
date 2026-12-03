@@ -114,7 +114,7 @@ class StrategyCfg:
                          ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip", "v3")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight")),
-                         ("v3_entry", ("market", "retest")), ("v3_hi_mode", ("risk", "qty")), ("exit_mode", ("v3", "ladder")), ("v3_stop_tf", ("15m", "5m")), ("tp_mode", ("c50", "tiers")),
+                         ("v3_entry", ("market", "retest")), ("v3_hi_mode", ("risk", "qty")), ("exit_mode", ("v3", "ladder")), ("v3_stop_tf", ("15m", "5m", "zone")), ("tp_mode", ("c50", "tiers")),
                          ("trail", ("none", "level", "swing15", "swing5"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
@@ -177,6 +177,8 @@ class StrategyCfg:
             raise ValueError(f"strategy.v3_limit_frac must be a number in [0, 1], got {self.v3_limit_frac!r}")
         if not (num(self.trail_r_after) and self.trail_r_after >= 0):
             raise ValueError(f"strategy.trail_r_after must be 0 (off) or a positive number, got {self.trail_r_after!r}")
+        if self.trail_r_after > 0 and self.exit_mode != "ladder":  # only the ladder reads it: a silent no-op otherwise
+            raise ValueError("strategy.trail_r_after needs exit_mode = \"ladder\"")
         if not (num(self.trail_r_dist) and self.trail_r_dist > 0):
             raise ValueError(f"strategy.trail_r_dist must be a positive number, got {self.trail_r_dist!r}")
         if not isinstance(self.fractional, bool):

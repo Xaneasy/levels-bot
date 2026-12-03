@@ -14,7 +14,7 @@ from levels_bot.types import ClosedTrade
 
 FX = Path(__file__).parent / "fixtures"
 NAMES = ["bounce", "bounce_trend", "break", "break_trend", "confidence", "flip", "flip_v2", "keylevel", "mmm", "sweep",
-         "v3_base", "v3_htf", "v3_premarket", "v3_retest", "v3_strict", "v4_blend", "v4_focus", "v4_robust", "v5_blend", "v5_focus", "v5_robust", "v6_fused", "v7_buffer", "v7_deep100", "v7_deep75", "v7_guard", "v7_run8", "v7_stop5m", "v7_tp6", "v7_tp8"]
+         "v3_base", "v3_htf", "v3_premarket", "v3_retest", "v3_strict", "v4_blend", "v4_focus", "v4_robust", "v5_blend", "v5_focus", "v5_robust", "v6_fused", "v7_buffer", "v7_deep100", "v7_deep75", "v7_guard", "v7_guard_run8", "v7_run8", "v7_stop5m", "v7_tp6", "v7_tp8", "v7_zone", "v7_zone_run8", "v7_zone_tp6"]
 
 
 def test_model_files_present():

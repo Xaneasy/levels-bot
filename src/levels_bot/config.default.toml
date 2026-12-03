@@ -84,7 +84,7 @@ v3_hi_mult = 1.0          # >= 1
 v3_hi_mode = "risk"       # risk (max_loss_per_trade x mult) | qty (1x contracts x mult; the 1x trade must still fit)
 v3_w = [0.40, 0.35, 0.25] # v3 layer weights: big picture (H), price action (L), key trading methods (K)
 v3_entry = "market"       # v3: market (print after the trigger) | retest (limit at the displacement FVG CE or 50% of the trigger candle)
-v3_stop_tf = "15m"        # v3: 15m | 5m: timeframe of the swing / ATR that sets the stop S (5m falls back to 15m)
+v3_stop_tf = "15m"        # v3: 15m | 5m | zone: what sets the stop S (5m: 5m swing/ATR; zone: 2 ticks beyond the far edge of the entry FVG / trigger candle; both fall back to 15m)
 v3_limit_frac = 0.5       # v3 retest: limit depth inside the zone from its near edge, 0 = near edge, 0.5 = CE / midpoint, 1 = far edge
 trail_r_after = 0.0       # ladder: 0 = off; else once price is this many R in favour the stop trails the best price
 trail_r_dist = 1.0        # ladder: the R-trail sits this many R behind the best price
