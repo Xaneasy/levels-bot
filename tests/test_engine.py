@@ -526,3 +526,40 @@ def test_plan_the_engine_cannot_place_is_journalled_not_dropped(trading, positio
     (sig,) = eng.journal.of("signal")
     assert (sig["taken"], sig["reason"], sig["side"], sig["stop"], sig["target"]) == (False, reason, "short", 110.0, 90.0)
     assert eng.strat.released and not broker.orders
+
+
+# --- v3 high-C sizing ---
+
+def _hi(mode, mult=2.0, **risk):
+    class H(Engine):
+        def _checklist(self, trade, day):
+            if trade.side == "B":
+                self._enter(trade, "long", 99.5, 103.0, size_mult=mult, size_mode=mode)
+    eng, b, j = start([buy()], cls=H, risk=risk)
+    return b, j
+
+
+def test_size_mult_off_is_unchanged():
+    _, b, j = start([buy()])
+    assert b.orders[0].qty == 7 and "size_mult" not in j.of("signal")[0]
+
+
+def test_hi_risk_mode_takes_a_trade_1x_skips_and_journals_mult():
+    b, j = _hi("risk", max_loss_per_trade=60)  # 1x: 60 // 67.5 = 0; 2x: 1
+    assert b.orders[0].qty == 1 and j.of("signal")[0]["size_mult"] == 2.0 and j.of("entry")[0]["size_mult"] == 2.0
+    b, j = _hi("risk", mult=1.0, max_loss_per_trade=60)
+    assert not b.orders and j.of("signal")[0]["reason"] == "risk_too_wide"
+
+
+def test_hi_qty_mode_multiplies_qty_but_keeps_risk_too_wide():
+    b, _ = _hi("qty")
+    assert b.orders[0].qty == 14
+    b, j = _hi("qty", max_loss_per_trade=60)  # 1x does not fit: qty mode never rescues it
+    assert not b.orders and j.of("signal")[0]["reason"] == "risk_too_wide"
+
+
+def test_hi_qty_mode_capped_by_remaining_daily_loss():
+    eng, b, _ = start([quiet()], risk={"max_loss_per_trade": 200})
+    eng.day_pnl = -600.0  # 1x = 2; x3 = 6 but 400 left // 67.5 = 5
+    eng._enter(buy(), "long", 99.5, 103.0, size_mult=3.0, size_mode="qty")
+    assert b.orders[0].qty == 5

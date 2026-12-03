@@ -78,6 +78,9 @@ conf_alone = [0.62, 0.58, 0.58, 0.53, 0.53, 0.53, 0.52]
 flip_seed = "off"         # flip model: off (v1) | overnight (v2: seed the 15m series from ES 1m bars, STRATEGY.md 11b)
 
 v3_c_min = 0.30           # v3 (STRATEGY.md section 12): trade when confidence C >= this
+v3_c_hi = "off"          # v3: "off" or C: a plan with C >= this is sized up (v3_hi_mult)
+v3_hi_mult = 1.0          # >= 1
+v3_hi_mode = "risk"       # risk (max_loss_per_trade x mult) | qty (1x contracts x mult; the 1x trade must still fit)
 v3_w = [0.40, 0.35, 0.25] # v3 layer weights: big picture (H), price action (L), key trading methods (K)
 v3_entry = "market"       # v3: market (print after the trigger) | retest (limit at the displacement FVG CE or 50% of the trigger candle)
 v3_fw = []                # v3 sweep (section 13): 9 factor weights h1..k3 (normalised); [] = layer weights v3_w split equally

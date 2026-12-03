@@ -402,3 +402,13 @@ def test_verdict_pass_rules_and_the_small_sample_flag():
     big = analysis.v3_verdict(rows(*([400] + [-20] * 14)), [])  # 15 trades, 1 win in 15: still passes, no flag
     assert "PASS" in big and "too few" not in big
     assert "FAIL" in analysis.v3_verdict([], []) and "too few" in analysis.v3_verdict([], [])
+
+
+def test_c_hi_stamps_size_on_the_plan_only_at_or_above_it():
+    log, _ = play2(mk(v3_c_min=-1.0), open_prints())
+    c = _trigger_event(log)["C"]
+    for c_hi, hi in ((c, True), (c + 1e-3, False), ("off", False)):
+        _, (p,) = play2(mk(v3_c_min=-1.0, v3_c_hi=c_hi, v3_hi_mult=2.0, v3_hi_mode="qty"), open_prints())
+        assert ("size_mult" in p.ctx) is hi
+        if hi:
+            assert (p.ctx["size_mult"], p.ctx["size_mode"]) == (2.0, "qty")

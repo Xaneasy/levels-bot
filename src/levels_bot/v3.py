@@ -222,8 +222,10 @@ class V3(Flip):
         self._live = {"d": d, "entry": entry, "S": S, "target": target, "ts": trade.ts_ns, "be": False,
                       "late_ns": late_ns, "late": False,
                       "seen": set(), "n15": 0, "part": False, "keys": keys if extra else [], **extra}
+        hi = cfg.v3_c_hi != "off" and C >= cfg.v3_c_hi - _EPS
+        sized = {"size_mult": cfg.v3_hi_mult, "size_mode": cfg.v3_hi_mode} if hi else {}  # read by Engine._enter
         self.plan = Plan(side, limit, stop, target, {"strategy": "v3", "swing": swing_px, "S": S, "C": C,
-                                                     "strengths": s, **extra})
+                                                     "strengths": s, **extra, **sized})
 
     def cancel_reason(self, trade: Trade) -> str | None:
         """A resting retest order: pulled after 30 min, or when price gets to the target before the fill."""

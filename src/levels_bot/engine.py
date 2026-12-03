@@ -199,10 +199,13 @@ class Engine:
         return list(out.items())
 
     def _enter(self, trade: Trade, side: str, stop: float, target: float, limit: float | None = None,
-               risk_mult: float = 1.0, risk_frac: float | None = None, **context) -> bool:
+               risk_mult: float = 1.0, risk_frac: float | None = None,
+               size_mult: float = 1.0, size_mode: str = "risk", **context) -> bool:
         """Risk-check, size and submit a market entry (or a resting limit one); `context` is journalled.
 
         A limit order is checked and sized at the limit price. risk_mult scales max_loss_per_trade (bias).
+        size_mult/size_mode (v3 high-C sizing): "risk" scales the risk budget; "qty" scales the contracts of a trade that
+        already fits at 1x, still capped by the remaining daily loss and the balance.
         risk_frac (confidence model) instead risks that fraction of the current balance, with the same per-contract
         cost as every model (STRATEGY.md section 10: floor(risk / (S x $/pt + 2 ticks slippage + round-trip commission)))
         Returns True if an order was sent; False, without journalling, while another order rests.
@@ -233,12 +236,17 @@ class Engine:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
             per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
                             + 2 * self.inst.commission_per_side)
-            want = risk.max_loss_per_trade * risk_mult if risk_frac is None else risk_frac * self.account.balance
+            want = risk.max_loss_per_trade * risk_mult * (size_mult if size_mode == "risk" else 1.0) if risk_frac is None else risk_frac * self.account.balance
             allowed = min(want, risk.max_daily_loss + self.day_pnl, self.account.balance)
             qty = int(allowed // per_contract)
             if qty == 0:
                 reason = "risk_too_wide"
+            elif size_mode == "qty" and size_mult > 1:
+                cap = int(min(risk.max_daily_loss + self.day_pnl, self.account.balance) // per_contract)
+                qty = min(int(qty * size_mult), cap)  # cap >= the 1x qty: both come from the same remaining-loss limit
 
+        if size_mult != 1:
+            context["size_mult"] = size_mult  # audit trail on the signal and the entry (kept out of context when off)
         # context first, so a strategy key named like a core field can't overwrite it
         event = {**context, "type": "signal", "ts_ns": trade.ts_ns, "price": px, "side": side, "stop": stop,
                  "target": target, "qty": qty, "taken": reason is None, "reason": reason}

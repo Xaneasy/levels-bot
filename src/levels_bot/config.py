@@ -79,6 +79,9 @@ class StrategyCfg:
     conf_alone: list  # 7 pessimistic "alone" hit rates: bias, sweep, flip, pd array, premium/discount, flow, room
     flip_seed: str  # off | overnight: flip model v2 seeds the 15m series from 1-minute bars (section 11b)
     v3_c_min: float  # v3 (section 12): trade when the confidence C is at least this
+    v3_c_hi: float | str  # "off" or C in [-1, 1]: a plan with C at or above it is sized up by v3_hi_mult
+    v3_hi_mult: float  # >= 1
+    v3_hi_mode: str  # risk: scale max_loss_per_trade | qty: scale the 1x contract count (the 1x trade must still fit)
     v3_w: list  # v3 layer weights [w_H, w_L, w_K]
     v3_entry: str  # market | retest
     v3_htf: bool  # extra gate: bias score x d >= 2 and pre-market move h2 >= 0
@@ -107,7 +110,7 @@ class StrategyCfg:
                          ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip", "v3")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight")),
-                         ("v3_entry", ("market", "retest")), ("exit_mode", ("v3", "ladder")), ("tp_mode", ("c50", "tiers")),
+                         ("v3_entry", ("market", "retest")), ("v3_hi_mode", ("risk", "qty")), ("exit_mode", ("v3", "ladder")), ("tp_mode", ("c50", "tiers")),
                          ("trail", ("none", "level", "swing15", "swing5"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
@@ -128,6 +131,11 @@ class StrategyCfg:
         if fw and not (isinstance(fw, list) and len(fw) == 9 and all(isinstance(x, (int, float)) and x >= 0 for x in fw)
                        and sum(fw) > 0):
             raise ValueError(f"strategy.v3_fw must be empty or 9 non-negative weights with a positive sum, got {fw!r}")
+        if self.v3_c_hi != "off" and (not isinstance(self.v3_c_hi, (int, float)) or isinstance(self.v3_c_hi, bool)
+                                      or not -1 <= self.v3_c_hi <= 1):
+            raise ValueError(f"strategy.v3_c_hi must be \"off\" or a number in [-1, 1], got {self.v3_c_hi!r}")
+        if not isinstance(self.v3_hi_mult, (int, float)) or isinstance(self.v3_hi_mult, bool) or self.v3_hi_mult < 1:
+            raise ValueError(f"strategy.v3_hi_mult must be a number >= 1, got {self.v3_hi_mult!r}")
         if not isinstance(self.v3_c_min, (int, float)) or isinstance(self.v3_c_min, bool) or not -1 <= self.v3_c_min <= 1:
             raise ValueError(f"strategy.v3_c_min must be a number in [-1, 1], got {self.v3_c_min!r}")
         if not isinstance(self.v3_htf, bool):

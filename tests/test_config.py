@@ -64,3 +64,14 @@ def test_flow_min_is_off_or_a_ratio_of_at_least_one():
     for bad in (0.5, -1.0):
         with pytest.raises(ValueError, match="flow_min"):
             load_config(None, {"strategy": {"flow_min": bad}})
+
+
+def test_v3_hi_sizing_options_validated():
+    s = load_config().strategy
+    assert (s.v3_c_hi, s.v3_hi_mult, s.v3_hi_mode) == ("off", 1.0, "risk")
+    assert load_config(None, {"strategy": {"v3_c_hi": 0.5, "v3_hi_mult": 2, "v3_hi_mode": "qty"}}).strategy.v3_c_hi == 0.5
+    for bad, msg in (({"v3_c_hi": 1.5}, "v3_c_hi"), ({"v3_c_hi": "on"}, "v3_c_hi"), ({"v3_c_hi": True}, "v3_c_hi"),
+                     ({"v3_hi_mult": 0.5}, "v3_hi_mult"), ({"v3_hi_mult": "2"}, "v3_hi_mult"),
+                     ({"v3_hi_mode": "x"}, "must be one of")):
+        with pytest.raises(ValueError, match=msg):
+            load_config(None, {"strategy": bad})
