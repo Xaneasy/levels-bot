@@ -626,3 +626,24 @@ def test_too_wide_stop_skips_and_is_off_by_default():
     assert broker.orders
     _, broker, j = start([buy()])
     assert broker.orders
+
+
+def test_risk_pct_sizes_off_the_current_balance():
+    # compounding at 10% of $6,000 sizes like a fixed $600 risk; at $3,000 like $300
+    for bal in (3000, 6000):
+        _, b_pct, _ = start([buy()], risk={"risk_pct": 0.1, "max_daily_loss": 10_000}, account={"start_balance": bal})
+        _, b_fix, _ = start([buy()], risk={"max_loss_per_trade": 0.1 * bal, "max_daily_loss": 10_000}, account={"start_balance": bal})
+        assert b_pct.orders[0].qty == b_fix.orders[0].qty
+    assert start([buy()], risk={"risk_pct": 0.1, "max_daily_loss": 10_000}, account={"start_balance": 6000})[1].orders[0].qty \
+        > start([buy()], risk={"risk_pct": 0.1, "max_daily_loss": 10_000}, account={"start_balance": 3000})[1].orders[0].qty
+
+
+def test_risk_pct_daily_cap_scales_with_the_day_start_balance():
+    eng, _, _ = start([buy()], risk={"risk_pct": 0.05, "max_daily_loss": 800}, account={"start_balance": 3000})
+    eng.account.balance = 6000
+    eng._reset_day()
+    assert eng.day_cap == 1600
+    eng, _, _ = start([buy()], risk={"max_daily_loss": 800}, account={"start_balance": 3000})
+    eng.account.balance = 6000
+    eng._reset_day()
+    assert eng.day_cap == 800  # fixed risk: cap unchanged

@@ -9,6 +9,7 @@ flatten = "15:55"    # ET; close everything and stop entering for the day
 max_loss_per_trade = 400
 max_daily_loss = 800
 max_trades_per_day = 2
+risk_pct = 0.0  # 0 = fixed max_loss_per_trade; 0.05 = compound: risk 5% of the current balance, daily cap scales with the day-start balance
 
 [account]
 start_balance = 3000  # blown (no more entries) once the balance is below max_loss_per_trade

@@ -1,0 +1,33 @@
+# v8 MAIN (user 2026-12-03): v7_guard_run8 on a compounding account — risk 5% of the current balance ($150 at the $3,000 start), daily cap scales with it
+flatten = "15:15"  # user 2026-12-03: flatten 15:15 (§15b; held +$3,400 vs +$2,201 at 15:55)
+min_stop_ticks = 16
+max_stop_ticks = 100
+[strategy]
+setup = "v3"
+model = "v8_guard_run8"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.30
+v3_w = [0.40, 0.35, 0.25]
+v3_fw = [0.075, 0.077, 0.180, 0.103, 0.135, 0.137, 0.164, 0.080, 0.049]
+v3_entry = "retest"
+v3_htf = false
+
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 8.0
+tp_fallback_r = 8.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+trail_r_after = 2.0
+trail_r_dist = 2.0
+
+[risk]
+max_loss_per_trade = 150
+risk_pct = 0.05

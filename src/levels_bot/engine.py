@@ -55,6 +55,8 @@ class Engine:
 
     def _reset_day(self) -> None:
         self.trades_today, self.day_pnl, self.flattened = 0, 0.0, False
+        r = self.cfg.risk  # compounding: the daily cap keeps its share of the account (e.g. $800 of $3,000)
+        self.day_cap = r.max_daily_loss * (self.account.balance / self.cfg.account.start_balance if r.risk_pct else 1)
         self._last_skip = None
         self.strat.reset()
 
@@ -223,7 +225,7 @@ class Engine:
             reason = "blown"
         elif self.trades_today >= risk.max_trades_per_day:
             reason = "max_trades"
-        elif self.day_pnl <= -risk.max_daily_loss:
+        elif self.day_pnl <= -self.day_cap:
             reason = "max_daily_loss"
         elif limit is not None and sign * (trade.price - limit) <= 0:
             reason = "limit_marketable"  # a real broker fills at market at once; the sim would wait and fill worse
@@ -239,13 +241,13 @@ class Engine:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
             per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value
                             + 2 * self.inst.commission_per_side)
-            want = risk.max_loss_per_trade * risk_mult * (size_mult if size_mode == "risk" else 1.0) if risk_frac is None else risk_frac * self.account.balance
-            allowed = min(want, risk.max_daily_loss + self.day_pnl, self.account.balance)
+            want = (risk.risk_pct * self.account.balance if risk.risk_pct else risk.max_loss_per_trade) * risk_mult * (size_mult if size_mode == "risk" else 1.0) if risk_frac is None else risk_frac * self.account.balance
+            allowed = min(want, self.day_cap + self.day_pnl, self.account.balance)
             qty = int(allowed // per_contract)
             if qty == 0:
                 reason = "risk_too_wide"
             elif size_mode == "qty" and size_mult > 1:
-                cap = int(min(risk.max_daily_loss + self.day_pnl, self.account.balance) // per_contract)
+                cap = int(min(self.day_cap + self.day_pnl, self.account.balance) // per_contract)
                 qty = min(int(qty * size_mult + 1e-9), cap)  # cap >= the 1x qty: both come from the same remaining-loss limit
 
         if size_mult != 1:

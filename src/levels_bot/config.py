@@ -20,6 +20,11 @@ class RiskCfg:
     max_loss_per_trade: float
     max_daily_loss: float
     max_trades_per_day: int
+    risk_pct: float  # 0 = fixed max_loss_per_trade; else compounding: risk this share of the current balance per trade
+
+    def __post_init__(self):
+        if isinstance(self.risk_pct, bool) or not isinstance(self.risk_pct, (int, float)) or not 0 <= self.risk_pct < 1:
+            raise ValueError(f"risk.risk_pct must be a number in [0, 1), got {self.risk_pct!r}")
 
 
 @dataclass(frozen=True, slots=True)

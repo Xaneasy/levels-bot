@@ -97,3 +97,9 @@ def test_trail_r_needs_the_ladder():
         load_config(None, {"strategy": {"trail_r_after": 1.0, "exit_mode": "v3"}})
     assert load_config(None, {"strategy": {"trail_r_after": 1.0, "exit_mode": "ladder"}}).strategy.trail_r_after == 1.0
     assert load_config(None, {"strategy": {"v3_stop_tf": "zone"}}).strategy.v3_stop_tf == "zone"
+
+
+@pytest.mark.parametrize("bad", [-0.1, 1.0, True, "5%"])
+def test_risk_pct_validated(bad):
+    with pytest.raises(ValueError, match="risk_pct"):
+        load_config(None, {"risk": {"risk_pct": bad}})
