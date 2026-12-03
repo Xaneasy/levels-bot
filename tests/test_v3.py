@@ -412,3 +412,24 @@ def test_c_hi_stamps_size_on_the_plan_only_at_or_above_it():
         assert ("size_mult" in p.ctx) is hi
         if hi:
             assert (p.ctx["size_mult"], p.ctx["size_mode"]) == (2.0, "qty")
+
+
+# ---- high-C sizing end to end ------------------------------------------------------------------------------------
+
+def test_high_c_plan_enters_with_scaled_qty_and_journals_size_mult():
+    base, jb = engine(v3_c_min=-1.0)
+    play_engine(base, open_prints() + [pr(6, 111)])
+    e, j = engine(v3_c_min=-1.0, v3_c_hi=-1.0, v3_hi_mult=2.0, v3_hi_mode="qty")
+    play_engine(e, open_prints() + [pr(6, 111)])
+    (b1,), (en,) = jb.of("entry"), j.of("entry")
+    assert en["qty"] == 2 * b1["qty"] and en["size_mult"] == 2.0 and j.of("signal")[0]["size_mult"] == 2.0
+    assert "size_mult" not in b1 and "size_mode" not in en
+
+
+def test_ladder_partial_closes_a_contract_only_with_qty_mode_doubling():
+    def run(**strategy):
+        e, j = engine(v3_c_min=-1.0, exit_mode="ladder", **strategy)
+        play_engine(e, open_prints() + [pr(6, 125), pr(7, 128)])
+        return j.of("entry")[0]["qty"], j.of("partial")[0]["qty"]
+    assert run() == (1, 0)  # default risk: one contract, so the ladder only locks the stop
+    assert run(v3_c_hi=-1.0, v3_hi_mult=2.0, v3_hi_mode="qty") == (2, 1)

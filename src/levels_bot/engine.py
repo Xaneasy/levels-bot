@@ -99,7 +99,8 @@ class Engine:
         elif (p := self.strat.plan) is not None:
             # Every plan must end in a fill or a journalled reason; warm-up/flatten/open position used to drop it silently.
             reason = "warmup" if not self.trading else "position_open" if self.broker.position is not None else "flattened"
-            self.journal.record({**p.ctx, "type": "signal", "ts_ns": trade.ts_ns, "price": trade.price if p.limit is None else p.limit,
+            ctx = {k: v for k, v in p.ctx.items() if k != "size_mode"}  # same event shape as _enter, which takes it as an arg
+            self.journal.record({**ctx, "type": "signal", "ts_ns": trade.ts_ns, "price": trade.price if p.limit is None else p.limit,
                                  "side": p.side, "stop": p.stop, "target": p.target, "qty": 0, "taken": False, "reason": reason})
             self.strat.release()  # don't leave the strategy armed
 
@@ -243,7 +244,7 @@ class Engine:
                 reason = "risk_too_wide"
             elif size_mode == "qty" and size_mult > 1:
                 cap = int(min(risk.max_daily_loss + self.day_pnl, self.account.balance) // per_contract)
-                qty = min(int(qty * size_mult), cap)  # cap >= the 1x qty: both come from the same remaining-loss limit
+                qty = min(int(qty * size_mult + 1e-9), cap)  # cap >= the 1x qty: both come from the same remaining-loss limit
 
         if size_mult != 1:
             context["size_mult"] = size_mult  # audit trail on the signal and the entry (kept out of context when off)

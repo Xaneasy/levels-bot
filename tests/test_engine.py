@@ -530,12 +530,12 @@ def test_plan_the_engine_cannot_place_is_journalled_not_dropped(trading, positio
 
 # --- v3 high-C sizing ---
 
-def _hi(mode, mult=2.0, **risk):
+def _hi(mode, mult=2.0, balance=None, **risk):
     class H(Engine):
         def _checklist(self, trade, day):
             if trade.side == "B":
                 self._enter(trade, "long", 99.5, 103.0, size_mult=mult, size_mode=mode)
-    eng, b, j = start([buy()], cls=H, risk=risk)
+    eng, b, j = start([buy()], cls=H, risk=risk, **({"account": {"start_balance": balance}} if balance else {}))
     return b, j
 
 
@@ -563,3 +563,57 @@ def test_hi_qty_mode_capped_by_remaining_daily_loss():
     eng.day_pnl = -600.0  # 1x = 2; x3 = 6 but 400 left // 67.5 = 5
     eng._enter(buy(), "long", 99.5, 103.0, size_mult=3.0, size_mode="qty")
     assert b.orders[0].qty == 5
+
+
+def test_hi_qty_mode_fractional_mult_does_not_lose_a_contract_to_float_error():
+    # 45 * 1.4 == 62.99999999999999, which int() alone truncates to 62.
+    assert int(45 * 1.4) == 62
+    b, j = _hi("qty", mult=1.4, balance=100000, max_loss_per_trade=3040, max_daily_loss=10000)
+    assert b.orders[0].qty == 63 and j.of("entry")[0]["size_mult"] == 1.4
+
+
+def test_checklist_places_the_plan_with_scaled_qty_and_journals_size_mult():
+    class Strat:
+        risk_mult = 1.0
+        plan = Plan("long", None, 99.5, 103.0, {"strategy": "t", "size_mult": 2.0, "size_mode": "qty"})
+        def reset(self): pass
+        def on_trade(self, *a): pass
+        def release(self): self.plan = None
+    eng, b, j = start([quiet()], cls=Engine)
+    eng.strat = Strat()
+    eng.on_trade(buy(21))
+    assert b.orders[0].qty == 14 and j.of("signal")[0]["size_mult"] == 2.0 and j.of("entry")[0]["size_mult"] == 2.0
+    assert "size_mode" not in j.of("entry")[0]
+
+
+def test_limit_plan_size_mult_rides_the_delayed_entry_and_the_cancel():
+    c = cfg()
+    b, j = SimBroker(0.25, 50, 1, 2.5), FakeJournal()
+
+    class L(Engine):
+        def _checklist(self, trade, day):
+            if trade.side == "N":
+                self._enter(trade, "long", 99.0, 103.0, limit=100.0, size_mult=2.0, size_mode="qty", zone="fvg")
+    eng = L(c, b, j)
+    feed(eng, [px(101.0, 0, "N"), px(100.0, 1), px(99.75, 2)])
+    (e,) = j.of("entry")
+    assert e["size_mult"] == 2.0 and e["qty"] == b.position.qty
+    eng2 = L(cfg(), SimBroker(0.25, 50, 1, 2.5), j2 := FakeJournal())
+    feed(eng2, [px(101.0, 0, "N")])
+    eng2.cancel_pending("invalidated")
+    assert j2.of("cancel")[0]["size_mult"] == 2.0
+
+
+def test_unplaced_plan_signal_has_size_mult_but_not_size_mode():
+    class Strat:
+        plan = Plan("short", None, 110.0, 90.0, {"strategy": "t", "size_mult": 2.0, "size_mode": "qty"})
+        def reset(self): pass
+        def on_trade(self, *a): pass
+        def release(self): self.plan = None
+    eng = Engine(cfg(), FakeBroker(), FakeJournal())
+    eng.trading = False
+    eng.on_trade(buy())
+    eng.strat = Strat()
+    eng.on_trade(buy(21))
+    (sig,) = eng.journal.of("signal")
+    assert sig["size_mult"] == 2.0 and "size_mode" not in sig and sig["reason"] == "warmup"
