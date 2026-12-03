@@ -1,0 +1,10 @@
+{
+ "days": [
+  "2025-11-25",
+  "2026-11-25",
+  251
+ ],
+ "window": "all",
+ "train_frac": 0.6,
+ "fractional_too": false
+}

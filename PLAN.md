@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M24 — blend improvement variants (v5_blend = control)
+Current milestone: none — M24 done; user to pick: adopt guard? forward-test guard_run8?
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -139,12 +139,13 @@ Last updated: 2026-12-03
 - [x] T22.2 (4720219, review clean, fixes+tests 27bc3f5, 640 tests) v3_c_hi / v3_hi_mult / v3_hi_mode in config + v3.py + COMBO_KEYS; tests — files: src/levels_bot/{config,v3,engine,exit_sweep}.py, tests
 - [x] T22.3 cutoffs (train top third, ≤07-06): blend 0.443, robust 0.426, focus 0.800; held trades above: 9/5/5 (thin); held run (risk vs qty, x2) vs flat; report
 
-### M24: blend improvement variants — done when: options built + tested; one v7_* model per change (v5_blend = control); all run on 251 days; comparison with train/held split + per-trade analysis — [in progress, unattended: user away, said don't ask]
-- [ ] T24.1 options: v3_stop_tf 5m, v3_limit_frac, trail_r_after/dist, max_stop_ticks (coder) + review
-- [ ] T24.2 models/v7_*.toml: stop5m, deep, tp6, tp8, run8 (TP 8R + trail 2S after 2R), guard (min 4 / max 25 pts), buffer (8-tick stop buffer)
-- [ ] T24.3 run all + analyze_trades + comparison; combined model only from train-window evidence
+### M24: blend improvement variants — done when: options built + tested; one v7_* model per change (v5_blend = control); all run on 251 days; comparison with train/held split + per-trade analysis — [done: guard = adopt candidate, guard_run8 = forward-test candidate; tight stops fail]
+- [x] T24.1 (84ecd30, review clean; zone stop + trail_r validation b09b832) options: v3_stop_tf 5m, v3_limit_frac, trail_r_after/dist, max_stop_ticks (coder) + review
+- [x] T24.2 (+ round 2: zone, zone_tp6, zone_run8, guard_run8) models/v7_*.toml: stop5m, deep, tp6, tp8, run8 (TP 8R + trail 2S after 2R), guard (min 4 / max 25 pts), buffer (8-tick stop buffer)
+- [x] T24.3 → out/analysis/v7_REPORT.md run all + analyze_trades + comparison; combined model only from train-window evidence
 
 ## Checkpoints
+- M24 build: 84ecd30, b09b832 — reviewed clean (Mediums: trail_r outside ladder fixed; test gaps deferred)
 - M22 build: 4720219 — reviewed: 27bc3f5 (Mediums: size_mode journal leak, float floor)
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
 - M17+M18 build: f8f36b9 — reviewed: (this commit) (1 round: duplicate key levels made 'second level' the first; silent warm-up plan drop journalled 62ea09a)
@@ -161,6 +162,7 @@ Last updated: 2026-12-03
 - none (2026-12-01 re-scope questions answered; see STRATEGY.md)
 
 ## Deferred
+- M24 review (Medium): tests missing for 5m-stop retest re-measure, R-trail never-through-price guard, R-trail vs swing trail tie, resting order not moving best; limit_frac near 0 mostly limit_marketable; 5m ATR on few early RTH candles
 - v3 S floor: 0.5xATR on quiet days gives 2.5-3.5 pt stops → 6-9 MES; consider min S or max qty (user)
 - l2 sweep factor ~always +1 at a flip (dense 4H levels): adds a constant to C, not information (user/trader)
 - late_trail: plan-time late_ns tested in EST only (no summer date)
@@ -218,3 +220,4 @@ Last updated: 2026-12-03
 - 2026-12-03 v5 final run, all 251 days (out/exits/v5_final_all, analysis out/analysis/v5_final via scripts/analyze_trades.py): blend 96 tr +$3,840 PF1.99 DD414; robust 54 +$2,712 PF2.46; focus 46 +$2,714 PF2.85; none blown. Audit: 0 pnl/fill/size/gate/overlap/cross-model errors. Flags: 2 retest fills after 11:00 (both lose); 2 blend trades with 2.5-3.5 pt stops sized 6-9 MES (stopped in 1-3 min, -$259); l2 sweep = +1 on 227/228 fired (near-constant, also l1, k1); flatten exits = all the profit, stops avg -1R; S 25-30 pts weakest bucket
 - 2026-12-03 v6_fused (models/v6_fused.toml: mean of v5 factor weights; c_min 0.40 picked on train via grids/v6_cmin.toml): all 63 tr +$3,055 PF2.49 DD282; TRAIN 36 +$1,897 PF2.59; HELD 27 +$1,158 PF2.35 DD268 (blend held +$1,914 PF2.27 DD347; robust +$1,024; focus +$461). Smoother than blend, not more profitable; v5 untouched
 - 2026-12-03 Blend deep dive (out/analysis/blend_deep, scripts/blend_deep.py): top 10 trades = 98% of net; median day range = 3.3 stops so 6.7R days are ~2/96; 30/31 stops hit at the original stop; TP 6R/8R ≈ +6R vs actual on 1m approx (in-sample lead, not tested in engine)
+- 2026-12-03 M24 (out/analysis/v7_REPORT.md): 12 one-change variants vs v5_blend. guard (4-25 pt stops) = same net, PF 2.19, adopt candidate; guard_run8 best held (+$2,636 PF 2.99) but train -$547 vs control; tight zone stops fail (25% win, 64/85 stops wicked out); deeper limits miss runners; 5m stops not tighter

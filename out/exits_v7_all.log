@@ -1,0 +1,11 @@
+251 days (6 weekdays without a file); window all: 251 days
+0 done, 9 to run on 9 workers
+1/9 done, 723s elapsed, last v7_deep100__own
+2/9 done, 728s elapsed, last v7_buffer__own
+3/9 done, 728s elapsed, last v7_guard__own
+4/9 done, 728s elapsed, last v7_deep75__own
+5/9 done, 732s elapsed, last v7_tp6__own
+6/9 done, 732s elapsed, last v5_blend__own
+7/9 done, 733s elapsed, last v7_run8__own
+8/9 done, 734s elapsed, last v7_tp8__own
+9/9 done, 736s elapsed, last v7_stop5m__own

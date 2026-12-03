@@ -1,0 +1,10 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,tp_r_hi,late_trail,fractional,v3_c_min,v3_c_hi,v3_hi_mult,v3_hi_mode,v3_stop_tf,v3_limit_frac,trail_r_after,trail_r_dist,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r
+v7_deep100,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,1.0,0.0,1.0,57,129.5,40.4,1.038,2.27,154.35,-100.6,1563.5,False,236,30,26,7,False,False,1,4,0.041
+v7_buffer,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,0.0,1.0,92,2845.25,51.1,1.777,30.93,138.43,-81.36,597.25,False,228,63,56,9,True,False,4,9,0.305
+v7_guard,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,0.0,1.0,82,3728.0,50.0,2.186,45.46,167.58,-76.65,414.0,False,232,0,48,7,True,False,6,11,0.455
+v7_deep75,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.75,0.0,1.0,79,3088.0,48.1,1.788,39.09,184.34,-95.53,890.75,False,233,47,39,10,True,False,5,9,0.385
+v7_tp6,own,ladder,c50,6.0,6.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,0.0,1.0,95,3892.75,52.6,1.954,40.98,159.48,-90.69,685.25,False,225,58,59,10,True,False,2,5,0.419
+v5_blend,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,0.0,1.0,96,3840.25,53.1,1.994,40.0,151.02,-85.82,414.0,False,228,59,56,10,True,False,6,11,0.393
+v7_run8,own,ladder,c50,8.0,8.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,2.0,2.0,95,3916.5,52.6,1.987,41.23,157.71,-88.19,414.0,False,225,58,55,10,True,False,1,1,0.413
+v7_tp8,own,ladder,c50,8.0,8.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,15m,0.5,0.0,1.0,95,3885.25,52.6,1.952,40.9,159.33,-90.69,685.25,False,225,58,62,10,True,False,1,1,0.411
+v7_stop5m,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,5m,0.5,0.0,1.0,115,3241.0,47.8,1.662,28.18,147.95,-81.61,604.5,False,233,41,67,12,True,False,5,10,0.286
