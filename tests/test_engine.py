@@ -617,3 +617,12 @@ def test_unplaced_plan_signal_has_size_mult_but_not_size_mode():
     eng.on_trade(buy(21))
     (sig,) = eng.journal.of("signal")
     assert sig["size_mult"] == 2.0 and "size_mode" not in sig and sig["reason"] == "warmup"
+
+
+def test_too_wide_stop_skips_and_is_off_by_default():
+    _, broker, j = start([buy()], max_stop_ticks=2)  # Hook's stop is 3 ticks away
+    assert not broker.orders and j.of("signal")[0]["reason"] == "too_wide"
+    _, broker, j = start([buy()], max_stop_ticks=3)  # exactly at the cap is allowed
+    assert broker.orders
+    _, broker, j = start([buy()])
+    assert broker.orders

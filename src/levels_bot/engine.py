@@ -233,6 +233,8 @@ class Engine:
             reason = "bad_stop"
         elif abs(px - stop) < self.cfg.min_stop_ticks * tick - 1e-9:
             reason = "too_tight"
+        elif self.cfg.max_stop_ticks and abs(px - stop) > self.cfg.max_stop_ticks * tick + 1e-9:
+            reason = "too_wide"
         else:
             # Size on the worst-case stop-out: entry and stop both slip, and both sides pay commission.
             per_contract = ((abs(px - stop) + 2 * self.cfg.slippage_ticks * tick) * self.inst.point_value

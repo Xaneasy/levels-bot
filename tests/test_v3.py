@@ -433,3 +433,67 @@ def test_ladder_partial_closes_a_contract_only_with_qty_mode_doubling():
         return j.of("entry")[0]["qty"], j.of("partial")[0]["qty"]
     assert run() == (1, 0)  # default risk: one contract, so the ladder only locks the stop
     assert run(v3_c_hi=-1.0, v3_hi_mult=2.0, v3_hi_mode="qty") == (2, 1)
+
+
+# ---- v3_stop_tf / v3_limit_frac / trail_r ---------------------------------------------------------------------------
+
+def _vee(pivot, n):
+    """5m candles with one confirmed swing low at `pivot` (n higher lows each side)."""
+    lows = [pivot + 5 + (n - i) for i in range(n)] + [pivot] + [pivot + 5 + i for i in range(1, n + 1)]
+    return [Candle(T0 + i * 5 * NS_PER_MIN, lo + 1, lo + 1, lo, lo + 1, 1, 0, 0) for i, lo in enumerate(lows)]
+
+
+def test_5m_stop_uses_the_5m_swing_and_falls_back_to_15m():
+    m5, m15 = mk(v3_stop_tf="5m"), mk()
+    n = m5.cfg.swing_n
+    for m in (m5, m15):
+        m.c15 = _managed().c15  # swing low 97 on 15m
+    sw = v3.swings(m5.c15, n)
+    old = m15._stop(1, 100.0, sw)
+    assert m5._stop(1, 100.0, sw) == old and m5._stop_src == "15m"  # no 5m swing yet: the 15m rule
+    m5.c5 = _vee(90.0, n)
+    S = m5._stop(1, 100.0, sw)
+    assert m5._stop_src == "5m" and S == 100.0 - (90.0 - 2 * 0.25) and S != old  # 2 ticks under the 5m swing
+    assert m15._stop(1, 100.0, sw) == old and m15._stop_src == "15m"  # default never reads c5
+
+
+@pytest.mark.parametrize("d,frac,want", [(1, 0.5, 102.0), (1, 1.0, 101.0), (1, 0.0, 103.0),
+                                         (-1, 0.5, 98.0), (-1, 1.0, 99.0), (-1, 0.0, 97.0)])
+def test_limit_frac_runs_from_the_near_edge_to_the_far_edge(d, frac, want):
+    base = [(100, 101, 100, 101), (101, 103, 101, 103), (103, 105, 103, 105)]  # FVG 101-103
+    cs = [_c(i, o if d == 1 else 200 - o, h if d == 1 else 200 - l, l if d == 1 else 200 - h,
+             c if d == 1 else 200 - c, 100, 100) for i, (o, h, l, c) in enumerate(base)]
+    m = mk(v3_entry="retest", v3_limit_frac=frac)
+    m.c5, m._trig = cs, cs[-1]
+    assert m._limit(d, "long" if d == 1 else "short") == want
+
+
+def test_limit_frac_applies_to_the_trigger_candle_when_there_is_no_fvg():
+    c = _c(0, 100, 110, 100, 105, 1, 1)
+    m = mk(v3_entry="retest", v3_limit_frac=1.0)
+    m.c5, m._trig = [c], c
+    assert m._limit(1, "long") == 100.0 and m._limit(-1, "short") == 110.0
+
+
+def _ladder(d=1, **kw):
+    m = mk(exit_mode="ladder", **kw)
+    m._live = {"d": d, "entry": 100.0, "S": 4.0, "target": 100 + d * 40.0, "ts": 0, "part": False}
+    return m
+
+
+def test_trail_r_moves_only_after_the_threshold_and_only_tightens():
+    m = _ladder(trail_r_after=1.0, trail_r_dist=0.5)  # S = 4: arms at 104, sits 2 behind the best
+    pos = lambda stop: Order("long", 1, stop, 140.0)
+    assert m.manage(pr(0, 103.75), pos(96.0)) is None
+    assert m.manage(pr(0, 106.0), pos(96.0)) == 104.0
+    assert m.move_reason == "trail_r"
+    assert m.manage(pr(0, 105.0), pos(104.0)) is None  # best stays 106: no loosening
+    assert m.manage(pr(0, 108.3), pos(104.0)) == 106.25  # 106.3 snapped away from price
+    assert m.manage(pr(0, 107.0), pos(106.25)) is None
+
+
+def test_trail_r_short_mirrors_and_is_off_by_default():
+    m = _ladder(-1, trail_r_after=1.0, trail_r_dist=1.0)
+    assert m.manage(pr(0, 93.0), Order("short", 1, 104.0, 60.0)) == 97.0
+    off = _ladder()
+    assert off.manage(pr(0, 120.0), Order("long", 1, 96.0, 140.0)) is None

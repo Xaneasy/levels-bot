@@ -85,6 +85,10 @@ class StrategyCfg:
     v3_w: list  # v3 layer weights [w_H, w_L, w_K]
     v3_entry: str  # market | retest
     v3_htf: bool  # extra gate: bias score x d >= 2 and pre-market move h2 >= 0
+    v3_stop_tf: str  # 15m | 5m: which timeframe's swing / ATR sets the v3 stop S (5m falls back to 15m when it has no swing yet)
+    v3_limit_frac: float  # [0, 1]: retest limit depth in the zone from the near edge (0.5 = CE / midpoint, 1 = far edge)
+    trail_r_after: float  # 0 = off; else the ladder stop trails once the best price is this many R in favour
+    trail_r_dist: float  # > 0: the R-trail sits this many R behind the best price
     v3_fw: list  # v3 sweep (section 13): 9 factor weights h1..k3, normalised to sum 1; [] = use the layer weights v3_w
     exit_mode: str  # section 15: v3 (section 12 management) | ladder
     tp_mode: str  # c50 | tiers
@@ -110,7 +114,7 @@ class StrategyCfg:
                          ("setup", ("mmm", "keylevel", "sweep", "confidence", "flip", "v3")), ("kl_levels", ("4h", "wm", "all", "d4h")),
                          ("kl_trend", ("off", "with_open")), ("kl_side", ("both", "respected", "disrespected")),
                          ("kl_stop", ("candle", "8", "16")), ("kl_target", ("swing", "1R", "2R", "level")), ("flip_seed", ("off", "overnight")),
-                         ("v3_entry", ("market", "retest")), ("v3_hi_mode", ("risk", "qty")), ("exit_mode", ("v3", "ladder")), ("tp_mode", ("c50", "tiers")),
+                         ("v3_entry", ("market", "retest")), ("v3_hi_mode", ("risk", "qty")), ("exit_mode", ("v3", "ladder")), ("v3_stop_tf", ("15m", "5m")), ("tp_mode", ("c50", "tiers")),
                          ("trail", ("none", "level", "swing15", "swing5"))):
             if getattr(self, name) not in ok:
                 raise ValueError(f"strategy.{name} must be one of {ok}, got {getattr(self, name)!r}")
@@ -168,6 +172,13 @@ class StrategyCfg:
             raise ValueError(f"strategy.tp_front must be a non-negative integer, got {self.tp_front!r}")
         if not isinstance(self.trail_buf, int) or isinstance(self.trail_buf, bool) or self.trail_buf < 0:
             raise ValueError(f"strategy.trail_buf must be a non-negative integer, got {self.trail_buf!r}")
+        num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+        if not (num(self.v3_limit_frac) and 0 <= self.v3_limit_frac <= 1):
+            raise ValueError(f"strategy.v3_limit_frac must be a number in [0, 1], got {self.v3_limit_frac!r}")
+        if not (num(self.trail_r_after) and self.trail_r_after >= 0):
+            raise ValueError(f"strategy.trail_r_after must be 0 (off) or a positive number, got {self.trail_r_after!r}")
+        if not (num(self.trail_r_dist) and self.trail_r_dist > 0):
+            raise ValueError(f"strategy.trail_r_dist must be a positive number, got {self.trail_r_dist!r}")
         if not isinstance(self.fractional, bool):
             raise ValueError(f"strategy.fractional must be true or false, got {self.fractional!r}")
         if self.bias_min == 0 and self.setup not in ("keylevel", "sweep", "flip", "v3"):
@@ -179,6 +190,7 @@ class Config:
     symbol: str
     slippage_ticks: int
     min_stop_ticks: int
+    max_stop_ticks: int  # 0 = off; else skip signals whose stop is farther than this from the entry price
     flatten: time
     risk: RiskCfg
     account: AccountCfg
@@ -226,6 +238,8 @@ def load_config(path: str | Path | None = None, overrides: dict | None = None) -
         data[name] = _make(cls, data[name], name)
     data["flatten"] = time.fromisoformat(data["flatten"])
     cfg = _make(Config, {**data, "instruments": insts}, "top level")
+    if not isinstance(cfg.max_stop_ticks, int) or isinstance(cfg.max_stop_ticks, bool) or cfg.max_stop_ticks < 0:
+        raise ValueError(f"max_stop_ticks must be a non-negative integer, got {cfg.max_stop_ticks!r}")
     if cfg.symbol not in insts:
         raise ValueError(f"unknown instrument {cfg.symbol!r}; known: {sorted(insts)}")
     return cfg

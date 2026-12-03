@@ -75,3 +75,18 @@ def test_v3_hi_sizing_options_validated():
                      ({"v3_hi_mode": "x"}, "must be one of")):
         with pytest.raises(ValueError, match=msg):
             load_config(None, {"strategy": bad})
+
+
+@pytest.mark.parametrize("bad", [{"strategy": {"v3_stop_tf": "1h"}}, {"strategy": {"v3_limit_frac": 1.5}},
+                                 {"strategy": {"v3_limit_frac": -0.1}}, {"strategy": {"trail_r_after": -1}},
+                                 {"strategy": {"trail_r_dist": 0}}, {"strategy": {"trail_r_after": True}},
+                                 {"max_stop_ticks": -1}, {"max_stop_ticks": 2.5}])
+def test_sizing_exit_options_validated(bad):
+    with pytest.raises(ValueError):
+        load_config(None, bad)
+
+
+def test_sizing_exit_option_defaults_are_off():
+    c = load_config()
+    s = c.strategy
+    assert (c.max_stop_ticks, s.v3_stop_tf, s.v3_limit_frac, s.trail_r_after, s.trail_r_dist) == (0, "15m", 0.5, 0.0, 1.0)

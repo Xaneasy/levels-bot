@@ -14,7 +14,7 @@ import pandas as pd
 
 from .bias import day_bias
 from .candles import NS_PER_MIN
-from .confidence import (_clamp, bias_strength, d4h_levels, day_range, flow_strength, premium_strength,
+from .confidence import (_ceil_ticks, _clamp, atr, bias_strength, d4h_levels, day_range, flow_strength, premium_strength,
                          room_strength, sweep_depth, sweep_strength)
 from .flip import Flip, seed_window
 from .ict import aggressor_ratio, displacement, fvg_at, swings
@@ -125,6 +125,7 @@ class V3(Flip):
     _ctx: dict | None = None  # per-day: bias score, 09:30 price, prior RTH close / range, overnight high / low
     _trig: object = None  # the 5m candle _check is judging
     _live: dict | None = None  # the order the engine holds (or is about to place); cleared by release()
+    _stop_src: str = "15m"  # timeframe the last _stop used; journalled when v3_stop_tf is not the default
     move_reason: str | None = None  # why manage() last returned a stop (ladder trails); the engine journals it
 
     def on_trade(self, trade: Trade, day, log) -> None:
@@ -174,14 +175,32 @@ class V3(Flip):
                 # a missing S (no stop) can't size a room; score it as no room rather than divide by nothing
                 "k3": room_strength(beyond[0] / S if beyond and S else None)}
 
+    def _stop(self, d: int, entry: float, sw) -> float | None:
+        """v3_stop_tf 5m: the Flip rule on the 5m swings / ATR; no confirmed 5m swing on that side or no ATR: the 15m rule."""
+        cfg, t = self.cfg, self.tick
+        self._stop_src = "15m"
+        if cfg.v3_stop_tf == "5m":
+            opp = next((s for s in reversed(swings(self.c5, cfg.swing_n)) if s.kind == ("low" if d == 1 else "high")), None)
+            a = atr(self.c5)
+            if opp and a:
+                S = _ceil_ticks(max(d * (entry - (opp.price - d * cfg.stop_buffer_ticks * t)), 0.5 * a), t)
+                if S > _EPS:
+                    self._stop_src = "5m"
+                    return S
+        return super()._stop(d, entry, sw)
+
     def _limit(self, d: int, side: str) -> float:
-        """Retest entry: CE of the displacement's FVG, else 50% of the trigger candle (spec: high-low midpoint)."""
+        """Retest entry: v3_limit_frac of the way from the near edge to the far edge of the displacement's FVG, else of
+        the trigger candle (0.5: the FVG CE / the high-low midpoint)."""
         cs, cfg, tick = self.c5, self.cfg, self.tick
         i, c = len(cs) - 1, self._trig
         run = displacement(cs, i, side, cfg.disp_min_run, cfg.disp_body_ratio, 0, cfg.fvg_min_ticks, tick)
         zone = run and next((z for k in range(max(run[0] + 1, 2), i + 1)
                              if (z := fvg_at(cs, k, side, cfg.fvg_min_ticks, tick))), None)
-        return round((zone.ce if zone else (c.high + c.low) / 2) / tick) * tick
+        lo, hi = (zone.low, zone.high) if zone else (c.low, c.high)
+        near, far = (hi, lo) if d == 1 else (lo, hi)  # near = the edge a pullback reaches first
+        f = cfg.v3_limit_frac
+        return round((near * (1 - f) + far * f) / tick) * tick  # at f = 0.5 this is exactly (lo + hi) / 2
 
     def _trigger(self, side: str, swing_px: float, trade: Trade, sw, log) -> None:
         cfg, tick = self.cfg, self.tick
@@ -224,8 +243,9 @@ class V3(Flip):
                       "seen": set(), "n15": 0, "part": False, "keys": keys if extra else [], **extra}
         hi = cfg.v3_c_hi != "off" and C >= cfg.v3_c_hi - _EPS
         sized = {"size_mult": cfg.v3_hi_mult, "size_mode": cfg.v3_hi_mode} if hi else {}  # read by Engine._enter
+        stop_src = {"stop_src": self._stop_src} if cfg.v3_stop_tf != "15m" else {}
         self.plan = Plan(side, limit, stop, target, {"strategy": "v3", "swing": swing_px, "S": S, "C": C,
-                                                     "strengths": s, **extra, **sized})
+                                                     "strengths": s, **extra, **sized, **stop_src})
 
     def cancel_reason(self, trade: Trade) -> str | None:
         """A resting retest order: pulled after 30 min, or when price gets to the target before the fill."""
@@ -284,6 +304,20 @@ class V3(Flip):
         self.move_reason = why
         return out
 
+    def _r_trail(self, trade: Trade, pos) -> float | None:
+        """trail_r_after: once the best price since the fill is that many R in favour, the stop sits trail_r_dist R behind
+        it (on the tick grid, away from price), only tightening and never at or through the price."""
+        l, st, tick = self._live, self.cfg, self.tick
+        if not st.trail_r_after:
+            return None
+        d, S, px = l["d"], l["S"], trade.price
+        best = l["best"] = d * max(d * l.get("best", l["entry"]), d * px)
+        if d * (best - l["entry"]) < st.trail_r_after * S - _EPS:
+            return None
+        cand = best - d * st.trail_r_dist * S
+        cand = (math.floor if d == 1 else math.ceil)(cand / tick + d * 1e-9) * tick
+        return cand if d * (cand - pos.stop) > 0 and d * (px - cand) > 0 else None
+
     def _late_trail(self, trade: Trade, pos) -> float | None:
         """From late_trail ET on, 2 ticks beyond each 5m swing confirmed after that time, tightening only."""
         l = self._live
@@ -312,7 +346,11 @@ class V3(Flip):
             if a is None or (b is not None and l["d"] * (b - a) > 0):
                 if b is not None:
                     self.move_reason = "late"
-                return b
+                a = b
+            r = self._r_trail(trade, pos)
+            if r is not None and (a is None or l["d"] * (r - a) > 0):
+                self.move_reason = "trail_r"
+                return r
             return a
         d, stop = l["d"], pos.stop
         kind = "low" if d == 1 else "high"
