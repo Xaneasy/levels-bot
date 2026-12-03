@@ -1,0 +1,15 @@
+# M22: confidence-scaled size, held-out only. Cutoff = top third of C on train trades (<= 2026-07-06)
+[[combo]]
+name = "flat"
+
+[[combo]]
+name = "risk2"
+v3_c_hi = 0.443
+v3_hi_mult = 2.0
+v3_hi_mode = "risk"
+
+[[combo]]
+name = "qty2"
+v3_c_hi = 0.443
+v3_hi_mult = 2.0
+v3_hi_mode = "qty"

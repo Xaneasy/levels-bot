@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M22 — v5 adopted + confidence-scaled size test
+Current milestone: none — waiting on user (M22 done: risk-size decision)
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -134,12 +134,13 @@ Last updated: 2026-12-03
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
 
-### M22: v5 adopted + C-scaled size test — done when: v5 flatten 15:15; strategy option sizes up when C >= v3_c_hi (modes: risk = max loss x mult, qty = qty x mult); exits grid can sweep it; tests; held-out run vs flat $150 reported — [in progress]
+### M22: v5 adopted + C-scaled size test — done when: v5 flatten 15:15; strategy option sizes up when C >= v3_c_hi (modes: risk = max loss x mult, qty = qty x mult); exits grid can sweep it; tests; held-out run vs flat $150 reported — [done: scaling not adopted, user decides]
 - [x] T22.1 models/v5_*.toml flatten = "15:15"
-- [ ] T22.2 v3_c_hi / v3_hi_mult / v3_hi_mode in config + v3.py + COMBO_KEYS; tests — files: src/levels_bot/{config,v3,engine,exit_sweep}.py, tests
-- [ ] T22.3 cutoffs (train top third, ≤07-06): blend 0.443, robust 0.426, focus 0.800; held trades above: 9/5/5 (thin); held run (risk vs qty, x2) vs flat; report
+- [x] T22.2 (4720219, review clean, fixes+tests 27bc3f5, 640 tests) v3_c_hi / v3_hi_mult / v3_hi_mode in config + v3.py + COMBO_KEYS; tests — files: src/levels_bot/{config,v3,engine,exit_sweep}.py, tests
+- [x] T22.3 cutoffs (train top third, ≤07-06): blend 0.443, robust 0.426, focus 0.800; held trades above: 9/5/5 (thin); held run (risk vs qty, x2) vs flat; report
 
 ## Checkpoints
+- M22 build: 4720219 — reviewed: 27bc3f5 (Mediums: size_mode journal leak, float floor)
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
 - M17+M18 build: f8f36b9 — reviewed: (this commit) (1 round: duplicate key levels made 'second level' the first; silent warm-up plan drop journalled 62ea09a)
 - v1 (M1-M6): see PLAN-archive.md; v2 grid results: cbc8a78; v1 wiped: 4478ced
@@ -206,3 +207,4 @@ Last updated: 2026-12-03
 - 2026-12-02 User: weight sweep instead (§13): 150 weight sets, rank on first 60%, top 10% to held-out 40% + all months
 - 2026-12-02 Sweep train done (750). Top-10% analysis: h3 overnight + l3 flow help in all types; h1 bias, k2, k3 hurt; retest best. Final stage stopped by user (7 held-out rows unopened). v4 (§14) held-out: blend PASS 44 tr +$851 PF 1.52; robust 24 tr +$101 PF 1.10; focus 18 tr -$353 PF 0.59
 - 2026-12-03 M21 done: user adopted v5 (tp3.0_f95) + flatten 15:15 (models/v5_*.toml). Risk: user asked to size by C; v5 thirds by C (all days, seen): blend/robust top third ~2x avg R, focus not → test on held-out (M22)
+- 2026-12-03 M22 held (out/exits/size_*): net/PF/DD flat vs qty2 vs risk2 — blend 1915/2.27/347 · 2366/2.20/551 · 2847/2.25/763; robust 1024/2.32/384 · 1581/2.51/653 · 2360/3.26/653; focus 461/1.67/356 · 528/1.48/764 · 509/1.46/783. Extra $/scaled trade vs avg (qty2): blend 45 vs 46, robust 111 vs 45, focus 13 vs 27 → C edge holds on robust only (5 trades); rest is just bigger size. Recommend flat $150 until Dec data
