@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: none — waiting on user (M22 done: risk-size decision)
+Current milestone: M24 — blend improvement variants (v5_blend = control)
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -138,6 +138,11 @@ Last updated: 2026-12-03
 - [x] T22.1 models/v5_*.toml flatten = "15:15"
 - [x] T22.2 (4720219, review clean, fixes+tests 27bc3f5, 640 tests) v3_c_hi / v3_hi_mult / v3_hi_mode in config + v3.py + COMBO_KEYS; tests — files: src/levels_bot/{config,v3,engine,exit_sweep}.py, tests
 - [x] T22.3 cutoffs (train top third, ≤07-06): blend 0.443, robust 0.426, focus 0.800; held trades above: 9/5/5 (thin); held run (risk vs qty, x2) vs flat; report
+
+### M24: blend improvement variants — done when: options built + tested; one v7_* model per change (v5_blend = control); all run on 251 days; comparison with train/held split + per-trade analysis — [in progress, unattended: user away, said don't ask]
+- [ ] T24.1 options: v3_stop_tf 5m, v3_limit_frac, trail_r_after/dist, max_stop_ticks (coder) + review
+- [ ] T24.2 models/v7_*.toml: stop5m, deep, tp6, tp8, run8 (TP 8R + trail 2S after 2R), guard (min 4 / max 25 pts), buffer (8-tick stop buffer)
+- [ ] T24.3 run all + analyze_trades + comparison; combined model only from train-window evidence
 
 ## Checkpoints
 - M22 build: 4720219 — reviewed: 27bc3f5 (Mediums: size_mode journal leak, float floor)

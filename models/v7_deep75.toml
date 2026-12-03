@@ -1,0 +1,29 @@
+# M24 variant of v5_blend (control): retest limit 75% into the FVG (CE = 50%)
+flatten = "15:15"  # user 2026-12-03: flatten 15:15 (§15b; held +$3,400 vs +$2,201 at 15:55)
+[strategy]
+setup = "v3"
+model = "v7_deep75"
+flow_min = 0.0
+bias_min = 0
+killzones = "ampm"
+flip_seed = "overnight"
+v3_c_min = 0.30
+v3_w = [0.40, 0.35, 0.25]
+v3_fw = [0.075, 0.077, 0.180, 0.103, 0.135, 0.137, 0.164, 0.080, 0.049]
+v3_entry = "retest"
+v3_htf = false
+
+exit_mode = "ladder"
+tp_mode = "c50"
+tp_min_r = 3.0
+tp_fallback_r = 4.0
+f_lo = 0.95
+f_hi = 0.95
+p_lo = 0.5
+p_hi = 0.5
+lock = 0.0
+trail = "swing15"
+v3_limit_frac = 0.75
+
+[risk]
+max_loss_per_trade = 150
