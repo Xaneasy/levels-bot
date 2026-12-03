@@ -1,0 +1,7 @@
+model,date,trade,check,detail
+v5_blend__own,2025-12-02,2025-12-02 11:06 long,fill_outside_killzone,fill at 11:06:05 outside ampm kill zones
+v5_blend__own,2026-10-13,2026-10-13 11:05 short,fill_outside_killzone,fill at 11:05:19 outside ampm kill zones
+v5_robust__own,2025-12-02,2025-12-02 11:06 long,fill_outside_killzone,fill at 11:06:05 outside ampm kill zones
+v5_robust__own,2026-10-13,2026-10-13 11:05 short,fill_outside_killzone,fill at 11:05:19 outside ampm kill zones
+v5_focus__own,2025-12-02,2025-12-02 11:06 long,fill_outside_killzone,fill at 11:06:05 outside ampm kill zones
+v5_focus__own,2026-10-13,2026-10-13 11:05 short,fill_outside_killzone,fill at 11:05:19 outside ampm kill zones

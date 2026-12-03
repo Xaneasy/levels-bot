@@ -1,0 +1,2 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,tp_r_hi,late_trail,fractional,v3_c_min,v3_c_hi,v3_hi_mult,v3_hi_mode,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r
+v6_fused,own,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.4,off,1.0,risk,63,3055.25,58.7,2.489,48.5,138.01,-78.89,282.0,False,141,34,41,24,True,False,4,7,0.458

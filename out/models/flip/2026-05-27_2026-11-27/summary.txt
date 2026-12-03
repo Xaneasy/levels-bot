@@ -1,0 +1,14 @@
+
+=== flip: 54 trades | net $164 | win 48% | PF 1.12 | avg win $59 | avg loss $-49
+exits: {'flatten': 39, 'target': 9, 'stop': 6} | median minutes in trade 65 | stopped within 5 min 1
+risk median 76t, target median 74t (reward:risk 0.97)
+entry: clean (<=4t heat) 7/54 -> win 86% ; not clean win 43%; median heat 30t
+MFE median 29t, MAE median 30t; max favourable by close median 30t
+after stops (6): back to entry within 60m 2, reached target later 0
+with day move: 34 trades win 38% $-154 | against: 20 win 65% $317
+by side: long 24 $-453, short 30 $616
+by hour: 10h 1 win 0% $-121, 13h 15 win 60% $84, 14h 26 win 42% $102, 15h 12 win 50% $98
+by month: 2026-06 6 $113, 2026-07 12 $185, 2026-08 11 $-77, 2026-09 9 $89, 2026-10 13 $-338, 2026-11 3 $192
+entry: a better price came within 30 min on 54/54 trades, median 20t better
+exit: best available before stop median 30t; we kept median 0t; on winners we captured median 57% of the best move
+biggest win $137; net without it $26

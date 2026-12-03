@@ -1,0 +1,4 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,tp_r_hi,late_trail,fractional,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r,frac_research_net,frac_research_pf,frac_research_expectancy
+v4_focus,tp3.0_f95_late1430,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:30,False,18,54.25,38.9,1.062,3.01,132.54,-79.41,644.25,False,40,12,4,18,False,False,1,2,0.062,46.13,1.053,2.56
+v4_robust,tp3.0_f95_late1430,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:30,False,24,582.25,41.7,1.565,24.26,161.3,-73.62,537.25,False,53,13,8,1,True,False,2,3,0.239,578.51,1.561,24.1
+v4_blend,tp3.0_f95_late1430,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:30,False,44,1366.25,45.5,1.761,31.05,158.03,-74.76,401.25,False,93,23,14,5,True,False,4,6,0.289,1281.26,1.714,29.12

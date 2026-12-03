@@ -1,0 +1,16 @@
+
+=== mkt__rand_020: 192 trades | net $1,612 | win 45% | PF 1.21 | avg win $110 | avg loss $-74
+exits: {'flatten': 78, 'stop': 75, 'target': 39} | median minutes in trade 84 | stopped within 5 min 2
+risk median 82t, target median 120t (reward:risk 1.63)
+entry: clean (<=4t heat) 17/192 -> win 94% ; not clean win 40%; median heat 42t
+MFE median 52t, MAE median 40t; max favourable by close median 66t
+after stops (75): back to entry within 60m 35, reached target later 10
+with day move: 159 trades win 46% $2,052 | against: 33 win 39% $-440
+by side: long 93 $-535, short 99 $2,147
+by hour: 09h 68 win 50% $1,768, 10h 53 win 40% $-701, 13h 16 win 56% $-94, 14h 40 win 38% $219, 15h 15 win 47% $420
+by month: 2025-11 2 $152, 2025-12 23 $60, 2026-01 21 $398, 2026-02 13 $549, 2026-03 4 $-138, 2026-04 14 $-140, 2026-05 19 $-68, 2026-06 11 $308, 2026-07 22 $704, 2026-08 20 $-90, 2026-09 17 $183, 2026-10 21 $-442, 2026-11 5 $138
+entry: a better price came within 30 min on 192/192 trades, median 27t better
+exit: best available before stop median 52t; we kept median -2t; on winners we captured median 60% of the best move
+biggest win $344; net without it $1,268
+v3 verdict: FAIL (never blown: True, expectancy $8.40 > 0: True, PF 1.21 >= 1.3: False)
+v3 triggers: 402, passed the C gate 328 (trades taken: see above)

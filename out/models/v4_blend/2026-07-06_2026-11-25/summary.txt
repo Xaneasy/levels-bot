@@ -1,0 +1,17 @@
+
+=== v4_blend: 44 trades | net $851 | win 45% | PF 1.52 | avg win $124 | avg loss $-68
+exits: {'stop': 16, 'flatten': 16, 'target': 12} | median minutes in trade 73 | stopped within 5 min 0
+risk median 70t, target median 117t (reward:risk 1.86)
+entry: clean (<=4t heat) 0/44 -> win nan% ; not clean win 45%; median heat 37t
+MFE median 46t, MAE median 32t; max favourable by close median 64t
+after stops (16): back to entry within 60m 8, reached target later 1
+with day move: 38 trades win 45% $790 | against: 6 win 50% $61
+by side: long 22 $471, short 22 $380
+by hour: 09h 15 win 47% $377, 10h 15 win 53% $570, 11h 1 win 0% $-46, 13h 1 win 0% $-29, 14h 9 win 44% $141, 15h 3 win 33% $-161
+by month: 2026-07 9 $166, 2026-08 10 $108, 2026-09 9 $200, 2026-10 13 $15, 2026-11 3 $362
+entry: a better price came within 30 min on 44/44 trades, median 24t better
+exit: best available before stop median 49t; we kept median -1t; on winners we captured median 40% of the best move
+biggest win $340; net without it $511
+seed_missing days: 0
+v3 verdict: PASS (never blown: True, expectancy $19.35 > 0: True, PF 1.52 >= 1.3: True)
+v3 triggers: 159, passed the C gate 92 (trades taken: see above)

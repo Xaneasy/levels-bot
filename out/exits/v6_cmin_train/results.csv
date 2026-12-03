@@ -1,0 +1,8 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,tp_r_hi,late_trail,fractional,v3_c_min,v3_c_hi,v3_hi_mult,v3_hi_mode,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r
+v6_fused,c0.55,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.55,off,1.0,risk,9,462.25,66.7,2.652,51.36,123.67,-93.25,140.25,False,21,4,6,9,True,True,0,1,0.617
+v6_fused,c0.60,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.6,off,1.0,risk,6,273.25,66.7,2.928,45.54,103.75,-70.88,140.25,False,11,1,5,6,True,True,0,0,0.451
+v6_fused,c0.45,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.45,off,1.0,risk,25,1621.5,60.0,2.904,64.86,164.88,-85.17,421.25,False,57,13,16,18,True,False,2,4,0.638
+v6_fused,c0.50,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.5,off,1.0,risk,18,1753.5,66.7,4.688,97.42,185.75,-79.25,140.25,False,38,10,12,18,True,False,2,4,0.95
+v6_fused,c0.40,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.4,off,1.0,risk,36,1897.0,61.1,2.589,52.69,140.5,-85.29,245.0,False,84,21,24,17,True,False,2,4,0.517
+v6_fused,c0.35,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.35,off,1.0,risk,48,1452.0,54.2,1.693,30.25,136.44,-95.25,297.25,False,121,35,29,17,True,False,2,4,0.317
+v6_fused,c0.30,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,off,False,0.3,off,1.0,risk,57,1598.0,50.9,1.63,28.04,142.55,-90.57,348.5,False,140,37,34,16,True,False,2,5,0.333

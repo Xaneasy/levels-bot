@@ -1,0 +1,448 @@
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1779896893541498263, "side": "long", "level": 7517.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1779897000051958167, "side": "long", "level": 7517.0, "extreme": 7516.5, "close": 7520.0}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1779897000051958167, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1779977641897389529, "side": "short", "level": 7570.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1779977700002036735, "side": "short", "level": 7570.75, "extreme": 7574.0, "close": 7564.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1779977700002036735, "side": "short", "limit": null, "stop": 7574.5, "target": 7561.75}
+{"strategy": "sweep", "level_price": 7570.75, "extreme": 7574.0, "type": "signal", "ts_ns": 1779977700002036735, "price": 7564.5, "side": "short", "stop": 7574.5, "target": 7561.75, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7570.75, "extreme": 7574.0, "type": "entry", "ts_ns": 1779977700002036735, "side": "short", "qty": 7, "price": 7564.25, "stop": 7574.5, "target": 7561.75}
+{"type": "exit", "ts_ns": 1779977731159181199, "side": "short", "qty": 7, "entry_ts_ns": 1779977700002036735, "entry_price": 7564.25, "exit_ts_ns": 1779977731159181199, "exit_price": 7561.75, "reason": "target", "commission": 10.5, "pnl": 77.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1780061400007298483, "side": "short", "level": 7590.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1780065600007677303, "side": "short", "level": 7590.75, "extreme": 7611.5, "close": 7587.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1780065600007677303, "side": "short", "limit": null, "stop": 7612.0, "target": 7584.75}
+{"strategy": "sweep", "level_price": 7590.75, "extreme": 7611.5, "type": "signal", "ts_ns": 1780065600007677303, "price": 7586.75, "side": "short", "stop": 7612.0, "target": 7584.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7590.75, "extreme": 7611.5, "type": "entry", "ts_ns": 1780065600007677303, "side": "short", "qty": 3, "price": 7586.5, "stop": 7612.0, "target": 7584.75}
+{"type": "exit", "ts_ns": 1780065743821294693, "side": "short", "qty": 3, "entry_ts_ns": 1780065600007677303, "entry_price": 7586.5, "exit_ts_ns": 1780065743821294693, "exit_price": 7584.75, "reason": "target", "commission": 4.5, "pnl": 21.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1780334994987177071, "side": "short", "level": 7611.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1780335300059547819, "side": "short", "level": 7611.5, "extreme": 7616.0, "close": 7608.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1780335300059547819, "side": "short", "limit": null, "stop": 7616.5, "target": 7607.5}
+{"strategy": "sweep", "level_price": 7611.5, "extreme": 7616.0, "type": "signal", "ts_ns": 1780335300059547819, "price": 7608.0, "side": "short", "stop": 7616.5, "target": 7607.5, "qty": 8, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7611.5, "extreme": 7616.0, "type": "entry", "ts_ns": 1780335300059547819, "side": "short", "qty": 8, "price": 7607.75, "stop": 7616.5, "target": 7607.5}
+{"type": "exit", "ts_ns": 1780335315524998355, "side": "short", "qty": 8, "entry_ts_ns": 1780335300059547819, "entry_price": 7607.75, "exit_ts_ns": 1780335315524998355, "exit_price": 7607.5, "reason": "target", "commission": 12.0, "pnl": -2.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1780494537801093183, "side": "long", "level": 7576.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1780494600027975483, "side": "long", "level": 7576.5, "extreme": 7575.25, "close": 7578.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1780494600027975483, "side": "long", "limit": null, "stop": 7574.75, "target": 7587.0}
+{"strategy": "sweep", "level_price": 7576.5, "extreme": 7575.25, "type": "signal", "ts_ns": 1780494600027975483, "price": 7578.25, "side": "long", "stop": 7574.75, "target": 7587.0, "qty": 18, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7576.5, "extreme": 7575.25, "type": "entry", "ts_ns": 1780494600027975483, "side": "long", "qty": 18, "price": 7578.5, "stop": 7574.75, "target": 7587.0}
+{"type": "exit", "ts_ns": 1780494615057649835, "side": "long", "qty": 18, "entry_ts_ns": 1780494600027975483, "entry_price": 7578.5, "exit_ts_ns": 1780494615057649835, "exit_price": 7574.5, "reason": "stop", "commission": 27.0, "pnl": -387.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1780667145083107857, "side": "long", "level": 7524.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1780667700000897151, "side": "long", "level": 7524.5, "extreme": 7517.5, "close": 7524.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1780667700000897151, "side": "long", "limit": null, "stop": 7517.0, "target": 7527.0}
+{"strategy": "sweep", "level_price": 7524.5, "extreme": 7517.5, "type": "signal", "ts_ns": 1780667700000897151, "price": 7524.5, "side": "long", "stop": 7517.0, "target": 7527.0, "qty": 9, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7524.5, "extreme": 7517.5, "type": "entry", "ts_ns": 1780667700000897151, "side": "long", "qty": 9, "price": 7524.75, "stop": 7517.0, "target": 7527.0}
+{"type": "exit", "ts_ns": 1780667895748465257, "side": "long", "qty": 9, "entry_ts_ns": 1780667700000897151, "entry_price": 7524.75, "exit_ts_ns": 1780667895748465257, "exit_price": 7516.75, "reason": "stop", "commission": 13.5, "pnl": -373.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781012721767743961, "side": "short", "level": 7476.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1781013300008965789, "side": "short", "level": 7476.75, "extreme": 7491.0, "close": 7473.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1781013300008965789, "side": "short", "limit": null, "stop": 7491.5, "target": 7472.25}
+{"strategy": "sweep", "level_price": 7476.75, "extreme": 7491.0, "type": "signal", "ts_ns": 1781013300008965789, "price": 7473.5, "side": "short", "stop": 7491.5, "target": 7472.25, "qty": 4, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7476.75, "extreme": 7491.0, "type": "entry", "ts_ns": 1781013300008965789, "side": "short", "qty": 4, "price": 7473.25, "stop": 7491.5, "target": 7472.25}
+{"type": "exit", "ts_ns": 1781013351931813199, "side": "short", "qty": 4, "entry_ts_ns": 1781013300008965789, "entry_price": 7473.25, "exit_ts_ns": 1781013351931813199, "exit_price": 7472.25, "reason": "target", "commission": 6.0, "pnl": 14.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781018780905832097, "side": "long", "level": 7355.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1781028600007273355, "side": "long", "level": 7355.5, "extreme": 7247.25, "close": 7357.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1781028600007273355, "side": "long", "limit": null, "stop": 7246.75, "target": 7385.75}
+{"strategy": "sweep", "level_price": 7355.5, "extreme": 7247.25, "type": "signal", "ts_ns": 1781028600007273355, "price": 7357.5, "side": "long", "stop": 7246.75, "target": 7385.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781206219036063367, "side": "short", "level": 7404.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1781207400000036915, "side": "short", "level": 7404.75, "extreme": 7420.0, "close": 7399.25}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1781207400000036915, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781271000000193335, "side": "short", "level": 7420.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1781271300001609365, "side": "short", "level": 7420.0, "extreme": 7424.75, "close": 7401.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1781271300001609365, "side": "short", "limit": null, "stop": 7425.25, "target": 7397.25}
+{"strategy": "sweep", "level_price": 7420.0, "extreme": 7424.75, "type": "signal", "ts_ns": 1781271300001609365, "price": 7401.5, "side": "short", "stop": 7425.25, "target": 7397.25, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7420.0, "extreme": 7424.75, "type": "entry", "ts_ns": 1781271300001609365, "side": "short", "qty": 3, "price": 7401.25, "stop": 7425.25, "target": 7397.25}
+{"type": "exit", "ts_ns": 1781271642581577687, "side": "short", "qty": 3, "entry_ts_ns": 1781271300001609365, "entry_price": 7401.25, "exit_ts_ns": 1781271642581577687, "exit_price": 7397.25, "reason": "target", "commission": 4.5, "pnl": 55.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781530200001277467, "side": "short", "level": 7461.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1781707255697106621, "side": "long", "level": 7578.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1781707500010391339, "side": "long", "level": 7578.0, "extreme": 7574.0, "close": 7584.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1781707500010391339, "side": "long", "limit": null, "stop": 7573.5, "target": 7590.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782135029550531465, "side": "short", "level": 7580.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782135300033432229, "side": "short", "level": 7580.0, "extreme": 7590.25, "close": 7578.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782135300033432229, "side": "short", "limit": null, "stop": 7590.75, "target": 7569.0}
+{"strategy": "sweep", "level_price": 7580.0, "extreme": 7590.25, "type": "signal", "ts_ns": 1782135300033432229, "price": 7578.25, "side": "short", "stop": 7590.75, "target": 7569.0, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7580.0, "extreme": 7590.25, "type": "entry", "ts_ns": 1782135300033432229, "side": "short", "qty": 6, "price": 7578.0, "stop": 7590.75, "target": 7569.0}
+{"type": "exit", "ts_ns": 1782135435332018041, "side": "short", "qty": 6, "entry_ts_ns": 1782135300033432229, "entry_price": 7578.0, "exit_ts_ns": 1782135435332018041, "exit_price": 7591.0, "reason": "stop", "commission": 9.0, "pnl": -399.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782221400001053503, "side": "long", "level": 7513.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782322202587061589, "side": "long", "level": 7415.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782322500003960457, "side": "long", "level": 7415.25, "extreme": 7407.75, "close": 7418.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782322500003960457, "side": "long", "limit": null, "stop": 7407.25, "target": 7419.75}
+{"strategy": "sweep", "level_price": 7415.25, "extreme": 7407.75, "type": "signal", "ts_ns": 1782322500003960457, "price": 7418.5, "side": "long", "stop": 7407.25, "target": 7419.75, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7415.25, "extreme": 7407.75, "type": "entry", "ts_ns": 1782322500003960457, "side": "long", "qty": 6, "price": 7418.75, "stop": 7407.25, "target": 7419.75}
+{"type": "exit", "ts_ns": 1782322502361919287, "side": "long", "qty": 6, "entry_ts_ns": 1782322500003960457, "entry_price": 7418.75, "exit_ts_ns": 1782322502361919287, "exit_price": 7419.75, "reason": "target", "commission": 9.0, "pnl": 21.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782395669371884273, "side": "long", "level": 7404.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782396300009294259, "side": "long", "level": 7404.25, "extreme": 7390.5, "close": 7427.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782396300009294259, "side": "long", "limit": null, "stop": 7390.0, "target": 7437.25}
+{"strategy": "sweep", "level_price": 7404.25, "extreme": 7390.5, "type": "signal", "ts_ns": 1782396300009294259, "price": 7427.75, "side": "long", "stop": 7390.0, "target": 7437.25, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7404.25, "extreme": 7390.5, "type": "entry", "ts_ns": 1782396300009294259, "side": "long", "qty": 2, "price": 7428.0, "stop": 7390.0, "target": 7437.25}
+{"type": "exit", "ts_ns": 1782396319217569031, "side": "long", "qty": 2, "entry_ts_ns": 1782396300009294259, "entry_price": 7428.0, "exit_ts_ns": 1782396319217569031, "exit_price": 7437.25, "reason": "target", "commission": 3.0, "pnl": 89.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782480600000077887, "side": "long", "level": 7390.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782482400000976561, "side": "long", "level": 7390.5, "extreme": 7360.0, "close": 7401.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782482400000976561, "side": "long", "limit": null, "stop": 7359.5, "target": 7405.25}
+{"strategy": "sweep", "level_price": 7390.5, "extreme": 7360.0, "type": "signal", "ts_ns": 1782482400000976561, "price": 7401.25, "side": "long", "stop": 7359.5, "target": 7405.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7390.5, "extreme": 7360.0, "type": "entry", "ts_ns": 1782482400000976561, "side": "long", "qty": 1, "price": 7401.5, "stop": 7359.5, "target": 7405.25}
+{"type": "exit", "ts_ns": 1782482411125493993, "side": "long", "qty": 1, "entry_ts_ns": 1782482400000976561, "entry_price": 7401.5, "exit_ts_ns": 1782482411125493993, "exit_price": 7405.25, "reason": "target", "commission": 1.5, "pnl": 17.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782739894097554187, "side": "short", "level": 7459.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782741600006581695, "side": "short", "level": 7459.5, "extreme": 7490.0, "close": 7458.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782741600006581695, "side": "short", "limit": null, "stop": 7490.5, "target": 7456.25}
+{"strategy": "sweep", "level_price": 7459.5, "extreme": 7490.0, "type": "signal", "ts_ns": 1782741600006581695, "price": 7458.5, "side": "short", "stop": 7490.5, "target": 7456.25, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7459.5, "extreme": 7490.0, "type": "entry", "ts_ns": 1782741600006581695, "side": "short", "qty": 2, "price": 7458.25, "stop": 7490.5, "target": 7456.25}
+{"type": "exit", "ts_ns": 1782741610263040959, "side": "short", "qty": 2, "entry_ts_ns": 1782741600006581695, "entry_price": 7458.25, "exit_ts_ns": 1782741610263040959, "exit_price": 7456.25, "reason": "target", "commission": 3.0, "pnl": 17.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782826280648258185, "side": "short", "level": 7505.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782826500028247481, "side": "short", "level": 7505.0, "extreme": 7506.75, "close": 7500.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782826500028247481, "side": "short", "limit": null, "stop": 7507.25, "target": 7499.25}
+{"strategy": "sweep", "level_price": 7505.0, "extreme": 7506.75, "type": "signal", "ts_ns": 1782826500028247481, "price": 7500.25, "side": "short", "stop": 7507.25, "target": 7499.25, "qty": 10, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7505.0, "extreme": 7506.75, "type": "entry", "ts_ns": 1782826500028247481, "side": "short", "qty": 10, "price": 7500.0, "stop": 7507.25, "target": 7499.25}
+{"type": "exit", "ts_ns": 1782826500836958143, "side": "short", "qty": 10, "entry_ts_ns": 1782826500028247481, "entry_price": 7500.0, "exit_ts_ns": 1782826500836958143, "exit_price": 7499.25, "reason": "target", "commission": 15.0, "pnl": 22.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782919079240584833, "side": "short", "level": 7567.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782924600008487343, "side": "short", "level": 7567.75, "extreme": 7579.0, "close": 7567.5}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1782924600008487343, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1782999790904279087, "side": "short", "level": 7579.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1782999900001416423, "side": "short", "level": 7579.0, "extreme": 7583.5, "close": 7578.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1782999900001416423, "side": "short", "limit": null, "stop": 7584.0, "target": 7562.25}
+{"strategy": "sweep", "level_price": 7579.0, "extreme": 7583.5, "type": "signal", "ts_ns": 1782999900001416423, "price": 7578.5, "side": "short", "stop": 7584.0, "target": 7562.25, "qty": 12, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7579.0, "extreme": 7583.5, "type": "entry", "ts_ns": 1782999900001416423, "side": "short", "qty": 12, "price": 7578.25, "stop": 7584.0, "target": 7562.25}
+{"type": "exit", "ts_ns": 1783000075219774483, "side": "short", "qty": 12, "entry_ts_ns": 1782999900001416423, "entry_price": 7578.25, "exit_ts_ns": 1783000075219774483, "exit_price": 7584.25, "reason": "stop", "commission": 18.0, "pnl": -378.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783010238261630037, "side": "long", "level": 7505.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783010400018459697, "side": "long", "level": 7505.75, "extreme": 7501.25, "close": 7506.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1783010400018459697, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783344607083791141, "side": "short", "level": 7565.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783345200054058877, "side": "short", "level": 7565.25, "extreme": 7573.0, "close": 7561.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1783345200054058877, "side": "short", "limit": null, "stop": 7573.5, "target": 7559.75}
+{"strategy": "sweep", "level_price": 7565.25, "extreme": 7573.0, "type": "signal", "ts_ns": 1783345200054058877, "price": 7561.5, "side": "short", "stop": 7573.5, "target": 7559.75, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7565.25, "extreme": 7573.0, "type": "entry", "ts_ns": 1783345200054058877, "side": "short", "qty": 6, "price": 7561.25, "stop": 7573.5, "target": 7559.75}
+{"type": "exit", "ts_ns": 1783345206758368603, "side": "short", "qty": 6, "entry_ts_ns": 1783345200054058877, "entry_price": 7561.25, "exit_ts_ns": 1783345206758368603, "exit_price": 7559.75, "reason": "target", "commission": 9.0, "pnl": 36.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783434945284929441, "side": "long", "level": 7538.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783435800090745661, "side": "long", "level": 7538.25, "extreme": 7529.5, "close": 7539.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1783435800090745661, "side": "long", "limit": null, "stop": 7529.0, "target": 7545.75}
+{"strategy": "sweep", "level_price": 7538.25, "extreme": 7529.5, "type": "signal", "ts_ns": 1783435800090745661, "price": 7539.5, "side": "long", "stop": 7529.0, "target": 7545.75, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7538.25, "extreme": 7529.5, "type": "entry", "ts_ns": 1783435800090745661, "side": "long", "qty": 7, "price": 7539.75, "stop": 7529.0, "target": 7545.75}
+{"type": "exit", "ts_ns": 1783436125276415433, "side": "long", "qty": 7, "entry_ts_ns": 1783435800090745661, "entry_price": 7539.75, "exit_ts_ns": 1783436125276415433, "exit_price": 7545.75, "reason": "target", "commission": 10.5, "pnl": 199.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783517400000064721, "side": "long", "level": 7529.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783531500064844275, "side": "long", "level": 7529.5, "extreme": 7469.5, "close": 7529.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1783531500064844275, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783605188496938905, "side": "short", "level": 7563.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783605600006936717, "side": "short", "level": 7563.0, "extreme": 7566.5, "close": 7561.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1783605600006936717, "side": "short", "limit": null, "stop": 7567.0, "target": 7558.5}
+{"strategy": "sweep", "level_price": 7563.0, "extreme": 7566.5, "type": "signal", "ts_ns": 1783605600006936717, "price": 7561.25, "side": "short", "stop": 7567.0, "target": 7558.5, "qty": 12, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7563.0, "extreme": 7566.5, "type": "entry", "ts_ns": 1783605600006936717, "side": "short", "qty": 12, "price": 7561.0, "stop": 7567.0, "target": 7558.5}
+{"type": "exit", "ts_ns": 1783606006912668269, "side": "short", "qty": 12, "entry_ts_ns": 1783605600006936717, "entry_price": 7561.0, "exit_ts_ns": 1783606006912668269, "exit_price": 7558.5, "reason": "target", "commission": 18.0, "pnl": 132.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783690257105668101, "side": "short", "level": 7595.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783691100068644095, "side": "short", "level": 7595.0, "extreme": 7604.5, "close": 7594.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1783691100068644095, "side": "short", "limit": null, "stop": 7605.0, "target": 7592.25}
+{"strategy": "sweep", "level_price": 7595.0, "extreme": 7604.5, "type": "signal", "ts_ns": 1783691100068644095, "price": 7594.5, "side": "short", "stop": 7605.0, "target": 7592.25, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7595.0, "extreme": 7604.5, "type": "entry", "ts_ns": 1783691100068644095, "side": "short", "qty": 7, "price": 7594.25, "stop": 7605.0, "target": 7592.25}
+{"type": "exit", "ts_ns": 1783692128211027745, "side": "short", "qty": 7, "entry_ts_ns": 1783691100068644095, "entry_price": 7594.25, "exit_ts_ns": 1783692128211027745, "exit_price": 7605.25, "reason": "stop", "commission": 10.5, "pnl": -395.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1783970968898711167, "side": "long", "level": 7552.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1783971000007037063, "side": "long", "level": 7552.75, "extreme": 7551.75, "close": 7555.0}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1783971000007037063, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784122201144024285, "side": "short", "level": 7613.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1784123100009892725, "side": "short", "level": 7613.75, "extreme": 7626.25, "close": 7613.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1784123100009892725, "side": "short", "limit": null, "stop": 7626.75, "target": 7611.5}
+{"strategy": "sweep", "level_price": 7613.75, "extreme": 7626.25, "type": "signal", "ts_ns": 1784123100009892725, "price": 7613.5, "side": "short", "stop": 7626.75, "target": 7611.5, "qty": 5, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7613.75, "extreme": 7626.25, "type": "entry", "ts_ns": 1784123100009892725, "side": "short", "qty": 5, "price": 7613.25, "stop": 7626.75, "target": 7611.5}
+{"type": "exit", "ts_ns": 1784123102806657753, "side": "short", "qty": 5, "entry_ts_ns": 1784123100009892725, "entry_price": 7613.25, "exit_ts_ns": 1784123102806657753, "exit_price": 7611.5, "reason": "target", "commission": 7.5, "pnl": 36.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784227208198113931, "side": "long", "level": 7571.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1784227500020100815, "side": "long", "level": 7571.75, "extreme": 7568.0, "close": 7574.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1784227500020100815, "side": "long", "limit": null, "stop": 7567.5, "target": 7575.0}
+{"strategy": "sweep", "level_price": 7571.75, "extreme": 7568.0, "type": "signal", "ts_ns": 1784227500020100815, "price": 7574.25, "side": "long", "stop": 7567.5, "target": 7575.0, "qty": 10, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7571.75, "extreme": 7568.0, "type": "entry", "ts_ns": 1784227500020100815, "side": "long", "qty": 10, "price": 7574.5, "stop": 7567.5, "target": 7575.0}
+{"type": "exit", "ts_ns": 1784227527842337685, "side": "long", "qty": 10, "entry_ts_ns": 1784227500020100815, "entry_price": 7574.5, "exit_ts_ns": 1784227527842337685, "exit_price": 7575.0, "reason": "target", "commission": 15.0, "pnl": 10.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784295000000103955, "side": "long", "level": 7548.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784652731324908363, "side": "short", "level": 7552.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1784653200009965129, "side": "short", "level": 7552.0, "extreme": 7554.0, "close": 7550.5}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1784653200009965129, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784729130327155539, "side": "short", "level": 7554.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1784729400561647059, "side": "short", "level": 7554.0, "extreme": 7556.25, "close": 7547.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1784729400561647059, "side": "short", "limit": null, "stop": 7556.75, "target": 7547.5}
+{"strategy": "sweep", "level_price": 7554.0, "extreme": 7556.25, "type": "signal", "ts_ns": 1784729400561647059, "price": 7548.0, "side": "short", "stop": 7556.75, "target": 7547.5, "qty": 8, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7554.0, "extreme": 7556.25, "type": "entry", "ts_ns": 1784729400561647059, "side": "short", "qty": 8, "price": 7547.75, "stop": 7556.75, "target": 7547.5}
+{"type": "exit", "ts_ns": 1784729406360388405, "side": "short", "qty": 8, "entry_ts_ns": 1784729400561647059, "entry_price": 7547.75, "exit_ts_ns": 1784729406360388405, "exit_price": 7547.5, "reason": "target", "commission": 12.0, "pnl": -2.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1784813400000933705, "side": "long", "level": 7504.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785159000000088357, "side": "short", "level": 7496.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1785159900001777963, "side": "short", "level": 7496.5, "extreme": 7514.0, "close": 7493.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1785159900001777963, "side": "short", "limit": null, "stop": 7514.5, "target": 7486.5}
+{"strategy": "sweep", "level_price": 7496.5, "extreme": 7514.0, "type": "signal", "ts_ns": 1785159900001777963, "price": 7493.5, "side": "short", "stop": 7514.5, "target": 7486.5, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7496.5, "extreme": 7514.0, "type": "entry", "ts_ns": 1785159900001777963, "side": "short", "qty": 3, "price": 7493.25, "stop": 7514.5, "target": 7486.5}
+{"type": "exit", "ts_ns": 1785160605462609345, "side": "short", "qty": 3, "entry_ts_ns": 1785159900001777963, "entry_price": 7493.25, "exit_ts_ns": 1785160605462609345, "exit_price": 7486.5, "reason": "target", "commission": 4.5, "pnl": 96.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785163020511791943, "side": "long", "level": 7431.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1785163200004079409, "side": "long", "level": 7431.5, "extreme": 7428.75, "close": 7438.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1785163200004079409, "side": "long", "limit": null, "stop": 7428.25, "target": 7442.25}
+{"strategy": "sweep", "level_price": 7431.5, "extreme": 7428.75, "type": "signal", "ts_ns": 1785163200004079409, "price": 7438.75, "side": "long", "stop": 7428.25, "target": 7442.25, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7431.5, "extreme": 7428.75, "type": "entry", "ts_ns": 1785163200004079409, "side": "long", "qty": 7, "price": 7439.0, "stop": 7428.25, "target": 7442.25}
+{"type": "exit", "ts_ns": 1785163276393754463, "side": "long", "qty": 7, "entry_ts_ns": 1785163200004079409, "entry_price": 7439.0, "exit_ts_ns": 1785163276393754463, "exit_price": 7428.0, "reason": "stop", "commission": 10.5, "pnl": -395.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785334353035587743, "side": "long", "level": 7417.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1785345300039532917, "side": "long", "level": 7417.0, "extreme": 7371.75, "close": 7421.5}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1785345300039532917, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785504600000060353, "side": "short", "level": 7498.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1785505200001343709, "side": "short", "level": 7498.0, "extreme": 7515.5, "close": 7493.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1785505200001343709, "side": "short", "limit": null, "stop": 7516.0, "target": 7492.25}
+{"strategy": "sweep", "level_price": 7498.0, "extreme": 7515.5, "type": "signal", "ts_ns": 1785505200001343709, "price": 7493.25, "side": "short", "stop": 7516.0, "target": 7492.25, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7498.0, "extreme": 7515.5, "type": "entry", "ts_ns": 1785505200001343709, "side": "short", "qty": 3, "price": 7493.0, "stop": 7516.0, "target": 7492.25}
+{"type": "exit", "ts_ns": 1785505203218838713, "side": "short", "qty": 3, "entry_ts_ns": 1785505200001343709, "entry_price": 7493.0, "exit_ts_ns": 1785505203218838713, "exit_price": 7492.25, "reason": "target", "commission": 4.5, "pnl": 6.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785763800000081813, "side": "short", "level": 7541.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785850200000185129, "side": "short", "level": 7637.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1785936600000078267, "side": "short", "level": 7786.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1785941700022869149, "side": "short", "level": 7786.0, "extreme": 7820.25, "close": 7783.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1785941700022869149, "side": "short", "limit": null, "stop": 7820.75, "target": 7780.75}
+{"strategy": "sweep", "level_price": 7786.0, "extreme": 7820.25, "type": "signal", "ts_ns": 1785941700022869149, "price": 7783.0, "side": "short", "stop": 7820.75, "target": 7780.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7786.0, "extreme": 7820.25, "type": "entry", "ts_ns": 1785941700022869149, "side": "short", "qty": 2, "price": 7782.75, "stop": 7820.75, "target": 7780.75}
+{"type": "exit", "ts_ns": 1785941706919135475, "side": "short", "qty": 2, "entry_ts_ns": 1785941700022869149, "entry_price": 7782.75, "exit_ts_ns": 1785941706919135475, "exit_price": 7780.75, "reason": "target", "commission": 3.0, "pnl": 17.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786023167717798205, "side": "long", "level": 7745.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1786023300001043283, "side": "long", "level": 7745.75, "extreme": 7740.25, "close": 7749.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1786023300001043283, "side": "long", "limit": null, "stop": 7739.75, "target": 7750.0}
+{"strategy": "sweep", "level_price": 7745.75, "extreme": 7740.25, "type": "signal", "ts_ns": 1786023300001043283, "price": 7749.25, "side": "long", "stop": 7739.75, "target": 7750.0, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7745.75, "extreme": 7740.25, "type": "entry", "ts_ns": 1786023300001043283, "side": "long", "qty": 7, "price": 7749.5, "stop": 7739.75, "target": 7750.0}
+{"type": "exit", "ts_ns": 1786023302795091673, "side": "long", "qty": 7, "entry_ts_ns": 1786023300001043283, "entry_price": 7749.5, "exit_ts_ns": 1786023302795091673, "exit_price": 7750.0, "reason": "target", "commission": 10.5, "pnl": 7.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786112714569777783, "side": "short", "level": 7770.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1786113600001318345, "side": "short", "level": 7770.75, "extreme": 7781.25, "close": 7766.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1786113600001318345, "side": "short", "limit": null, "stop": 7781.75, "target": 7755.5}
+{"strategy": "sweep", "level_price": 7770.75, "extreme": 7781.25, "type": "signal", "ts_ns": 1786113600001318345, "price": 7766.5, "side": "short", "stop": 7781.75, "target": 7755.5, "qty": 4, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7770.75, "extreme": 7781.25, "type": "entry", "ts_ns": 1786113600001318345, "side": "short", "qty": 4, "price": 7766.25, "stop": 7781.75, "target": 7755.5}
+{"type": "exit", "ts_ns": 1786115482085650981, "side": "short", "qty": 4, "entry_ts_ns": 1786113600001318345, "entry_price": 7766.25, "exit_ts_ns": 1786115482085650981, "exit_price": 7782.0, "reason": "stop", "commission": 6.0, "pnl": -321.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786370994511071967, "side": "short", "level": 7786.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1786371900472010963, "side": "short", "level": 7786.75, "extreme": 7791.0, "close": 7786.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1786371900472010963, "side": "short", "limit": null, "stop": 7791.5, "target": 7784.0}
+{"strategy": "sweep", "level_price": 7786.75, "extreme": 7791.0, "type": "signal", "ts_ns": 1786371900472010963, "price": 7786.0, "side": "short", "stop": 7791.5, "target": 7784.0, "qty": 12, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7786.75, "extreme": 7791.0, "type": "entry", "ts_ns": 1786371900472010963, "side": "short", "qty": 12, "price": 7785.75, "stop": 7791.5, "target": 7784.0}
+{"type": "exit", "ts_ns": 1786372255773889897, "side": "short", "qty": 12, "entry_ts_ns": 1786371900472010963, "entry_price": 7785.75, "exit_ts_ns": 1786372255773889897, "exit_price": 7791.75, "reason": "stop", "commission": 18.0, "pnl": -378.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786462775945410987, "side": "long", "level": 7763.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1786462800010528859, "side": "long", "level": 7763.0, "extreme": 7762.25, "close": 7764.25}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1786462800010528859, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786628006441471691, "side": "short", "level": 7794.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1786973689839684907, "side": "long", "level": 7796.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1786974300008305969, "side": "long", "level": 7796.5, "extreme": 7794.5, "close": 7797.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1786974300008305969, "side": "long", "limit": null, "stop": 7794.0, "target": 7799.0}
+{"strategy": "sweep", "level_price": 7796.5, "extreme": 7794.5, "type": "signal", "ts_ns": 1786974300008305969, "price": 7797.0, "side": "long", "stop": 7794.0, "target": 7799.0, "qty": 21, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7796.5, "extreme": 7794.5, "type": "entry", "ts_ns": 1786974300008305969, "side": "long", "qty": 21, "price": 7797.25, "stop": 7794.0, "target": 7799.0}
+{"type": "exit", "ts_ns": 1786974322241939107, "side": "long", "qty": 21, "entry_ts_ns": 1786974300008305969, "entry_price": 7797.25, "exit_ts_ns": 1786974322241939107, "exit_price": 7799.0, "reason": "target", "commission": 31.5, "pnl": 152.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1787059800002095567, "side": "long", "level": 7763.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1787232600000189545, "side": "long", "level": 7698.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1787232900013967309, "side": "long", "level": 7698.25, "extreme": 7697.25, "close": 7709.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1787232900013967309, "side": "long", "limit": null, "stop": 7696.75, "target": 7711.5}
+{"strategy": "sweep", "level_price": 7698.25, "extreme": 7697.25, "type": "signal", "ts_ns": 1787232900013967309, "price": 7709.25, "side": "long", "stop": 7696.75, "target": 7711.5, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7698.25, "extreme": 7697.25, "type": "entry", "ts_ns": 1787232900013967309, "side": "long", "qty": 6, "price": 7709.5, "stop": 7696.75, "target": 7711.5}
+{"type": "exit", "ts_ns": 1787232916474371051, "side": "long", "qty": 6, "entry_ts_ns": 1787232900013967309, "entry_price": 7709.5, "exit_ts_ns": 1787232916474371051, "exit_price": 7711.5, "reason": "target", "commission": 9.0, "pnl": 51.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1787579062312474767, "side": "long", "level": 7661.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1787579400341867415, "side": "long", "level": 7661.25, "extreme": 7655.0, "close": 7665.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1787579400341867415, "side": "long", "limit": null, "stop": 7654.5, "target": 7666.75}
+{"strategy": "sweep", "level_price": 7661.25, "extreme": 7655.0, "type": "signal", "ts_ns": 1787579400341867415, "price": 7665.75, "side": "long", "stop": 7654.5, "target": 7666.75, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7661.25, "extreme": 7655.0, "type": "entry", "ts_ns": 1787579400341867415, "side": "long", "qty": 6, "price": 7666.0, "stop": 7654.5, "target": 7666.75}
+{"type": "exit", "ts_ns": 1787579640960509853, "side": "long", "qty": 6, "entry_ts_ns": 1787579400341867415, "entry_price": 7666.0, "exit_ts_ns": 1787579640960509853, "exit_price": 7666.75, "reason": "target", "commission": 9.0, "pnl": 13.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1787837400000119275, "side": "short", "level": 7710.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1787837700009619737, "side": "short", "level": 7710.25, "extreme": 7720.0, "close": 7706.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1787837700009619737, "side": "short", "limit": null, "stop": 7720.5, "target": 7703.0}
+{"strategy": "sweep", "level_price": 7710.25, "extreme": 7720.0, "type": "signal", "ts_ns": 1787837700009619737, "price": 7706.0, "side": "short", "stop": 7720.5, "target": 7703.0, "qty": 5, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7710.25, "extreme": 7720.0, "type": "entry", "ts_ns": 1787837700009619737, "side": "short", "qty": 5, "price": 7705.75, "stop": 7720.5, "target": 7703.0}
+{"type": "exit", "ts_ns": 1787837724185485673, "side": "short", "qty": 5, "entry_ts_ns": 1787837700009619737, "entry_price": 7705.75, "exit_ts_ns": 1787837724185485673, "exit_price": 7703.0, "reason": "target", "commission": 7.5, "pnl": 61.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1787924458576337897, "side": "short", "level": 7755.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1787924700002401071, "side": "short", "level": 7755.5, "extreme": 7757.5, "close": 7755.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1787924700002401071, "side": "short", "limit": null, "stop": 7758.0, "target": 7748.0}
+{"strategy": "sweep", "level_price": 7755.5, "extreme": 7757.5, "type": "signal", "ts_ns": 1787924700002401071, "price": 7755.0, "side": "short", "stop": 7758.0, "target": 7748.0, "qty": 21, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7755.5, "extreme": 7757.5, "type": "entry", "ts_ns": 1787924700002401071, "side": "short", "qty": 21, "price": 7754.75, "stop": 7758.0, "target": 7748.0}
+{"type": "exit", "ts_ns": 1787924903890853447, "side": "short", "qty": 21, "entry_ts_ns": 1787924700002401071, "entry_price": 7754.75, "exit_ts_ns": 1787924903890853447, "exit_price": 7758.25, "reason": "stop", "commission": 31.5, "pnl": -399.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1788183000000126901, "side": "long", "level": 7711.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1788269400000992149, "side": "long", "level": 7674.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1788442200001365533, "side": "short", "level": 7691.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1788874597692743789, "side": "long", "level": 7703.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1788960600000196979, "side": "long", "level": 7672.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789047000000122031, "side": "long", "level": 7628.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789133534153092775, "side": "short", "level": 7666.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1789137300108771545, "side": "short", "level": 7666.25, "extreme": 7682.0, "close": 7664.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1789137300108771545, "side": "short", "limit": null, "stop": 7682.5, "target": 7657.5}
+{"strategy": "sweep", "level_price": 7666.25, "extreme": 7682.0, "type": "signal", "ts_ns": 1789137300108771545, "price": 7664.75, "side": "short", "stop": 7682.5, "target": 7657.5, "qty": 4, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7666.25, "extreme": 7682.0, "type": "entry", "ts_ns": 1789137300108771545, "side": "short", "qty": 4, "price": 7664.5, "stop": 7682.5, "target": 7657.5}
+{"type": "exit", "ts_ns": 1789137819946338485, "side": "short", "qty": 4, "entry_ts_ns": 1789137300108771545, "entry_price": 7664.5, "exit_ts_ns": 1789137819946338485, "exit_price": 7657.5, "reason": "target", "commission": 6.0, "pnl": 134.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789482101751357297, "side": "long", "level": 7593.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1789491300074142267, "side": "long", "level": 7593.75, "extreme": 7576.75, "close": 7595.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1789491300074142267, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789583812679719371, "side": "long", "level": 7643.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1789584000110014923, "side": "long", "level": 7643.5, "extreme": 7641.0, "close": 7660.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1789584000110014923, "side": "long", "limit": null, "stop": 7640.5, "target": 7662.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789651800000195591, "side": "short", "level": 7699.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1789652100001021253, "side": "short", "level": 7699.0, "extreme": 7716.25, "close": 7695.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1789652100001021253, "side": "short", "limit": null, "stop": 7716.75, "target": 7694.75}
+{"strategy": "sweep", "level_price": 7699.0, "extreme": 7716.25, "type": "signal", "ts_ns": 1789652100001021253, "price": 7695.75, "side": "short", "stop": 7716.75, "target": 7694.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7699.0, "extreme": 7716.25, "type": "entry", "ts_ns": 1789652100001021253, "side": "short", "qty": 3, "price": 7695.5, "stop": 7716.75, "target": 7694.75}
+{"type": "exit", "ts_ns": 1789652144176427137, "side": "short", "qty": 3, "entry_ts_ns": 1789652100001021253, "entry_price": 7695.5, "exit_ts_ns": 1789652144176427137, "exit_price": 7694.75, "reason": "target", "commission": 4.5, "pnl": 6.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1789997400000281491, "side": "short", "level": 7739.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790084127222441569, "side": "short", "level": 7847.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790084400002188861, "side": "short", "level": 7847.25, "extreme": 7848.5, "close": 7846.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1790084400002188861, "side": "short", "limit": null, "stop": 7849.0, "target": 7843.5}
+{"strategy": "sweep", "level_price": 7847.25, "extreme": 7848.5, "type": "signal", "ts_ns": 1790084400002188861, "price": 7846.25, "side": "short", "stop": 7849.0, "target": 7843.5, "qty": 22, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7847.25, "extreme": 7848.5, "type": "entry", "ts_ns": 1790084400002188861, "side": "short", "qty": 22, "price": 7846.0, "stop": 7849.0, "target": 7843.5}
+{"type": "exit", "ts_ns": 1790084421060695027, "side": "short", "qty": 22, "entry_ts_ns": 1790084400002188861, "entry_price": 7846.0, "exit_ts_ns": 1790084421060695027, "exit_price": 7843.5, "reason": "target", "commission": 33.0, "pnl": 242.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790171165369074147, "side": "long", "level": 7810.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790256600000016199, "side": "long", "level": 7758.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790266800019153859, "side": "long", "level": 7758.75, "extreme": 7725.25, "close": 7762.0}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1790266800019153859, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790343261119195343, "side": "short", "level": 7783.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790345100001664175, "side": "short", "level": 7783.5, "extreme": 7793.75, "close": 7766.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1790345100001664175, "side": "short", "limit": null, "stop": 7794.25, "target": 7760.0}
+{"strategy": "sweep", "level_price": 7783.5, "extreme": 7793.75, "type": "signal", "ts_ns": 1790345100001664175, "price": 7765.75, "side": "short", "stop": 7794.25, "target": 7760.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7783.5, "extreme": 7793.75, "type": "entry", "ts_ns": 1790345100001664175, "side": "short", "qty": 2, "price": 7765.5, "stop": 7794.25, "target": 7760.0}
+{"type": "exit", "ts_ns": 1790345117091013821, "side": "short", "qty": 2, "entry_ts_ns": 1790345100001664175, "entry_price": 7765.5, "exit_ts_ns": 1790345117091013821, "exit_price": 7760.0, "reason": "target", "commission": 3.0, "pnl": 52.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790606630685508551, "side": "long", "level": 7748.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790612400020897111, "side": "long", "level": 7748.5, "extreme": 7726.0, "close": 7755.25}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1790612400020897111, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790694753494529007, "side": "long", "level": 7726.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790694900003937639, "side": "long", "level": 7726.0, "extreme": 7724.5, "close": 7730.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1790694900003937639, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790776876967782071, "side": "short", "level": 7770.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790777700004407077, "side": "short", "level": 7770.75, "extreme": 7779.5, "close": 7769.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1790777700004407077, "side": "short", "limit": null, "stop": 7780.0, "target": 7757.0}
+{"strategy": "sweep", "level_price": 7770.75, "extreme": 7779.5, "type": "signal", "ts_ns": 1790777700004407077, "price": 7769.25, "side": "short", "stop": 7780.0, "target": 7757.0, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7770.75, "extreme": 7779.5, "type": "entry", "ts_ns": 1790777700004407077, "side": "short", "qty": 6, "price": 7769.0, "stop": 7780.0, "target": 7757.0}
+{"type": "exit", "ts_ns": 1790780042732422619, "side": "short", "qty": 6, "entry_ts_ns": 1790777700004407077, "entry_price": 7769.0, "exit_ts_ns": 1790780042732422619, "exit_price": 7780.25, "reason": "stop", "commission": 9.0, "pnl": -346.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790798399421438909, "side": "long", "level": 7712.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790863225515547337, "side": "long", "level": 7705.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790865600000632731, "side": "long", "level": 7705.5, "extreme": 7682.25, "close": 7705.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1790865600000632731, "side": "long", "limit": null, "stop": 7681.75, "target": 7709.5}
+{"strategy": "sweep", "level_price": 7705.5, "extreme": 7682.25, "type": "signal", "ts_ns": 1790865600000632731, "price": 7705.75, "side": "long", "stop": 7681.75, "target": 7709.5, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7705.5, "extreme": 7682.25, "type": "entry", "ts_ns": 1790865600000632731, "side": "long", "qty": 3, "price": 7706.0, "stop": 7681.75, "target": 7709.5}
+{"type": "exit", "ts_ns": 1790866888156350009, "side": "long", "qty": 3, "entry_ts_ns": 1790865600000632731, "entry_price": 7706.0, "exit_ts_ns": 1790866888156350009, "exit_price": 7681.5, "reason": "stop", "commission": 4.5, "pnl": -372.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1790947800000016073, "side": "short", "level": 7767.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1790954400009920361, "side": "short", "level": 7767.75, "extreme": 7810.25, "close": 7764.5}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1790954400009920361, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791210371366679981, "side": "short", "level": 7810.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791210600002020811, "side": "short", "level": 7810.25, "extreme": 7811.0, "close": 7808.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1791210600002020811, "side": "short", "limit": null, "stop": 7811.5, "target": 7805.25}
+{"strategy": "sweep", "level_price": 7810.25, "extreme": 7811.0, "type": "signal", "ts_ns": 1791210600002020811, "price": 7808.0, "side": "short", "stop": 7811.5, "target": 7805.25, "qty": 18, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7810.25, "extreme": 7811.0, "type": "entry", "ts_ns": 1791210600002020811, "side": "short", "qty": 18, "price": 7807.75, "stop": 7811.5, "target": 7805.25}
+{"type": "exit", "ts_ns": 1791210630777048287, "side": "short", "qty": 18, "entry_ts_ns": 1791210600002020811, "entry_price": 7807.75, "exit_ts_ns": 1791210630777048287, "exit_price": 7805.25, "reason": "target", "commission": 27.0, "pnl": 198.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791293400000012823, "side": "short", "level": 7847.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791380304234390845, "side": "long", "level": 7829.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791381300004704503, "side": "long", "level": 7829.0, "extreme": 7820.75, "close": 7830.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1791381300004704503, "side": "long", "limit": null, "stop": 7820.25, "target": 7833.75}
+{"strategy": "sweep", "level_price": 7829.0, "extreme": 7820.75, "type": "signal", "ts_ns": 1791381300004704503, "price": 7830.0, "side": "long", "stop": 7820.25, "target": 7833.75, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7829.0, "extreme": 7820.75, "type": "entry", "ts_ns": 1791381300004704503, "side": "long", "qty": 7, "price": 7830.25, "stop": 7820.25, "target": 7833.75}
+{"type": "exit", "ts_ns": 1791382284329026605, "side": "long", "qty": 7, "entry_ts_ns": 1791381300004704503, "entry_price": 7830.25, "exit_ts_ns": 1791382284329026605, "exit_price": 7820.0, "reason": "stop", "commission": 10.5, "pnl": -369.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791478115516834777, "side": "long", "level": 7815.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791487500015647639, "side": "long", "level": 7815.75, "extreme": 7783.0, "close": 7816.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1791487500015647639, "side": "long", "limit": null, "stop": 7782.5, "target": 7818.5}
+{"strategy": "sweep", "level_price": 7815.75, "extreme": 7783.0, "type": "signal", "ts_ns": 1791487500015647639, "price": 7816.0, "side": "long", "stop": 7782.5, "target": 7818.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7815.75, "extreme": 7783.0, "type": "entry", "ts_ns": 1791487500015647639, "side": "long", "qty": 2, "price": 7816.25, "stop": 7782.5, "target": 7818.5}
+{"type": "exit", "ts_ns": 1791489300007509181, "side": "long", "qty": 2, "entry_ts_ns": 1791487500015647639, "entry_price": 7816.25, "exit_ts_ns": 1791489300007509181, "exit_price": 7812.5, "reason": "flatten", "commission": 3.0, "pnl": -40.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791563495125283219, "side": "short", "level": 7858.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791563700050574933, "side": "short", "level": 7858.25, "extreme": 7858.5, "close": 7855.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1791563700050574933, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791902090211435505, "side": "long", "level": 7846.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791902100024529039, "side": "long", "level": 7846.25, "extreme": 7846.0, "close": 7846.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1791902100024529039, "side": "long", "limit": null, "stop": 7845.5, "target": 7849.0}
+{"strategy": "sweep", "level_price": 7846.25, "extreme": 7846.0, "type": "signal", "ts_ns": 1791902100024529039, "price": 7846.5, "side": "long", "stop": 7845.5, "target": 7849.0, "qty": 44, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7846.25, "extreme": 7846.0, "type": "entry", "ts_ns": 1791902100024529039, "side": "long", "qty": 44, "price": 7846.75, "stop": 7845.5, "target": 7849.0}
+{"type": "exit", "ts_ns": 1791902272188808495, "side": "long", "qty": 44, "entry_ts_ns": 1791902100024529039, "entry_price": 7846.75, "exit_ts_ns": 1791902272188808495, "exit_price": 7849.0, "reason": "target", "commission": 66.0, "pnl": 429.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1791984600000027227, "side": "long", "level": 7834.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1791985800094192085, "side": "long", "level": 7834.5, "extreme": 7819.25, "close": 7836.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1791985800094192085, "side": "long", "limit": null, "stop": 7818.75, "target": 7839.5}
+{"strategy": "sweep", "level_price": 7834.5, "extreme": 7819.25, "type": "signal", "ts_ns": 1791985800094192085, "price": 7836.0, "side": "long", "stop": 7818.75, "target": 7839.5, "qty": 4, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7834.5, "extreme": 7819.25, "type": "entry", "ts_ns": 1791985800094192085, "side": "long", "qty": 4, "price": 7836.25, "stop": 7818.75, "target": 7839.5}
+{"type": "exit", "ts_ns": 1791986120888737519, "side": "long", "qty": 4, "entry_ts_ns": 1791985800094192085, "entry_price": 7836.25, "exit_ts_ns": 1791986120888737519, "exit_price": 7818.5, "reason": "stop", "commission": 6.0, "pnl": -361.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792071000003836125, "side": "long", "level": 7741.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792071600005962063, "side": "long", "level": 7741.0, "extreme": 7725.5, "close": 7745.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1792071600005962063, "side": "long", "limit": null, "stop": 7725.0, "target": 7746.0}
+{"strategy": "sweep", "level_price": 7741.0, "extreme": 7725.5, "type": "signal", "ts_ns": 1792071600005962063, "price": 7745.0, "side": "long", "stop": 7725.0, "target": 7746.0, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7741.0, "extreme": 7725.5, "type": "entry", "ts_ns": 1792071600005962063, "side": "long", "qty": 3, "price": 7745.25, "stop": 7725.0, "target": 7746.0}
+{"type": "exit", "ts_ns": 1792071693411013819, "side": "long", "qty": 3, "entry_ts_ns": 1792071600005962063, "entry_price": 7745.25, "exit_ts_ns": 1792071693411013819, "exit_price": 7746.0, "reason": "target", "commission": 4.5, "pnl": 6.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792157400000038907, "side": "short", "level": 7801.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792157700001057693, "side": "short", "level": 7801.75, "extreme": 7803.25, "close": 7792.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1792157700001057693, "side": "short", "limit": null, "stop": 7803.75, "target": 7787.75}
+{"strategy": "sweep", "level_price": 7801.75, "extreme": 7803.25, "type": "signal", "ts_ns": 1792157700001057693, "price": 7792.75, "side": "short", "stop": 7803.75, "target": 7787.75, "qty": 6, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7801.75, "extreme": 7803.25, "type": "entry", "ts_ns": 1792157700001057693, "side": "short", "qty": 6, "price": 7792.5, "stop": 7803.75, "target": 7787.75}
+{"type": "exit", "ts_ns": 1792157925330988675, "side": "short", "qty": 6, "entry_ts_ns": 1792157700001057693, "entry_price": 7792.5, "exit_ts_ns": 1792157925330988675, "exit_price": 7787.75, "reason": "target", "commission": 9.0, "pnl": 133.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792170275284995063, "side": "long", "level": 7717.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792172700001798055, "side": "long", "level": 7717.25, "extreme": 7695.5, "close": 7722.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1792172700001798055, "side": "long", "limit": null, "stop": 7695.0, "target": 7725.75}
+{"strategy": "sweep", "level_price": 7717.25, "extreme": 7695.5, "type": "signal", "ts_ns": 1792172700001798055, "price": 7722.0, "side": "long", "stop": 7695.0, "target": 7725.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7717.25, "extreme": 7695.5, "type": "entry", "ts_ns": 1792172700001798055, "side": "long", "qty": 2, "price": 7722.25, "stop": 7695.0, "target": 7725.75}
+{"type": "exit", "ts_ns": 1792173804499109019, "side": "long", "qty": 2, "entry_ts_ns": 1792172700001798055, "entry_price": 7722.25, "exit_ts_ns": 1792173804499109019, "exit_price": 7694.75, "reason": "stop", "commission": 3.0, "pnl": -278.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792506257479555185, "side": "short", "level": 7773.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792509300025901729, "side": "short", "level": 7773.25, "extreme": 7791.5, "close": 7756.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1792509300025901729, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792597004273176941, "side": "short", "level": 7791.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792599000015196279, "side": "short", "level": 7791.5, "extreme": 7796.75, "close": 7791.25}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1792599000015196279, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792675800000013859, "side": "long", "level": 7751.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1792762200000014057, "side": "long", "level": 7676.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1792766700027704397, "side": "long", "level": 7676.75, "extreme": 7648.5, "close": 7678.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1792766700027704397, "side": "long", "limit": null, "stop": 7648.0, "target": 7683.75}
+{"strategy": "sweep", "level_price": 7676.75, "extreme": 7648.5, "type": "signal", "ts_ns": 1792766700027704397, "price": 7678.5, "side": "long", "stop": 7648.0, "target": 7683.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7676.75, "extreme": 7648.5, "type": "entry", "ts_ns": 1792766700027704397, "side": "long", "qty": 2, "price": 7678.75, "stop": 7648.0, "target": 7683.75}
+{"type": "exit", "ts_ns": 1792766766667560239, "side": "long", "qty": 2, "entry_ts_ns": 1792766700027704397, "entry_price": 7678.75, "exit_ts_ns": 1792766766667560239, "exit_price": 7683.75, "reason": "target", "commission": 3.0, "pnl": 47.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793024235953894937, "side": "short", "level": 7714.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1793024700020187647, "side": "short", "level": 7714.25, "extreme": 7719.5, "close": 7710.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1793024700020187647, "side": "short", "limit": null, "stop": 7720.0, "target": 7706.5}
+{"strategy": "sweep", "level_price": 7714.25, "extreme": 7719.5, "type": "signal", "ts_ns": 1793024700020187647, "price": 7710.25, "side": "short", "stop": 7720.0, "target": 7706.5, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7714.25, "extreme": 7719.5, "type": "entry", "ts_ns": 1793024700020187647, "side": "short", "qty": 7, "price": 7710.0, "stop": 7720.0, "target": 7706.5}
+{"type": "exit", "ts_ns": 1793024810451834777, "side": "short", "qty": 7, "entry_ts_ns": 1793024700020187647, "entry_price": 7710.0, "exit_ts_ns": 1793024810451834777, "exit_price": 7706.5, "reason": "target", "commission": 10.5, "pnl": 112.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793108268525217899, "side": "short", "level": 7739.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1793108700001021619, "side": "short", "level": 7739.5, "extreme": 7745.0, "close": 7738.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1793108700001021619, "side": "short", "limit": null, "stop": 7745.5, "target": 7731.5}
+{"strategy": "sweep", "level_price": 7739.5, "extreme": 7745.0, "type": "signal", "ts_ns": 1793108700001021619, "price": 7738.5, "side": "short", "stop": 7745.5, "target": 7731.5, "qty": 10, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7739.5, "extreme": 7745.0, "type": "entry", "ts_ns": 1793108700001021619, "side": "short", "qty": 10, "price": 7738.25, "stop": 7745.5, "target": 7731.5}
+{"type": "exit", "ts_ns": 1793108946640068881, "side": "short", "qty": 10, "entry_ts_ns": 1793108700001021619, "entry_price": 7738.25, "exit_ts_ns": 1793108946640068881, "exit_price": 7731.5, "reason": "target", "commission": 15.0, "pnl": 322.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793194200000015167, "side": "short", "level": 7772.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1793194800007168401, "side": "short", "level": 7772.75, "extreme": 7777.25, "close": 7767.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1793194800007168401, "side": "short", "limit": null, "stop": 7777.75, "target": 7765.0}
+{"strategy": "sweep", "level_price": 7772.75, "extreme": 7777.25, "type": "signal", "ts_ns": 1793194800007168401, "price": 7767.25, "side": "short", "stop": 7777.75, "target": 7765.0, "qty": 7, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7772.75, "extreme": 7777.25, "type": "entry", "ts_ns": 1793194800007168401, "side": "short", "qty": 7, "price": 7767.0, "stop": 7777.75, "target": 7765.0}
+{"type": "exit", "ts_ns": 1793194823031899867, "side": "short", "qty": 7, "entry_ts_ns": 1793194800007168401, "entry_price": 7767.0, "exit_ts_ns": 1793194823031899867, "exit_price": 7765.0, "reason": "target", "commission": 10.5, "pnl": 59.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793280600000013197, "side": "long", "level": 7750.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1793282700016691381, "side": "long", "level": 7750.25, "extreme": 7732.25, "close": 7757.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1793282700016691381, "side": "long", "limit": null, "stop": 7731.75, "target": 7758.75}
+{"strategy": "sweep", "level_price": 7750.25, "extreme": 7732.25, "type": "signal", "ts_ns": 1793282700016691381, "price": 7757.25, "side": "long", "stop": 7731.75, "target": 7758.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7750.25, "extreme": 7732.25, "type": "entry", "ts_ns": 1793282700016691381, "side": "long", "qty": 3, "price": 7757.5, "stop": 7731.75, "target": 7758.75}
+{"type": "exit", "ts_ns": 1793284378701525001, "side": "long", "qty": 3, "entry_ts_ns": 1793282700016691381, "entry_price": 7757.5, "exit_ts_ns": 1793284378701525001, "exit_price": 7758.75, "reason": "target", "commission": 4.5, "pnl": 14.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793367000000013289, "side": "long", "level": 7709.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793802600000013215, "side": "short", "level": 7623.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1793893529828751849, "side": "long", "level": 7490.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1793895300007973881, "side": "long", "level": 7490.0, "extreme": 7421.0, "close": 7493.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1793895300007973881, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794234778268090019, "side": "short", "level": 7469.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794407400000012581, "side": "short", "level": 7598.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794500360387409153, "side": "short", "level": 7671.5}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1794500400008747343, "side": "short", "level": 7671.5, "extreme": 7672.5, "close": 7670.75}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1794500400008747343, "reason": "killzone", "side": "short"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794582142915757933, "side": "long", "level": 7572.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1794596100019360401, "side": "long", "level": 7572.0, "extreme": 7519.25, "close": 7574.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1794596100019360401, "side": "long", "limit": null, "stop": 7518.75, "target": 7580.25}
+{"strategy": "sweep", "level_price": 7572.0, "extreme": 7519.25, "type": "signal", "ts_ns": 1794596100019360401, "price": 7574.75, "side": "long", "stop": 7518.75, "target": 7580.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7572.0, "extreme": 7519.25, "type": "entry", "ts_ns": 1794596100019360401, "side": "long", "qty": 1, "price": 7575.0, "stop": 7518.75, "target": 7580.25}
+{"type": "exit", "ts_ns": 1794603000876731335, "side": "long", "qty": 1, "entry_ts_ns": 1794596100019360401, "entry_price": 7575.0, "exit_ts_ns": 1794603000876731335, "exit_price": 7580.25, "reason": "target", "commission": 1.5, "pnl": 24.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794839459931805509, "side": "long", "level": 7519.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1794840000012481399, "side": "long", "level": 7519.25, "extreme": 7508.75, "close": 7532.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1794840000012481399, "side": "long", "limit": null, "stop": 7508.25, "target": 7534.75}
+{"strategy": "sweep", "level_price": 7519.25, "extreme": 7508.75, "type": "signal", "ts_ns": 1794840000012481399, "price": 7532.0, "side": "long", "stop": 7508.25, "target": 7534.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7519.25, "extreme": 7508.75, "type": "entry", "ts_ns": 1794840000012481399, "side": "long", "qty": 3, "price": 7532.25, "stop": 7508.25, "target": 7534.75}
+{"type": "exit", "ts_ns": 1794840101109810691, "side": "long", "qty": 3, "entry_ts_ns": 1794840000012481399, "entry_price": 7532.25, "exit_ts_ns": 1794840101109810691, "exit_price": 7508.0, "reason": "stop", "commission": 4.5, "pnl": -368.25}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1794925819277682051, "side": "long", "level": 7420.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1794927000012847119, "side": "long", "level": 7420.25, "extreme": 7413.5, "close": 7428.0}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1794927000012847119, "side": "long", "limit": null, "stop": 7413.0, "target": 7428.75}
+{"strategy": "sweep", "level_price": 7420.25, "extreme": 7413.5, "type": "signal", "ts_ns": 1794927000012847119, "price": 7428.0, "side": "long", "stop": 7413.0, "target": 7428.75, "qty": 5, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7420.25, "extreme": 7413.5, "type": "entry", "ts_ns": 1794927000012847119, "side": "long", "qty": 5, "price": 7428.25, "stop": 7413.0, "target": 7428.75}
+{"type": "exit", "ts_ns": 1794927205614401427, "side": "long", "qty": 5, "entry_ts_ns": 1794927000012847119, "entry_price": 7428.25, "exit_ts_ns": 1794927205614401427, "exit_price": 7428.75, "reason": "target", "commission": 7.5, "pnl": 5.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795018844165377455, "side": "long", "level": 7308.0}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795019100010197355, "side": "long", "level": 7308.0, "extreme": 7305.25, "close": 7335.25}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1795019100010197355, "reason": "killzone", "side": "long"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795098872077226485, "side": "short", "level": 7434.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795098900000965321, "side": "short", "level": 7434.75, "extreme": 7436.5, "close": 7429.75}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1795098900000965321, "side": "short", "limit": null, "stop": 7437.0, "target": 7418.25}
+{"strategy": "sweep", "level_price": 7434.75, "extreme": 7436.5, "type": "signal", "ts_ns": 1795098900000965321, "price": 7429.75, "side": "short", "stop": 7437.0, "target": 7418.25, "qty": 9, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7434.75, "extreme": 7436.5, "type": "entry", "ts_ns": 1795098900000965321, "side": "short", "qty": 9, "price": 7429.5, "stop": 7437.0, "target": 7418.25}
+{"type": "exit", "ts_ns": 1795099035682807113, "side": "short", "qty": 9, "entry_ts_ns": 1795098900000965321, "entry_price": 7429.5, "exit_ts_ns": 1795099035682807113, "exit_price": 7418.25, "reason": "target", "commission": 13.5, "pnl": 492.75}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795102673862539089, "side": "long", "level": 7305.25}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795103100012726895, "side": "long", "level": 7305.25, "extreme": 7293.0, "close": 7323.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1795103100012726895, "side": "long", "limit": null, "stop": 7292.5, "target": 7331.25}
+{"strategy": "sweep", "level_price": 7305.25, "extreme": 7293.0, "type": "signal", "ts_ns": 1795103100012726895, "price": 7323.5, "side": "long", "stop": 7292.5, "target": 7331.25, "qty": 2, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7305.25, "extreme": 7293.0, "type": "entry", "ts_ns": 1795103100012726895, "side": "long", "qty": 2, "price": 7323.75, "stop": 7292.5, "target": 7331.25}
+{"type": "exit", "ts_ns": 1795104135206009809, "side": "long", "qty": 2, "entry_ts_ns": 1795103100012726895, "entry_price": 7323.75, "exit_ts_ns": 1795104135206009809, "exit_price": 7331.25, "reason": "target", "commission": 3.0, "pnl": 72.0}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795185000015460551, "side": "long", "level": 7167.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795186200011792445, "side": "long", "level": 7167.75, "extreme": 7149.0, "close": 7169.5}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1795186200011792445, "side": "long", "limit": null, "stop": 7148.5, "target": 7182.75}
+{"strategy": "sweep", "level_price": 7167.75, "extreme": 7149.0, "type": "signal", "ts_ns": 1795186200011792445, "price": 7169.5, "side": "long", "stop": 7148.5, "target": 7182.75, "qty": 3, "taken": true, "reason": null}
+{"strategy": "sweep", "level_price": 7167.75, "extreme": 7149.0, "type": "entry", "ts_ns": 1795186200011792445, "side": "long", "qty": 3, "price": 7169.75, "stop": 7148.5, "target": 7182.75}
+{"type": "exit", "ts_ns": 1795186455905397279, "side": "long", "qty": 3, "entry_ts_ns": 1795186200011792445, "entry_price": 7169.75, "exit_ts_ns": 1795186455905397279, "exit_price": 7182.75, "reason": "target", "commission": 4.5, "pnl": 190.5}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795444200000018347, "side": "short", "level": 7216.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795444800000045081, "side": "short", "level": 7216.75, "extreme": 7281.75, "close": 7188.25}
+{"type": "phase", "phase": 3, "name": "entry", "ts_ns": 1795444800000045081, "side": "short", "limit": null, "stop": 7282.25, "target": 7183.75}
+{"strategy": "sweep", "level_price": 7216.75, "extreme": 7281.75, "type": "signal", "ts_ns": 1795444800000045081, "price": 7188.0, "side": "short", "stop": 7282.25, "target": 7183.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "sweep", "ts_ns": 1795617000000020289, "side": "long", "level": 7144.75}
+{"type": "phase", "phase": 2, "name": "reclaim", "ts_ns": 1795629300001589905, "side": "long", "level": 7144.75, "extreme": 6982.5, "close": 7145.5}
+{"type": "phase", "phase": 3, "name": "skip", "ts_ns": 1795629300001589905, "reason": "killzone", "side": "long"}

@@ -1,0 +1,60 @@
+
+=== bounce: 17 trades | net $-2,603 | win 35% | PF 0.36 | avg win $242 | avg loss $-368
+exits: {'stop': 10, 'target': 6, 'flatten': 1} | median minutes in trade 16 | stopped within 5 min 0
+risk median 32t, target median 47t (reward:risk 1.47)
+entry: clean (<=4t heat) 2/17 -> win 50% ; not clean win 33%; median heat 32t
+MFE median 19t, MAE median 32t; max favourable by close median 57t
+after stops (10): back to entry within 60m 6, reached target later 3
+with day move: 3 trades win 67% $16 | against: 14 win 29% $-2,619
+by side: long 11 $-1,454, short 6 $-1,150
+by hour: 10h 12 win 33% $-1,850, 14h 5 win 40% $-754
+by month: 2026-07 2 $-128, 2026-08 11 $-936, 2026-09 4 $-1,539
+biggest win $650; net without it $-3,254
+
+=== break: 11 trades | net $-688 | win 55% | PF 0.64 | avg win $206 | avg loss $-385
+exits: {'target': 6, 'stop': 5} | median minutes in trade 14 | stopped within 5 min 0
+risk median 32t, target median 24t (reward:risk 0.75)
+entry: clean (<=4t heat) 3/11 -> win 67% ; not clean win 50%; median heat 11t
+MFE median 13t, MAE median 29t; max favourable by close median 61t
+after stops (5): back to entry within 60m 3, reached target later 1
+with day move: 6 trades win 33% $-801 | against: 5 win 80% $112
+by side: long 8 $466, short 3 $-1,154
+by hour: 10h 5 win 20% $-979, 14h 6 win 83% $290
+by month: 2026-07 2 $187, 2026-08 1 $99, 2026-09 3 $-738, 2026-10 2 $-770, 2026-11 3 $533
+biggest win $560; net without it $-1,249
+
+=== bounce_trend: 10 trades | net $-866 | win 40% | PF 0.53 | avg win $248 | avg loss $-310
+exits: {'target': 4, 'stop': 4, 'flatten': 2} | median minutes in trade 16 | stopped within 5 min 1
+risk median 32t, target median 36t (reward:risk 1.11)
+entry: clean (<=4t heat) 2/10 -> win 50% ; not clean win 38%; median heat 24t
+MFE median 24t, MAE median 25t; max favourable by close median 64t
+after stops (4): back to entry within 60m 4, reached target later 2
+with day move: 5 trades win 40% $-484 | against: 5 win 40% $-382
+by side: long 6 $-1,487, short 4 $621
+by hour: 10h 6 win 33% $-767, 14h 3 win 67% $286, 15h 1 win 0% $-385
+by month: 2026-07 1 $256, 2026-08 5 $-585, 2026-09 3 $-153, 2026-10 1 $-385
+biggest win $346; net without it $-1,213
+
+=== break_trend: 6 trades | net $-801 | win 33% | PF 0.48 | avg win $369 | avg loss $-385
+exits: {'stop': 4, 'target': 2} | median minutes in trade 14 | stopped within 5 min 0
+risk median 32t, target median 32t (reward:risk 0.98)
+entry: clean (<=4t heat) 1/6 -> win 100% ; not clean win 20%; median heat 24t
+MFE median 16t, MAE median 32t; max favourable by close median 91t
+after stops (4): back to entry within 60m 3, reached target later 1
+with day move: 6 trades win 33% $-801 | against: 0 win 0% $0
+by side: long 4 $-32, short 2 $-770
+by hour: 10h 4 win 25% $-594, 14h 2 win 50% $-207
+by month: 2026-07 1 $178, 2026-09 2 $-770, 2026-10 2 $-770, 2026-11 1 $560
+biggest win $560; net without it $-1,361
+
+=== sweep: 35 trades | net $-382 | win 71% | PF 0.88 | avg win $114 | avg loss $-323
+exits: {'target': 25, 'stop': 9, 'flatten': 1} | median minutes in trade 3 | stopped within 5 min 2
+risk median 61t, target median 11t (reward:risk 0.19)
+entry: clean (<=4t heat) 6/35 -> win 83% ; not clean win 69%; median heat 52t
+MFE median 9t, MAE median 15t; max favourable by close median 62t
+after stops (9): back to entry within 60m 4, reached target later 6
+with day move: 15 trades win 93% $424 | against: 20 win 55% $-807
+by side: long 18 $-776, short 17 $394
+by hour: 09h 19 win 79% $254, 10h 13 win 69% $-342, 13h 2 win 50% $-253, 15h 1 win 0% $-40
+by month: 2026-07 1 $7, 2026-08 9 $-796, 2026-09 5 $88, 2026-10 14 $-98, 2026-11 6 $417
+biggest win $493; net without it $-875

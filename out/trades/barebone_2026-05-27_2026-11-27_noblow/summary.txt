@@ -1,0 +1,70 @@
+
+=== bounce: 51 trades | net $99 | win 47% | PF 1.01 | avg win $404 | avg loss $-355
+exits: {'stop': 24, 'target': 18, 'flatten': 9} | median minutes in trade 19 | stopped within 5 min 4
+risk median 32t, target median 39t (reward:risk 1.22)
+entry: clean (<=4t heat) 6/51 -> win 83% ; not clean win 42%; median heat 27t
+MFE median 20t, MAE median 29t; max favourable by close median 59t
+after stops (24): back to entry within 60m 13, reached target later 8
+with day move: 11 trades win 55% $223 | against: 40 win 45% $-124
+by side: long 26 $-1,364, short 25 $1,462
+by hour: 10h 25 win 40% $-1,046, 14h 16 win 50% $-452, 15h 10 win 60% $1,598
+by month: 2026-05 1 $133, 2026-06 11 $-475, 2026-07 7 $164, 2026-08 11 $-936, 2026-09 8 $-1,728, 2026-10 11 $2,844, 2026-11 2 $97
+entry: a better price came within 30 min on 51/51 trades, median 24t better
+exit: best available before stop median 27t; we kept median -9t; on winners we captured median 39% of the best move
+biggest win $1,629; net without it $-1,530
+
+=== break: 17 trades | net $-702 | win 59% | PF 0.74 | avg win $199 | avg loss $-385
+exits: {'target': 9, 'stop': 7, 'flatten': 1} | median minutes in trade 10 | stopped within 5 min 2
+risk median 32t, target median 21t (reward:risk 0.66)
+entry: clean (<=4t heat) 4/17 -> win 75% ; not clean win 54%; median heat 12t
+MFE median 13t, MAE median 13t; max favourable by close median 61t
+after stops (7): back to entry within 60m 4, reached target later 2
+with day move: 11 trades win 55% $-430 | against: 6 win 67% $-272
+by side: long 11 $335, short 6 $-1,037
+by hour: 10h 6 win 33% $-947, 14h 10 win 70% $-135, 15h 1 win 100% $380
+by month: 2026-05 1 $32, 2026-06 4 $-166, 2026-07 3 $308, 2026-08 1 $99, 2026-09 3 $-738, 2026-10 2 $-770, 2026-11 3 $533
+entry: a better price came within 30 min on 17/17 trades, median 14t better
+exit: best available before stop median 52t; we kept median 4t; on winners we captured median 16% of the best move
+biggest win $560; net without it $-1,262
+
+=== bounce_trend: 18 trades | net $-423 | win 50% | PF 0.86 | avg win $288 | avg loss $-335
+exits: {'target': 8, 'stop': 7, 'flatten': 3} | median minutes in trade 14 | stopped within 5 min 1
+risk median 32t, target median 34t (reward:risk 1.05)
+entry: clean (<=4t heat) 3/18 -> win 67% ; not clean win 47%; median heat 23t
+MFE median 24t, MAE median 24t; max favourable by close median 66t
+after stops (7): back to entry within 60m 5, reached target later 3
+with day move: 11 trades win 55% $223 | against: 7 win 43% $-646
+by side: long 10 $-1,204, short 8 $781
+by hour: 10h 9 win 44% $-864, 14h 5 win 60% $158, 15h 4 win 50% $284
+by month: 2026-06 4 $284, 2026-07 5 $416, 2026-08 5 $-585, 2026-09 3 $-153, 2026-10 1 $-385
+entry: a better price came within 30 min on 18/18 trades, median 23t better
+exit: best available before stop median 42t; we kept median 2t; on winners we captured median 31% of the best move
+biggest win $740; net without it $-1,163
+
+=== break_trend: 11 trades | net $-430 | win 55% | PF 0.78 | avg win $249 | avg loss $-385
+exits: {'target': 5, 'stop': 5, 'flatten': 1} | median minutes in trade 14 | stopped within 5 min 1
+risk median 32t, target median 24t (reward:risk 0.75)
+entry: clean (<=4t heat) 2/11 -> win 100% ; not clean win 44%; median heat 12t
+MFE median 13t, MAE median 13t; max favourable by close median 94t
+after stops (5): back to entry within 60m 4, reached target later 2
+with day move: 11 trades win 55% $-430 | against: 0 win 0% $0
+by side: long 6 $223, short 5 $-652
+by hour: 10h 5 win 40% $-562, 14h 5 win 60% $-248, 15h 1 win 100% $380
+by month: 2026-05 1 $32, 2026-06 3 $218, 2026-07 2 $299, 2026-09 2 $-770, 2026-10 2 $-770, 2026-11 1 $560
+entry: a better price came within 30 min on 11/11 trades, median 13t better
+exit: best available before stop median 52t; we kept median 4t; on winners we captured median 26% of the best move
+biggest win $560; net without it $-990
+
+=== sweep: 58 trades | net $-1,869 | win 69% | PF 0.66 | avg win $92 | avg loss $-309
+exits: {'target': 42, 'stop': 15, 'flatten': 1} | median minutes in trade 2 | stopped within 5 min 7
+risk median 50t, target median 10t (reward:risk 0.19)
+entry: clean (<=4t heat) 7/58 -> win 86% ; not clean win 67%; median heat 48t
+MFE median 9t, MAE median 14t; max favourable by close median 79t
+after stops (15): back to entry within 60m 10, reached target later 12
+with day move: 20 trades win 95% $652 | against: 38 win 55% $-2,520
+by side: long 26 $-1,595, short 32 $-274
+by hour: 09h 30 win 70% $-1,418, 10h 22 win 73% $-186, 13h 4 win 50% $-234, 14h 1 win 100% $10, 15h 1 win 0% $-40
+by month: 2026-05 2 $99, 2026-06 11 $-925, 2026-07 11 $-654, 2026-08 9 $-796, 2026-09 5 $88, 2026-10 14 $-98, 2026-11 6 $417
+entry: a better price came within 30 min on 58/58 trades, median 34t better
+exit: best available before stop median 39t; we kept median 6t; on winners we captured median 16% of the best move
+biggest win $493; net without it $-2,362

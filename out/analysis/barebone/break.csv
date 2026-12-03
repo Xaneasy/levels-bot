@@ -1,0 +1,12 @@
+date,entry_et,side,level,kind,entry,stop,target,risk_ticks,target_ticks,exit,exit_et,mins_in_trade,qty,pnl,mae_ticks,mfe_ticks,heat_before_1R_ticks,clean_entry,max_fav_by_close_ticks,close_vs_entry_ticks,back_to_entry_60m_after_stop,target_reached_after_stop,with_day_move,next_level,next_level_ticks
+2026-07-29,14:00,long,4H 07-27 22:00 low,disrespected,7419.0,7411.0,7419.5,32.0,2.0,target,14:00,0.0,9,9.0,2.0,3.0,2.0,True,255.0,-222.0,False,False,False,4H 07-28 10:00 low,4.0
+2026-07-31,14:35,long,4H 07-30 22:00 high,disrespected,7510.75,7502.75,7515.0,32.0,17.0,target,14:50,14.7,9,177.75,11.0,18.0,11.0,False,121.0,108.0,False,False,True,4H 07-31 06:00 high,19.0
+2026-08-25,14:04,long,4H 08-23 18:00 low,disrespected,7681.5,7673.5,7684.0,32.0,10.0,target,14:30,26.5,9,99.0,6.0,11.0,6.0,False,52.0,50.0,False,False,False,4H 08-24 02:00 high,12.0
+2026-09-01,10:51,long,4H 09-01 06:00 high,disrespected,7664.5,7656.5,7674.25,32.0,39.0,stop,11:05,13.9,9,-384.75,32.0,1.0,43.0,False,37.0,-112.0,True,False,True,4H 08-31 10:00 low,41.0
+2026-09-11,10:12,long,4H 09-09 22:00 high,disrespected,7665.75,7657.75,7683.0,32.0,69.0,stop,10:38,26.2,9,-384.75,32.0,52.0,7.0,False,61.0,-7.0,True,False,True,4H 09-11 06:00 high,71.0
+2026-09-29,14:30,long,4H 09-29 02:00 low,disrespected,7727.75,7719.75,7728.75,32.0,4.0,target,14:30,0.2,9,31.5,2.0,5.0,14.0,False,57.0,29.0,False,False,False,4H 09-28 18:00 low,6.0
+2026-10-12,14:30,short,4H 10-12 10:00 low,disrespected,7849.5,7857.5,7843.5,32.0,24.0,stop,15:50,80.0,9,-384.75,34.0,13.0,36.0,False,13.0,-22.0,False,False,True,4H 10-08 22:00 high,26.0
+2026-10-16,10:30,short,4H 10-16 06:00 low,disrespected,7779.75,7787.75,7775.25,32.0,18.0,stop,10:37,6.6,9,-384.75,32.0,6.0,67.0,False,415.0,316.0,True,True,True,4H 10-15 18:00 low,20.0
+2026-11-03,10:32,long,4H 11-02 18:00 high,disrespected,7591.5,7583.5,7604.25,32.0,51.0,target,10:41,8.3,9,560.25,3.0,52.0,3.0,True,129.0,11.0,False,False,True,4H 11-03 06:00 high,53.0
+2026-11-12,10:31,short,4H 11-12 02:00 high,disrespected,7620.5,7628.5,7607.5,32.0,52.0,stop,10:41,9.5,9,-384.75,32.0,38.0,1.0,True,47.0,34.0,False,False,False,4H 11-11 02:00 high,54.0
+2026-11-13,14:00,long,4H 11-12 06:00 low,disrespected,7572.0,7564.0,7580.25,32.0,33.0,target,15:50,109.9,9,357.75,29.0,35.0,16.0,False,72.0,62.0,False,False,False,4H 11-13 06:00 low,35.0

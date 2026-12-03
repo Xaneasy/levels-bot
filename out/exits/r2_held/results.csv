@@ -1,0 +1,10 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,fractional,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r,frac_research_net,frac_research_pf,frac_research_expectancy
+v4_blend,v3_exits,v3,c50,1.0,2.0,0.5,0.5,0.5,0.5,0.0,none,2,0,False,44,851.25,45.5,1.525,19.35,123.69,-67.6,404.5,False,92,23,16,5,True,False,0,0,0.154,851.25,1.525,19.35
+v4_blend,tp2.0_f75_half_swing15,ladder,c50,2.0,3.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,44,807.5,50.0,1.459,18.35,116.59,-79.89,399.5,False,92,23,24,5,True,False,4,7,0.173,742.5,1.422,16.88
+v4_robust,v3_exits,v3,c50,1.0,2.0,0.5,0.5,0.5,0.5,0.0,none,2,0,False,24,101.0,41.7,1.102,4.21,109.55,-71.04,564.25,False,53,13,9,1,False,False,0,0,0.057,101.0,1.102,4.21
+v4_blend,tp1.0_f75_half_swing15,ladder,c50,1.0,2.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,44,842.5,52.3,1.518,19.15,107.3,-77.4,343.25,False,92,23,19,5,True,False,6,15,0.152,760.01,1.468,17.27
+v4_robust,tp2.0_f75_half_swing15,ladder,c50,2.0,3.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,24,336.0,50.0,1.336,14.0,111.35,-83.35,560.0,False,53,13,14,1,True,False,2,3,0.153,320.38,1.32,13.35
+v4_robust,tp1.0_f75_half_swing15,ladder,c50,1.0,2.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,24,132.25,50.0,1.132,5.51,94.38,-83.35,560.0,False,53,13,12,1,False,False,2,7,0.069,132.87,1.133,5.54
+v4_focus,v3_exits,v3,c50,1.0,2.0,0.5,0.5,0.5,0.5,0.0,none,2,0,False,18,-353.25,33.3,0.592,-19.62,85.5,-72.19,649.5,False,39,12,8,18,False,False,0,0,-0.141,-353.25,0.592,-19.62
+v4_focus,tp2.0_f75_half_swing15,ladder,c50,2.0,3.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,18,-174.5,38.9,0.801,-9.69,100.04,-79.52,615.75,False,39,12,10,18,False,False,1,2,-0.037,-205.12,0.766,-11.4
+v4_focus,tp1.0_f75_half_swing15,ladder,c50,1.0,2.0,0.75,0.75,0.5,0.5,0.0,swing15,2,0,False,18,-362.0,38.9,0.586,-20.11,73.25,-79.52,615.75,False,39,12,10,18,False,False,1,2,-0.142,-382.62,0.563,-21.26

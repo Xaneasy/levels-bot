@@ -1,0 +1,10 @@
+model,combo,exit_mode,tp_mode,tp_min_r,tp_fallback_r,f_lo,f_hi,p_lo,p_hi,lock,trail,trail_buf,tp_front,tp_r_hi,late_trail,fractional,trades,net,win_pct,pf,expectancy,avg_win,avg_loss,max_dd,blown,gate_passes,risk_too_wide,flatten,c50_trades,passes,few,partials,locks,avg_r,frac_research_net,frac_research_pf,frac_research_expectancy
+v4_robust,tp3.0_f95_late1415,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:15,False,34,1487.25,55.9,2.26,43.74,140.42,-78.72,283.25,False,68,16,7,4,True,False,2,4,0.43,1449.75,2.228,42.64
+v4_robust,tp3.0_f95_late1445,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:45,False,34,1359.75,58.8,2.145,39.99,127.39,-84.86,423.5,False,68,16,9,4,True,False,2,4,0.402,1322.25,2.113,38.89
+v4_focus,tp3.0_f95_late1400,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:00,False,29,2140.5,58.6,3.519,73.81,175.9,-70.81,205.5,False,66,19,5,29,True,False,2,4,0.728,2102.99,3.475,72.52
+v4_robust,tp3.0_f95_late1400,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:00,False,34,1607.25,58.8,2.434,47.27,136.39,-80.04,283.25,False,68,16,6,4,True,False,2,4,0.467,1569.75,2.401,46.17
+v4_blend,tp3.0_f95_late1445,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:45,False,62,2165.0,58.1,1.871,34.92,129.21,-95.63,358.5,False,137,40,21,5,True,False,2,6,0.366,2126.88,1.855,34.3
+v4_blend,tp3.0_f95_late1415,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:15,False,62,2195.0,56.5,1.881,35.4,133.91,-92.29,369.75,False,137,40,17,5,True,False,2,6,0.37,2156.88,1.866,34.79
+v4_blend,tp3.0_f95_late1400,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:00,False,62,2335.0,58.1,1.96,37.66,132.4,-93.52,369.75,False,137,40,16,5,True,False,2,6,0.392,2296.88,1.945,37.05
+v4_focus,tp3.0_f95_late1445,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:45,False,29,2213.0,62.1,3.488,76.31,172.36,-80.86,205.5,False,66,19,8,29,True,False,2,4,0.758,2175.49,3.446,75.02
+v4_focus,tp3.0_f95_late1415,ladder,c50,3.0,4.0,0.95,0.95,0.5,0.5,0.0,swing15,2,0,0.0,14:15,False,29,2078.0,55.2,3.284,71.66,186.75,-70.0,205.5,False,66,19,6,29,True,False,2,4,0.711,2040.49,3.242,70.36

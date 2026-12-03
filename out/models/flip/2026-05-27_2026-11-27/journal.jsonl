@@ -1,0 +1,379 @@
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1779906600060539561, "side": "long", "swing": 7539.75, "S": 26.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1779906600060539561, "side": "long", "limit": null, "stop": 7514.5, "target": 7566.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1780421400254924555, "side": "short", "swing": 7618.75, "S": 14.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1780421400254924555, "side": "short", "limit": null, "stop": 7632.5, "target": 7603.5}
+{"strategy": "flip", "swing": 7618.75, "S": 14.5, "type": "signal", "ts_ns": 1780421400254924555, "price": 7618.0, "side": "short", "stop": 7632.5, "target": 7603.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7618.75, "S": 14.5, "type": "entry", "ts_ns": 1780421400254924555, "side": "short", "qty": 1, "price": 7617.75, "stop": 7632.5, "target": 7603.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1780425600074318119, "side": "short", "swing": 7615.5, "S": 13.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1780425600074318119, "side": "short", "limit": null, "stop": 7628.0, "target": 7602.0}
+{"type": "exit", "ts_ns": 1780430100005142087, "side": "short", "qty": 1, "entry_ts_ns": 1780421400254924555, "entry_price": 7617.75, "exit_ts_ns": 1780430100005142087, "exit_price": 7624.0, "reason": "flatten", "commission": 1.5, "pnl": -32.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1780514700002416879, "side": "short", "swing": 7577.25, "S": 14.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1780514700002416879, "side": "short", "limit": null, "stop": 7588.5, "target": 7560.5}
+{"strategy": "flip", "swing": 7577.25, "S": 14.0, "type": "signal", "ts_ns": 1780514700002416879, "price": 7574.5, "side": "short", "stop": 7588.5, "target": 7560.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7577.25, "S": 14.0, "type": "entry", "ts_ns": 1780514700002416879, "side": "short", "qty": 2, "price": 7574.25, "stop": 7588.5, "target": 7560.5}
+{"type": "exit", "ts_ns": 1780516500000882997, "side": "short", "qty": 2, "entry_ts_ns": 1780514700002416879, "entry_price": 7574.25, "exit_ts_ns": 1780516500000882997, "exit_price": 7574.25, "reason": "flatten", "commission": 3.0, "pnl": -3.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1780683300019062751, "side": "short", "swing": 7449.0, "S": 32.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1780683300019062751, "side": "short", "limit": null, "stop": 7478.25, "target": 7413.25}
+{"strategy": "flip", "swing": 7449.0, "S": 32.5, "type": "signal", "ts_ns": 1780683300019062751, "price": 7445.75, "side": "short", "stop": 7478.25, "target": 7413.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781029200005446073, "side": "long", "swing": 7361.5, "S": 119.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781029200005446073, "side": "long", "limit": null, "stop": 7246.75, "target": 7485.25}
+{"strategy": "flip", "swing": 7361.5, "S": 119.25, "type": "signal", "ts_ns": 1781029200005446073, "price": 7366.0, "side": "long", "stop": 7246.75, "target": 7485.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781113200031925761, "side": "short", "swing": 7305.0, "S": 46.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781113200031925761, "side": "short", "limit": null, "stop": 7349.0, "target": 7255.5}
+{"strategy": "flip", "swing": 7305.0, "S": 46.75, "type": "signal", "ts_ns": 1781113200031925761, "price": 7302.25, "side": "short", "stop": 7349.0, "target": 7255.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781117700000032493, "side": "short", "swing": 7299.0, "S": 41.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781117700000032493, "side": "short", "limit": null, "stop": 7339.0, "target": 7257.0}
+{"strategy": "flip", "swing": 7299.0, "S": 41.0, "type": "signal", "ts_ns": 1781117700000032493, "price": 7298.0, "side": "short", "stop": 7339.0, "target": 7257.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781199000003731731, "side": "long", "swing": 7323.0, "S": 82.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781199000003731731, "side": "long", "limit": null, "stop": 7262.5, "target": 7428.0}
+{"strategy": "flip", "swing": 7323.0, "S": 82.75, "type": "signal", "ts_ns": 1781199000003731731, "price": 7345.25, "side": "long", "stop": 7262.5, "target": 7428.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781205300002177765, "side": "long", "swing": 7386.5, "S": 118.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781205300002177765, "side": "long", "limit": null, "stop": 7271.25, "target": 7507.75}
+{"strategy": "flip", "swing": 7386.5, "S": 118.25, "type": "signal", "ts_ns": 1781205300002177765, "price": 7389.5, "side": "long", "stop": 7271.25, "target": 7507.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781546700043825811, "side": "short", "swing": 7568.0, "S": 15.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781546700043825811, "side": "short", "limit": null, "stop": 7581.0, "target": 7549.5}
+{"strategy": "flip", "swing": 7568.0, "S": 15.75, "type": "signal", "ts_ns": 1781546700043825811, "price": 7565.25, "side": "short", "stop": 7581.0, "target": 7549.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7568.0, "S": 15.75, "type": "entry", "ts_ns": 1781546700043825811, "side": "short", "qty": 1, "price": 7565.0, "stop": 7581.0, "target": 7549.5}
+{"type": "exit", "ts_ns": 1781553300001436577, "side": "short", "qty": 1, "entry_ts_ns": 1781546700043825811, "entry_price": 7565.0, "exit_ts_ns": 1781553300001436577, "exit_price": 7557.0, "reason": "flatten", "commission": 1.5, "pnl": 38.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781631600661969787, "side": "short", "swing": 7533.0, "S": 24.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781631600661969787, "side": "short", "limit": null, "stop": 7556.75, "target": 7508.25}
+{"strategy": "flip", "swing": 7533.0, "S": 24.25, "type": "signal", "ts_ns": 1781631600661969787, "price": 7532.5, "side": "short", "stop": 7556.75, "target": 7508.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7533.0, "S": 24.25, "type": "entry", "ts_ns": 1781631600661969787, "side": "short", "qty": 1, "price": 7532.25, "stop": 7556.75, "target": 7508.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781637001725550239, "side": "short", "swing": 7530.0, "S": 27.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781637001725550239, "side": "short", "limit": null, "stop": 7556.75, "target": 7501.25}
+{"type": "exit", "ts_ns": 1781639700007819589, "side": "short", "qty": 1, "entry_ts_ns": 1781631600661969787, "entry_price": 7532.25, "exit_ts_ns": 1781639700007819589, "exit_price": 7526.5, "reason": "flatten", "commission": 1.5, "pnl": 27.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781719500024775019, "side": "short", "swing": 7568.5, "S": 62.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781719500024775019, "side": "short", "limit": null, "stop": 7593.75, "target": 7469.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1781724300024880101, "side": "short", "swing": 7514.5, "S": 93.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1781724300024880101, "side": "short", "limit": null, "stop": 7591.25, "target": 7405.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782237300006078879, "side": "short", "swing": 7460.5, "S": 19.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782237300006078879, "side": "short", "limit": null, "stop": 7475.75, "target": 7436.25}
+{"strategy": "flip", "swing": 7460.5, "S": 19.75, "type": "signal", "ts_ns": 1782237300006078879, "price": 7456.0, "side": "short", "stop": 7475.75, "target": 7436.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7460.5, "S": 19.75, "type": "entry", "ts_ns": 1782237300006078879, "side": "short", "qty": 1, "price": 7455.75, "stop": 7475.75, "target": 7436.25}
+{"type": "exit", "ts_ns": 1782240163380038097, "side": "short", "qty": 1, "entry_ts_ns": 1782237300006078879, "entry_price": 7455.75, "exit_ts_ns": 1782240163380038097, "exit_price": 7436.25, "reason": "target", "commission": 1.5, "pnl": 96.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782411600004614281, "side": "long", "swing": 7438.0, "S": 34.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782411600004614281, "side": "long", "limit": null, "stop": 7409.25, "target": 7478.25}
+{"strategy": "flip", "swing": 7438.0, "S": 34.5, "type": "signal", "ts_ns": 1782411600004614281, "price": 7443.75, "side": "long", "stop": 7409.25, "target": 7478.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782499800250344975, "side": "short", "swing": 7420.75, "S": 39.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782499800250344975, "side": "short", "limit": null, "stop": 7452.75, "target": 7373.25}
+{"strategy": "flip", "swing": 7420.75, "S": 39.75, "type": "signal", "ts_ns": 1782499800250344975, "price": 7413.0, "side": "short", "stop": 7452.75, "target": 7373.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782758700022137249, "side": "long", "swing": 7498.75, "S": 30.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782758700022137249, "side": "long", "limit": null, "stop": 7469.5, "target": 7530.5}
+{"strategy": "flip", "swing": 7498.75, "S": 30.5, "type": "signal", "ts_ns": 1782758700022137249, "price": 7500.0, "side": "long", "stop": 7469.5, "target": 7530.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782845400080634777, "side": "long", "swing": 7559.25, "S": 12.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782845400080634777, "side": "long", "limit": null, "stop": 7548.0, "target": 7573.5}
+{"strategy": "flip", "swing": 7559.25, "S": 12.75, "type": "signal", "ts_ns": 1782845400080634777, "price": 7560.75, "side": "long", "stop": 7548.0, "target": 7573.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7559.25, "S": 12.75, "type": "entry", "ts_ns": 1782845400080634777, "side": "long", "qty": 2, "price": 7561.0, "stop": 7548.0, "target": 7573.5}
+{"type": "exit", "ts_ns": 1782849300000942211, "side": "long", "qty": 2, "entry_ts_ns": 1782845400080634777, "entry_price": 7561.0, "exit_ts_ns": 1782849300000942211, "exit_price": 7560.0, "reason": "flatten", "commission": 3.0, "pnl": -13.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1782931800087342349, "side": "short", "swing": 7554.75, "S": 25.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1782931800087342349, "side": "short", "limit": null, "stop": 7579.5, "target": 7528.5}
+{"strategy": "flip", "swing": 7554.75, "S": 25.5, "type": "signal", "ts_ns": 1782931800087342349, "price": 7554.0, "side": "short", "stop": 7579.5, "target": 7528.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7554.75, "S": 25.5, "type": "entry", "ts_ns": 1782931800087342349, "side": "short", "qty": 1, "price": 7553.75, "stop": 7579.5, "target": 7528.5}
+{"type": "exit", "ts_ns": 1782935700000953709, "side": "short", "qty": 1, "entry_ts_ns": 1782931800087342349, "entry_price": 7553.75, "exit_ts_ns": 1782935700000953709, "exit_price": 7547.0, "reason": "flatten", "commission": 1.5, "pnl": 32.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783015200008662281, "side": "short", "swing": 7483.25, "S": 9.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783015200008662281, "side": "short", "limit": null, "stop": 7491.5, "target": 7473.0}
+{"strategy": "flip", "swing": 7483.25, "S": 9.25, "type": "signal", "ts_ns": 1783015200008662281, "price": 7482.25, "side": "short", "stop": 7491.5, "target": 7473.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7483.25, "S": 9.25, "type": "entry", "ts_ns": 1783015200008662281, "side": "short", "qty": 2, "price": 7482.0, "stop": 7491.5, "target": 7473.0}
+{"type": "exit", "ts_ns": 1783015515476815161, "side": "short", "qty": 2, "entry_ts_ns": 1783015200008662281, "entry_price": 7482.0, "exit_ts_ns": 1783015515476815161, "exit_price": 7491.75, "reason": "stop", "commission": 3.0, "pnl": -100.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783359300063348097, "side": "short", "swing": 7582.75, "S": 8.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783359300063348097, "side": "short", "limit": null, "stop": 7591.0, "target": 7573.5}
+{"strategy": "flip", "swing": 7582.75, "S": 8.75, "type": "signal", "ts_ns": 1783359300063348097, "price": 7582.25, "side": "short", "stop": 7591.0, "target": 7573.5, "qty": 3, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7582.75, "S": 8.75, "type": "entry", "ts_ns": 1783359300063348097, "side": "short", "qty": 3, "price": 7582.0, "stop": 7591.0, "target": 7573.5}
+{"type": "exit", "ts_ns": 1783361733632972825, "side": "short", "qty": 3, "entry_ts_ns": 1783359300063348097, "entry_price": 7582.0, "exit_ts_ns": 1783361733632972825, "exit_price": 7591.25, "reason": "stop", "commission": 4.5, "pnl": -143.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783363800000736303, "side": "long", "swing": 7594.75, "S": 20.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783363800000736303, "side": "long", "limit": null, "stop": 7574.75, "target": 7615.25}
+{"strategy": "flip", "swing": 7594.75, "S": 20.25, "type": "signal", "ts_ns": 1783363800000736303, "price": 7595.0, "side": "long", "stop": 7574.75, "target": 7615.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7594.75, "S": 20.25, "type": "entry", "ts_ns": 1783363800000736303, "side": "long", "qty": 1, "price": 7595.25, "stop": 7574.75, "target": 7615.25}
+{"type": "exit", "ts_ns": 1783367700000958201, "side": "long", "qty": 1, "entry_ts_ns": 1783363800000736303, "entry_price": 7595.25, "exit_ts_ns": 1783367700000958201, "exit_price": 7591.0, "reason": "flatten", "commission": 1.5, "pnl": -22.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783450200006082909, "side": "short", "swing": 7561.75, "S": 12.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783450200006082909, "side": "short", "limit": null, "stop": 7571.75, "target": 7546.75}
+{"strategy": "flip", "swing": 7561.75, "S": 12.5, "type": "signal", "ts_ns": 1783450200006082909, "price": 7559.25, "side": "short", "stop": 7571.75, "target": 7546.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7561.75, "S": 12.5, "type": "entry", "ts_ns": 1783450200006082909, "side": "short", "qty": 2, "price": 7559.0, "stop": 7571.75, "target": 7546.75}
+{"type": "exit", "ts_ns": 1783450883535385699, "side": "short", "qty": 2, "entry_ts_ns": 1783450200006082909, "entry_price": 7559.0, "exit_ts_ns": 1783450883535385699, "exit_price": 7546.75, "reason": "target", "commission": 3.0, "pnl": 119.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783705200001461733, "side": "long", "swing": 7614.0, "S": 63.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783705200001461733, "side": "long", "limit": null, "stop": 7552.25, "target": 7678.25}
+{"strategy": "flip", "swing": 7614.0, "S": 63.0, "type": "signal", "ts_ns": 1783705200001461733, "price": 7615.25, "side": "long", "stop": 7552.25, "target": 7678.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1783970700569597439, "side": "short", "swing": 7561.0, "S": 50.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1783970700569597439, "side": "short", "limit": null, "stop": 7611.0, "target": 7510.0}
+{"strategy": "flip", "swing": 7561.0, "S": 50.5, "type": "signal", "ts_ns": 1783970700569597439, "price": 7560.5, "side": "short", "stop": 7611.0, "target": 7510.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784224800002143741, "side": "short", "swing": 7583.0, "S": 17.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784224800002143741, "side": "short", "limit": null, "stop": 7599.75, "target": 7564.75}
+{"strategy": "flip", "swing": 7583.0, "S": 17.5, "type": "signal", "ts_ns": 1784224800002143741, "price": 7582.25, "side": "short", "stop": 7599.75, "target": 7564.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7583.0, "S": 17.5, "type": "entry", "ts_ns": 1784224800002143741, "side": "short", "qty": 1, "price": 7582.0, "stop": 7599.75, "target": 7564.75}
+{"type": "exit", "ts_ns": 1784229474221137523, "side": "short", "qty": 1, "entry_ts_ns": 1784224800002143741, "entry_price": 7582.0, "exit_ts_ns": 1784229474221137523, "exit_price": 7564.75, "reason": "target", "commission": 1.5, "pnl": 84.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784312400027032445, "side": "short", "swing": 7504.75, "S": 35.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784312400027032445, "side": "short", "limit": null, "stop": 7539.0, "target": 7468.0}
+{"strategy": "flip", "swing": 7504.75, "S": 35.5, "type": "signal", "ts_ns": 1784312400027032445, "price": 7503.5, "side": "short", "stop": 7539.0, "target": 7468.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784572500012535623, "side": "short", "swing": 7500.75, "S": 34.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784572500012535623, "side": "short", "limit": null, "stop": 7534.5, "target": 7465.5}
+{"strategy": "flip", "swing": 7500.75, "S": 34.5, "type": "signal", "ts_ns": 1784572500012535623, "price": 7500.0, "side": "short", "stop": 7534.5, "target": 7465.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784747700122784033, "side": "short", "swing": 7542.25, "S": 22.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784747700122784033, "side": "short", "limit": null, "stop": 7564.0, "target": 7519.0}
+{"strategy": "flip", "swing": 7542.25, "S": 22.5, "type": "signal", "ts_ns": 1784747700122784033, "price": 7541.5, "side": "short", "stop": 7564.0, "target": 7519.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7542.25, "S": 22.5, "type": "entry", "ts_ns": 1784747700122784033, "side": "short", "qty": 1, "price": 7541.25, "stop": 7564.0, "target": 7519.0}
+{"type": "exit", "ts_ns": 1784750100007313783, "side": "short", "qty": 1, "entry_ts_ns": 1784747700122784033, "entry_price": 7541.25, "exit_ts_ns": 1784750100007313783, "exit_price": 7541.5, "reason": "flatten", "commission": 1.5, "pnl": -2.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784828400259741007, "side": "short", "swing": 7437.75, "S": 21.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784828400259741007, "side": "short", "limit": null, "stop": 7458.0, "target": 7415.0}
+{"strategy": "flip", "swing": 7437.75, "S": 21.5, "type": "signal", "ts_ns": 1784828400259741007, "price": 7436.5, "side": "short", "stop": 7458.0, "target": 7415.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7437.75, "S": 21.5, "type": "entry", "ts_ns": 1784828400259741007, "side": "short", "qty": 1, "price": 7436.25, "stop": 7458.0, "target": 7415.0}
+{"type": "exit", "ts_ns": 1784836500002973035, "side": "short", "qty": 1, "entry_ts_ns": 1784828400259741007, "entry_price": 7436.25, "exit_ts_ns": 1784836500002973035, "exit_price": 7429.5, "reason": "flatten", "commission": 1.5, "pnl": 32.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1784917500063871633, "side": "short", "swing": 7461.0, "S": 24.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1784917500063871633, "side": "short", "limit": null, "stop": 7481.5, "target": 7432.5}
+{"strategy": "flip", "swing": 7461.0, "S": 24.5, "type": "signal", "ts_ns": 1784917500063871633, "price": 7457.0, "side": "short", "stop": 7481.5, "target": 7432.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7461.0, "S": 24.5, "type": "entry", "ts_ns": 1784917500063871633, "side": "short", "qty": 1, "price": 7456.75, "stop": 7481.5, "target": 7432.5}
+{"type": "exit", "ts_ns": 1784921064988047413, "side": "short", "qty": 1, "entry_ts_ns": 1784917500063871633, "entry_price": 7456.75, "exit_ts_ns": 1784921064988047413, "exit_price": 7432.5, "reason": "target", "commission": 1.5, "pnl": 119.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785178500103978397, "side": "long", "swing": 7437.5, "S": 27.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785178500103978397, "side": "long", "limit": null, "stop": 7415.75, "target": 7471.25}
+{"strategy": "flip", "swing": 7437.5, "S": 27.75, "type": "signal", "ts_ns": 1785178500103978397, "price": 7443.5, "side": "long", "stop": 7415.75, "target": 7471.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7437.5, "S": 27.75, "type": "entry", "ts_ns": 1785178500103978397, "side": "long", "qty": 1, "price": 7443.75, "stop": 7415.75, "target": 7471.25}
+{"type": "exit", "ts_ns": 1785182100006786057, "side": "long", "qty": 1, "entry_ts_ns": 1785178500103978397, "entry_price": 7443.75, "exit_ts_ns": 1785182100006786057, "exit_price": 7446.25, "reason": "flatten", "commission": 1.5, "pnl": 11.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785260700001467647, "side": "short", "swing": 7466.75, "S": 20.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785260700001467647, "side": "short", "limit": null, "stop": 7486.25, "target": 7444.75}
+{"strategy": "flip", "swing": 7466.75, "S": 20.75, "type": "signal", "ts_ns": 1785260700001467647, "price": 7465.5, "side": "short", "stop": 7486.25, "target": 7444.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7466.75, "S": 20.75, "type": "entry", "ts_ns": 1785260700001467647, "side": "short", "qty": 1, "price": 7465.25, "stop": 7486.25, "target": 7444.75}
+{"type": "exit", "ts_ns": 1785268500000978345, "side": "short", "qty": 1, "entry_ts_ns": 1785260700001467647, "entry_price": 7465.25, "exit_ts_ns": 1785268500000978345, "exit_price": 7474.75, "reason": "flatten", "commission": 1.5, "pnl": -49.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785348300000042051, "side": "long", "swing": 7428.25, "S": 65.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785348300000042051, "side": "long", "limit": null, "stop": 7371.25, "target": 7502.75}
+{"strategy": "flip", "swing": 7428.25, "S": 65.75, "type": "signal", "ts_ns": 1785348300000042051, "price": 7437.0, "side": "long", "stop": 7371.25, "target": 7502.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785353100009242485, "side": "short", "swing": 7414.75, "S": 21.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785353100009242485, "side": "short", "limit": null, "stop": 7428.75, "target": 7386.25}
+{"strategy": "flip", "swing": 7414.75, "S": 21.25, "type": "signal", "ts_ns": 1785353100009242485, "price": 7407.5, "side": "short", "stop": 7428.75, "target": 7386.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7414.75, "S": 21.25, "type": "entry", "ts_ns": 1785353100009242485, "side": "short", "qty": 1, "price": 7407.25, "stop": 7428.75, "target": 7386.25}
+{"type": "exit", "ts_ns": 1785353625750080913, "side": "short", "qty": 1, "entry_ts_ns": 1785353100009242485, "entry_price": 7407.25, "exit_ts_ns": 1785353625750080913, "exit_price": 7386.25, "reason": "target", "commission": 1.5, "pnl": 103.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785525600064951795, "side": "long", "swing": 7517.0, "S": 78.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785525600064951795, "side": "long", "limit": null, "stop": 7448.75, "target": 7604.75}
+{"strategy": "flip", "swing": 7517.0, "S": 78.0, "type": "signal", "ts_ns": 1785525600064951795, "price": 7526.75, "side": "long", "stop": 7448.75, "target": 7604.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1785783900032146523, "side": "long", "swing": 7635.0, "S": 26.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1785783900032146523, "side": "long", "limit": null, "stop": 7610.5, "target": 7663.5}
+{"strategy": "flip", "swing": 7635.0, "S": 26.5, "type": "signal", "ts_ns": 1785783900032146523, "price": 7637.0, "side": "long", "stop": 7610.5, "target": 7663.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7635.0, "S": 26.5, "type": "entry", "ts_ns": 1785783900032146523, "side": "long", "qty": 1, "price": 7637.25, "stop": 7610.5, "target": 7663.5}
+{"type": "exit", "ts_ns": 1785786900004615995, "side": "long", "qty": 1, "entry_ts_ns": 1785783900032146523, "entry_price": 7637.25, "exit_ts_ns": 1785786900004615995, "exit_price": 7628.75, "reason": "flatten", "commission": 1.5, "pnl": -44.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786040400002768669, "side": "long", "swing": 7741.5, "S": 16.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786040400002768669, "side": "long", "limit": null, "stop": 7726.25, "target": 7759.75}
+{"strategy": "flip", "swing": 7741.5, "S": 16.75, "type": "signal", "ts_ns": 1786040400002768669, "price": 7743.0, "side": "long", "stop": 7726.25, "target": 7759.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7741.5, "S": 16.75, "type": "entry", "ts_ns": 1786040400002768669, "side": "long", "qty": 1, "price": 7743.25, "stop": 7726.25, "target": 7759.75}
+{"type": "exit", "ts_ns": 1786046100008318243, "side": "long", "qty": 1, "entry_ts_ns": 1786040400002768669, "entry_price": 7743.25, "exit_ts_ns": 1786046100008318243, "exit_price": 7736.5, "reason": "flatten", "commission": 1.5, "pnl": -35.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786126500041292255, "side": "short", "swing": 7764.25, "S": 5.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786126500041292255, "side": "short", "limit": null, "stop": 7768.0, "target": 7758.0}
+{"strategy": "flip", "swing": 7764.25, "S": 5.0, "type": "signal", "ts_ns": 1786126500041292255, "price": 7763.0, "side": "short", "stop": 7768.0, "target": 7758.0, "qty": 5, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7764.25, "S": 5.0, "type": "entry", "ts_ns": 1786126500041292255, "side": "short", "qty": 5, "price": 7762.75, "stop": 7768.0, "target": 7758.0}
+{"type": "exit", "ts_ns": 1786128271681041985, "side": "short", "qty": 5, "entry_ts_ns": 1786126500041292255, "entry_price": 7762.75, "exit_ts_ns": 1786128271681041985, "exit_price": 7758.0, "reason": "target", "commission": 7.5, "pnl": 111.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786129800063081527, "side": "long", "swing": 7772.25, "S": 10.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786129800063081527, "side": "long", "limit": null, "stop": 7763.75, "target": 7784.75}
+{"strategy": "flip", "swing": 7772.25, "S": 10.5, "type": "signal", "ts_ns": 1786129800063081527, "price": 7774.25, "side": "long", "stop": 7763.75, "target": 7784.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7772.25, "S": 10.5, "type": "entry", "ts_ns": 1786129800063081527, "side": "long", "qty": 2, "price": 7774.5, "stop": 7763.75, "target": 7784.75}
+{"type": "exit", "ts_ns": 1786132500000730191, "side": "long", "qty": 2, "entry_ts_ns": 1786129800063081527, "entry_price": 7774.5, "exit_ts_ns": 1786132500000730191, "exit_price": 7775.5, "reason": "flatten", "commission": 3.0, "pnl": 7.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786389000350531379, "side": "long", "swing": 7779.5, "S": 16.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786389000350531379, "side": "long", "limit": null, "stop": 7764.0, "target": 7797.5}
+{"strategy": "flip", "swing": 7779.5, "S": 16.75, "type": "signal", "ts_ns": 1786389000350531379, "price": 7780.75, "side": "long", "stop": 7764.0, "target": 7797.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7779.5, "S": 16.75, "type": "entry", "ts_ns": 1786389000350531379, "side": "long", "qty": 1, "price": 7781.0, "stop": 7764.0, "target": 7797.5}
+{"type": "exit", "ts_ns": 1786391700009256627, "side": "long", "qty": 1, "entry_ts_ns": 1786389000350531379, "entry_price": 7781.0, "exit_ts_ns": 1786391700009256627, "exit_price": 7771.0, "reason": "flatten", "commission": 1.5, "pnl": -51.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786473000002060559, "side": "short", "swing": 7747.75, "S": 19.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786473000002060559, "side": "short", "limit": null, "stop": 7759.5, "target": 7721.5}
+{"strategy": "flip", "swing": 7747.75, "S": 19.0, "type": "signal", "ts_ns": 1786473000002060559, "price": 7740.5, "side": "short", "stop": 7759.5, "target": 7721.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7747.75, "S": 19.0, "type": "entry", "ts_ns": 1786473000002060559, "side": "short", "qty": 1, "price": 7740.25, "stop": 7759.5, "target": 7721.5}
+{"type": "exit", "ts_ns": 1786478100008521117, "side": "short", "qty": 1, "entry_ts_ns": 1786473000002060559, "entry_price": 7740.25, "exit_ts_ns": 1786478100008521117, "exit_price": 7749.75, "reason": "flatten", "commission": 1.5, "pnl": -49.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786559700019077651, "side": "long", "swing": 7777.5, "S": 18.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786559700019077651, "side": "long", "limit": null, "stop": 7759.75, "target": 7796.25}
+{"strategy": "flip", "swing": 7777.5, "S": 18.25, "type": "signal", "ts_ns": 1786559700019077651, "price": 7778.0, "side": "long", "stop": 7759.75, "target": 7796.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7777.5, "S": 18.25, "type": "entry", "ts_ns": 1786559700019077651, "side": "long", "qty": 1, "price": 7778.25, "stop": 7759.75, "target": 7796.25}
+{"type": "exit", "ts_ns": 1786564500007852077, "side": "long", "qty": 1, "entry_ts_ns": 1786559700019077651, "entry_price": 7778.25, "exit_ts_ns": 1786564500007852077, "exit_price": 7766.75, "reason": "flatten", "commission": 1.5, "pnl": -59.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1786646700034178603, "side": "long", "swing": 7819.25, "S": 23.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1786646700034178603, "side": "long", "limit": null, "stop": 7797.25, "target": 7843.75}
+{"strategy": "flip", "swing": 7819.25, "S": 23.25, "type": "signal", "ts_ns": 1786646700034178603, "price": 7820.5, "side": "long", "stop": 7797.25, "target": 7843.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7819.25, "S": 23.25, "type": "entry", "ts_ns": 1786646700034178603, "side": "long", "qty": 1, "price": 7820.75, "stop": 7797.25, "target": 7843.75}
+{"type": "exit", "ts_ns": 1786650900001981693, "side": "long", "qty": 1, "entry_ts_ns": 1786646700034178603, "entry_price": 7820.75, "exit_ts_ns": 1786650900001981693, "exit_price": 7820.0, "reason": "flatten", "commission": 1.5, "pnl": -5.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1787075400008634839, "side": "short", "swing": 7720.5, "S": 9.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1787075400008634839, "side": "short", "limit": null, "stop": 7729.25, "target": 7710.75}
+{"strategy": "flip", "swing": 7720.5, "S": 9.25, "type": "signal", "ts_ns": 1787075400008634839, "price": 7720.0, "side": "short", "stop": 7729.25, "target": 7710.75, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7720.5, "S": 9.25, "type": "entry", "ts_ns": 1787075400008634839, "side": "short", "qty": 2, "price": 7719.75, "stop": 7729.25, "target": 7710.75}
+{"type": "exit", "ts_ns": 1787082900002395749, "side": "short", "qty": 2, "entry_ts_ns": 1787075400008634839, "entry_price": 7719.75, "exit_ts_ns": 1787082900002395749, "exit_price": 7715.25, "reason": "flatten", "commission": 3.0, "pnl": 42.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1787163000253641547, "side": "short", "swing": 7729.75, "S": 31.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1787163000253641547, "side": "short", "limit": null, "stop": 7760.0, "target": 7698.0}
+{"strategy": "flip", "swing": 7729.75, "S": 31.0, "type": "signal", "ts_ns": 1787163000253641547, "price": 7729.0, "side": "short", "stop": 7760.0, "target": 7698.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1787770500185964283, "side": "long", "swing": 7695.5, "S": 26.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1787770500185964283, "side": "long", "limit": null, "stop": 7670.5, "target": 7723.0}
+{"strategy": "flip", "swing": 7695.5, "S": 26.25, "type": "signal", "ts_ns": 1787770500185964283, "price": 7696.75, "side": "long", "stop": 7670.5, "target": 7723.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7695.5, "S": 26.25, "type": "entry", "ts_ns": 1787770500185964283, "side": "long", "qty": 1, "price": 7697.0, "stop": 7670.5, "target": 7723.0}
+{"type": "exit", "ts_ns": 1787774100005519865, "side": "long", "qty": 1, "entry_ts_ns": 1787770500185964283, "entry_price": 7697.0, "exit_ts_ns": 1787774100005519865, "exit_price": 7693.75, "reason": "flatten", "commission": 1.5, "pnl": -17.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1787856900070645405, "side": "short", "swing": 7725.25, "S": 31.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1787856900070645405, "side": "short", "limit": null, "stop": 7756.0, "target": 7693.5}
+{"strategy": "flip", "swing": 7725.25, "S": 31.25, "type": "signal", "ts_ns": 1787856900070645405, "price": 7724.75, "side": "short", "stop": 7756.0, "target": 7693.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1788198900054035779, "side": "long", "swing": 7691.25, "S": 18.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1788198900054035779, "side": "long", "limit": null, "stop": 7676.75, "target": 7714.25}
+{"strategy": "flip", "swing": 7691.25, "S": 18.75, "type": "signal", "ts_ns": 1788198900054035779, "price": 7695.5, "side": "long", "stop": 7676.75, "target": 7714.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7691.25, "S": 18.75, "type": "entry", "ts_ns": 1788198900054035779, "side": "long", "qty": 1, "price": 7695.75, "stop": 7676.75, "target": 7714.25}
+{"type": "exit", "ts_ns": 1788206100001240247, "side": "long", "qty": 1, "entry_ts_ns": 1788198900054035779, "entry_price": 7695.75, "exit_ts_ns": 1788206100001240247, "exit_price": 7701.0, "reason": "flatten", "commission": 1.5, "pnl": 24.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1788287700006136449, "side": "short", "swing": 7635.0, "S": 40.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1788287700006136449, "side": "short", "limit": null, "stop": 7674.25, "target": 7594.25}
+{"strategy": "flip", "swing": 7635.0, "S": 40.0, "type": "signal", "ts_ns": 1788287700006136449, "price": 7634.25, "side": "short", "stop": 7674.25, "target": 7594.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1788373200000758811, "side": "long", "swing": 7681.25, "S": 13.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1788373200000758811, "side": "long", "limit": null, "stop": 7669.5, "target": 7695.5}
+{"strategy": "flip", "swing": 7681.25, "S": 13.0, "type": "signal", "ts_ns": 1788373200000758811, "price": 7682.5, "side": "long", "stop": 7669.5, "target": 7695.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7681.25, "S": 13.0, "type": "entry", "ts_ns": 1788373200000758811, "side": "long", "qty": 2, "price": 7682.75, "stop": 7669.5, "target": 7695.5}
+{"type": "exit", "ts_ns": 1788378900003458021, "side": "long", "qty": 2, "entry_ts_ns": 1788373200000758811, "entry_price": 7682.75, "exit_ts_ns": 1788378900003458021, "exit_price": 7678.5, "reason": "flatten", "commission": 3.0, "pnl": -45.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1788893400067848133, "side": "short", "swing": 7685.75, "S": 19.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1788893400067848133, "side": "short", "limit": null, "stop": 7702.25, "target": 7664.25}
+{"strategy": "flip", "swing": 7685.75, "S": 19.0, "type": "signal", "ts_ns": 1788893400067848133, "price": 7683.25, "side": "short", "stop": 7702.25, "target": 7664.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7685.75, "S": 19.0, "type": "entry", "ts_ns": 1788893400067848133, "side": "short", "qty": 1, "price": 7683.0, "stop": 7702.25, "target": 7664.25}
+{"type": "exit", "ts_ns": 1788897300002896915, "side": "short", "qty": 1, "entry_ts_ns": 1788893400067848133, "entry_price": 7683.0, "exit_ts_ns": 1788897300002896915, "exit_price": 7678.25, "reason": "flatten", "commission": 1.5, "pnl": 22.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1789153800143458977, "side": "short", "swing": 7665.75, "S": 16.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1789153800143458977, "side": "short", "limit": null, "stop": 7681.5, "target": 7649.0}
+{"strategy": "flip", "swing": 7665.75, "S": 16.25, "type": "signal", "ts_ns": 1789153800143458977, "price": 7665.25, "side": "short", "stop": 7681.5, "target": 7649.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7665.75, "S": 16.25, "type": "entry", "ts_ns": 1789153800143458977, "side": "short", "qty": 1, "price": 7665.0, "stop": 7681.5, "target": 7649.0}
+{"type": "exit", "ts_ns": 1789156500006966731, "side": "short", "qty": 1, "entry_ts_ns": 1789153800143458977, "entry_price": 7665.0, "exit_ts_ns": 1789156500006966731, "exit_price": 7664.25, "reason": "flatten", "commission": 1.5, "pnl": 2.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1789413000356545769, "side": "short", "swing": 7635.5, "S": 17.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1789413000356545769, "side": "short", "limit": null, "stop": 7652.5, "target": 7617.5}
+{"strategy": "flip", "swing": 7635.5, "S": 17.5, "type": "signal", "ts_ns": 1789413000356545769, "price": 7635.0, "side": "short", "stop": 7652.5, "target": 7617.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7635.5, "S": 17.5, "type": "entry", "ts_ns": 1789413000356545769, "side": "short", "qty": 1, "price": 7634.75, "stop": 7652.5, "target": 7617.5}
+{"type": "exit", "ts_ns": 1789415700003430211, "side": "short", "qty": 1, "entry_ts_ns": 1789413000356545769, "entry_price": 7634.75, "exit_ts_ns": 1789415700003430211, "exit_price": 7629.75, "reason": "flatten", "commission": 1.5, "pnl": 23.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1789583700021367799, "side": "short", "swing": 7674.0, "S": 42.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1789583700021367799, "side": "short", "limit": null, "stop": 7699.5, "target": 7615.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1789669200014365643, "side": "long", "swing": 7709.25, "S": 13.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1789669200014365643, "side": "long", "limit": null, "stop": 7696.5, "target": 7724.0}
+{"strategy": "flip", "swing": 7709.25, "S": 13.75, "type": "signal", "ts_ns": 1789669200014365643, "price": 7710.25, "side": "long", "stop": 7696.5, "target": 7724.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7709.25, "S": 13.75, "type": "entry", "ts_ns": 1789669200014365643, "side": "long", "qty": 2, "price": 7710.5, "stop": 7696.5, "target": 7724.0}
+{"type": "exit", "ts_ns": 1789674900001936007, "side": "long", "qty": 2, "entry_ts_ns": 1789669200014365643, "entry_price": 7710.5, "exit_ts_ns": 1789674900001936007, "exit_price": 7711.0, "reason": "flatten", "commission": 3.0, "pnl": 2.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1789755600049922683, "side": "long", "swing": 7697.0, "S": 23.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1789755600049922683, "side": "long", "limit": null, "stop": 7674.5, "target": 7721.0}
+{"strategy": "flip", "swing": 7697.0, "S": 23.25, "type": "signal", "ts_ns": 1789755600049922683, "price": 7697.75, "side": "long", "stop": 7674.5, "target": 7721.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7697.0, "S": 23.25, "type": "entry", "ts_ns": 1789755600049922683, "side": "long", "qty": 1, "price": 7698.0, "stop": 7674.5, "target": 7721.0}
+{"type": "exit", "ts_ns": 1789761300008234275, "side": "long", "qty": 1, "entry_ts_ns": 1789755600049922683, "entry_price": 7698.0, "exit_ts_ns": 1789761300008234275, "exit_price": 7712.5, "reason": "flatten", "commission": 1.5, "pnl": 71.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1790099700009211747, "side": "long", "swing": 7833.75, "S": 15.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1790099700009211747, "side": "long", "limit": null, "stop": 7821.75, "target": 7853.25}
+{"strategy": "flip", "swing": 7833.75, "S": 15.75, "type": "signal", "ts_ns": 1790099700009211747, "price": 7837.5, "side": "long", "stop": 7821.75, "target": 7853.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7833.75, "S": 15.75, "type": "entry", "ts_ns": 1790099700009211747, "side": "long", "qty": 1, "price": 7837.75, "stop": 7821.75, "target": 7853.25}
+{"type": "exit", "ts_ns": 1790106900001862715, "side": "long", "qty": 1, "entry_ts_ns": 1790099700009211747, "entry_price": 7837.75, "exit_ts_ns": 1790106900001862715, "exit_price": 7840.0, "reason": "flatten", "commission": 1.5, "pnl": 9.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1790622600048769885, "side": "short", "swing": 7755.0, "S": 13.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1790622600048769885, "side": "short", "limit": null, "stop": 7767.0, "target": 7741.0}
+{"strategy": "flip", "swing": 7755.0, "S": 13.0, "type": "signal", "ts_ns": 1790622600048769885, "price": 7754.0, "side": "short", "stop": 7767.0, "target": 7741.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7755.0, "S": 13.0, "type": "entry", "ts_ns": 1790622600048769885, "side": "short", "qty": 2, "price": 7753.75, "stop": 7767.0, "target": 7741.0}
+{"type": "exit", "ts_ns": 1790625255614925949, "side": "short", "qty": 2, "entry_ts_ns": 1790622600048769885, "entry_price": 7753.75, "exit_ts_ns": 1790625255614925949, "exit_price": 7741.0, "reason": "target", "commission": 3.0, "pnl": 124.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1790780100086806141, "side": "long", "swing": 7779.5, "S": 7.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1790780100086806141, "side": "long", "limit": null, "stop": 7772.75, "target": 7787.25}
+{"strategy": "flip", "swing": 7779.5, "S": 7.25, "type": "signal", "ts_ns": 1790780100086806141, "price": 7780.0, "side": "long", "stop": 7772.75, "target": 7787.25, "qty": 3, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7779.5, "S": 7.25, "type": "entry", "ts_ns": 1790780100086806141, "side": "long", "qty": 3, "price": 7780.25, "stop": 7772.75, "target": 7787.25}
+{"type": "exit", "ts_ns": 1790780394150396939, "side": "long", "qty": 3, "entry_ts_ns": 1790780100086806141, "entry_price": 7780.25, "exit_ts_ns": 1790780394150396939, "exit_price": 7772.5, "reason": "stop", "commission": 4.5, "pnl": -120.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1790962200000042535, "side": "short", "swing": 7769.75, "S": 15.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1790962200000042535, "side": "short", "limit": null, "stop": 7782.75, "target": 7751.75}
+{"strategy": "flip", "swing": 7769.75, "S": 15.5, "type": "signal", "ts_ns": 1790962200000042535, "price": 7767.25, "side": "short", "stop": 7782.75, "target": 7751.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7769.75, "S": 15.5, "type": "entry", "ts_ns": 1790962200000042535, "side": "short", "qty": 1, "price": 7767.0, "stop": 7782.75, "target": 7751.75}
+{"type": "exit", "ts_ns": 1790969914395186185, "side": "short", "qty": 1, "entry_ts_ns": 1790962200000042535, "entry_price": 7767.0, "exit_ts_ns": 1790969914395186185, "exit_price": 7783.0, "reason": "stop", "commission": 1.5, "pnl": -81.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791222300001735877, "side": "long", "swing": 7827.0, "S": 21.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791222300001735877, "side": "long", "limit": null, "stop": 7808.75, "target": 7851.25}
+{"strategy": "flip", "swing": 7827.0, "S": 21.25, "type": "signal", "ts_ns": 1791222300001735877, "price": 7830.0, "side": "long", "stop": 7808.75, "target": 7851.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7827.0, "S": 21.25, "type": "entry", "ts_ns": 1791222300001735877, "side": "long", "qty": 1, "price": 7830.25, "stop": 7808.75, "target": 7851.25}
+{"type": "exit", "ts_ns": 1791230100004479181, "side": "long", "qty": 1, "entry_ts_ns": 1791222300001735877, "entry_price": 7830.25, "exit_ts_ns": 1791230100004479181, "exit_price": 7824.0, "reason": "flatten", "commission": 1.5, "pnl": -32.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791571800126900465, "side": "long", "swing": 7863.25, "S": 12.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791571800126900465, "side": "long", "limit": null, "stop": 7852.5, "target": 7876.5}
+{"strategy": "flip", "swing": 7863.25, "S": 12.0, "type": "signal", "ts_ns": 1791571800126900465, "price": 7864.5, "side": "long", "stop": 7852.5, "target": 7876.5, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7863.25, "S": 12.0, "type": "entry", "ts_ns": 1791571800126900465, "side": "long", "qty": 2, "price": 7864.75, "stop": 7852.5, "target": 7876.5}
+{"type": "exit", "ts_ns": 1791575700010783603, "side": "long", "qty": 2, "entry_ts_ns": 1791571800126900465, "entry_price": 7864.75, "exit_ts_ns": 1791575700010783603, "exit_price": 7860.0, "reason": "flatten", "commission": 3.0, "pnl": -50.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791829200068005827, "side": "short", "swing": 7849.5, "S": 18.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791829200068005827, "side": "short", "limit": null, "stop": 7868.0, "target": 7830.5}
+{"strategy": "flip", "swing": 7849.5, "S": 18.75, "type": "signal", "ts_ns": 1791829200068005827, "price": 7849.25, "side": "short", "stop": 7868.0, "target": 7830.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7849.5, "S": 18.75, "type": "entry", "ts_ns": 1791829200068005827, "side": "short", "qty": 1, "price": 7849.0, "stop": 7868.0, "target": 7830.5}
+{"type": "exit", "ts_ns": 1791834900005921093, "side": "short", "qty": 1, "entry_ts_ns": 1791829200068005827, "entry_price": 7849.0, "exit_ts_ns": 1791834900005921093, "exit_price": 7855.5, "reason": "flatten", "commission": 1.5, "pnl": -34.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791915000003717591, "side": "long", "swing": 7854.75, "S": 21.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791915000003717591, "side": "long", "limit": null, "stop": 7834.0, "target": 7876.0}
+{"strategy": "flip", "swing": 7854.75, "S": 21.0, "type": "signal", "ts_ns": 1791915000003717591, "price": 7855.0, "side": "long", "stop": 7834.0, "target": 7876.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7854.75, "S": 21.0, "type": "entry", "ts_ns": 1791915000003717591, "side": "long", "qty": 1, "price": 7855.25, "stop": 7834.0, "target": 7876.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791918600914114021, "side": "long", "swing": 7856.25, "S": 16.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791918600914114021, "side": "long", "limit": null, "stop": 7840.0, "target": 7873.5}
+{"type": "exit", "ts_ns": 1791921300001508733, "side": "long", "qty": 1, "entry_ts_ns": 1791915000003717591, "entry_price": 7855.25, "exit_ts_ns": 1791921300001508733, "exit_price": 7855.5, "reason": "flatten", "commission": 1.5, "pnl": -0.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1791999000001026839, "side": "short", "swing": 7764.75, "S": 6.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1791999000001026839, "side": "short", "limit": null, "stop": 7762.75, "target": 7750.25}
+{"strategy": "flip", "swing": 7764.75, "S": 6.25, "type": "signal", "ts_ns": 1791999000001026839, "price": 7756.5, "side": "short", "stop": 7762.75, "target": 7750.25, "qty": 4, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7764.75, "S": 6.25, "type": "entry", "ts_ns": 1791999000001026839, "side": "short", "qty": 4, "price": 7756.25, "stop": 7762.75, "target": 7750.25}
+{"type": "exit", "ts_ns": 1792000275263755685, "side": "short", "qty": 4, "entry_ts_ns": 1791999000001026839, "entry_price": 7756.25, "exit_ts_ns": 1792000275263755685, "exit_price": 7750.25, "reason": "target", "commission": 6.0, "pnl": 114.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792005600001075139, "side": "long", "swing": 7759.0, "S": 20.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792005600001075139, "side": "long", "limit": null, "stop": 7740.5, "target": 7781.5}
+{"strategy": "flip", "swing": 7759.0, "S": 20.5, "type": "signal", "ts_ns": 1792005600001075139, "price": 7761.0, "side": "long", "stop": 7740.5, "target": 7781.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7759.0, "S": 20.5, "type": "entry", "ts_ns": 1792005600001075139, "side": "long", "qty": 1, "price": 7761.25, "stop": 7740.5, "target": 7781.5}
+{"type": "exit", "ts_ns": 1792007700001831917, "side": "long", "qty": 1, "entry_ts_ns": 1792005600001075139, "entry_price": 7761.25, "exit_ts_ns": 1792007700001831917, "exit_price": 7765.75, "reason": "flatten", "commission": 1.5, "pnl": 21.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792086000087211195, "side": "long", "swing": 7780.5, "S": 21.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792086000087211195, "side": "long", "limit": null, "stop": 7762.5, "target": 7804.5}
+{"strategy": "flip", "swing": 7780.5, "S": 21.0, "type": "signal", "ts_ns": 1792086000087211195, "price": 7783.5, "side": "long", "stop": 7762.5, "target": 7804.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7780.5, "S": 21.0, "type": "entry", "ts_ns": 1792086000087211195, "side": "long", "qty": 1, "price": 7783.75, "stop": 7762.5, "target": 7804.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792091700003604153, "side": "long", "swing": 7792.25, "S": 32.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792091700003604153, "side": "long", "limit": null, "stop": 7763.75, "target": 7829.25}
+{"type": "exit", "ts_ns": 1792094100009980245, "side": "long", "qty": 1, "entry_ts_ns": 1792086000087211195, "entry_price": 7783.75, "exit_ts_ns": 1792094100009980245, "exit_price": 7792.75, "reason": "flatten", "commission": 1.5, "pnl": 43.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792174800044594511, "side": "short", "swing": 7695.5, "S": 102.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792174800044594511, "side": "short", "limit": null, "stop": 7797.0, "target": 7592.5}
+{"strategy": "flip", "swing": 7695.5, "S": 102.25, "type": "signal", "ts_ns": 1792174800044594511, "price": 7694.75, "side": "short", "stop": 7797.0, "target": 7592.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792437600053431461, "side": "long", "swing": 7748.5, "S": 15.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792437600053431461, "side": "long", "limit": null, "stop": 7735.0, "target": 7765.0}
+{"strategy": "flip", "swing": 7748.5, "S": 15.0, "type": "signal", "ts_ns": 1792437600053431461, "price": 7750.0, "side": "long", "stop": 7735.0, "target": 7765.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7748.5, "S": 15.0, "type": "entry", "ts_ns": 1792437600053431461, "side": "long", "qty": 1, "price": 7750.25, "stop": 7735.0, "target": 7765.0}
+{"type": "exit", "ts_ns": 1792439484817867471, "side": "long", "qty": 1, "entry_ts_ns": 1792437600053431461, "entry_price": 7750.25, "exit_ts_ns": 1792439484817867471, "exit_price": 7734.75, "reason": "stop", "commission": 1.5, "pnl": -79.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792521900004285741, "side": "short", "swing": 7749.5, "S": 20.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792521900004285741, "side": "short", "limit": null, "stop": 7769.0, "target": 7729.0}
+{"strategy": "flip", "swing": 7749.5, "S": 20.0, "type": "signal", "ts_ns": 1792521900004285741, "price": 7749.0, "side": "short", "stop": 7769.0, "target": 7729.0, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7749.5, "S": 20.0, "type": "entry", "ts_ns": 1792521900004285741, "side": "short", "qty": 1, "price": 7748.75, "stop": 7769.0, "target": 7729.0}
+{"type": "exit", "ts_ns": 1792526100003905177, "side": "short", "qty": 1, "entry_ts_ns": 1792521900004285741, "entry_price": 7748.75, "exit_ts_ns": 1792526100003905177, "exit_price": 7754.75, "reason": "flatten", "commission": 1.5, "pnl": -31.5}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792609500010840647, "side": "short", "swing": 7787.5, "S": 32.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792609500010840647, "side": "short", "limit": null, "stop": 7812.75, "target": 7747.25}
+{"strategy": "flip", "swing": 7787.5, "S": 32.75, "type": "signal", "ts_ns": 1792609500010840647, "price": 7780.0, "side": "short", "stop": 7812.75, "target": 7747.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1792692300033602809, "side": "short", "swing": 7686.5, "S": 44.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1792692300033602809, "side": "short", "limit": null, "stop": 7725.0, "target": 7636.0}
+{"strategy": "flip", "swing": 7686.5, "S": 44.5, "type": "signal", "ts_ns": 1792692300033602809, "price": 7680.5, "side": "short", "stop": 7725.0, "target": 7636.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1793128200022035809, "side": "long", "swing": 7760.75, "S": 12.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1793128200022035809, "side": "long", "limit": null, "stop": 7750.0, "target": 7774.0}
+{"strategy": "flip", "swing": 7760.75, "S": 12.0, "type": "signal", "ts_ns": 1793128200022035809, "price": 7762.0, "side": "long", "stop": 7750.0, "target": 7774.0, "qty": 2, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7760.75, "S": 12.0, "type": "entry", "ts_ns": 1793128200022035809, "side": "long", "qty": 2, "price": 7762.25, "stop": 7750.0, "target": 7774.0}
+{"type": "exit", "ts_ns": 1793130900000043293, "side": "long", "qty": 2, "entry_ts_ns": 1793128200022035809, "entry_price": 7762.25, "exit_ts_ns": 1793130900000043293, "exit_price": 7762.25, "reason": "flatten", "commission": 3.0, "pnl": -3.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1793211000000036475, "side": "short", "swing": 7768.5, "S": 23.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1793211000000036475, "side": "short", "limit": null, "stop": 7787.75, "target": 7741.25}
+{"strategy": "flip", "swing": 7768.5, "S": 23.25, "type": "signal", "ts_ns": 1793211000000036475, "price": 7764.5, "side": "short", "stop": 7787.75, "target": 7741.25, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7768.5, "S": 23.25, "type": "entry", "ts_ns": 1793211000000036475, "side": "short", "qty": 1, "price": 7764.25, "stop": 7787.75, "target": 7741.25}
+{"type": "exit", "ts_ns": 1793212571776212857, "side": "short", "qty": 1, "entry_ts_ns": 1793211000000036475, "entry_price": 7764.25, "exit_ts_ns": 1793212571776212857, "exit_price": 7788.0, "reason": "stop", "commission": 1.5, "pnl": -120.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1793296200023805807, "side": "short", "swing": 7736.25, "S": 23.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1793296200023805807, "side": "short", "limit": null, "stop": 7756.75, "target": 7710.75}
+{"strategy": "flip", "swing": 7736.25, "S": 23.0, "type": "signal", "ts_ns": 1793296200023805807, "price": 7733.75, "side": "short", "stop": 7756.75, "target": 7710.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7736.25, "S": 23.0, "type": "entry", "ts_ns": 1793296200023805807, "side": "short", "qty": 1, "price": 7733.5, "stop": 7756.75, "target": 7710.75}
+{"type": "exit", "ts_ns": 1793303700002770557, "side": "short", "qty": 1, "entry_ts_ns": 1793296200023805807, "entry_price": 7733.5, "exit_ts_ns": 1793303700002770557, "exit_price": 7750.0, "reason": "flatten", "commission": 1.5, "pnl": -84.0}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1793646300039511495, "side": "short", "swing": 7623.5, "S": 28.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1793646300039511495, "side": "short", "limit": null, "stop": 7649.5, "target": 7593.5}
+{"strategy": "flip", "swing": 7623.5, "S": 28.0, "type": "signal", "ts_ns": 1793646300039511495, "price": 7621.5, "side": "short", "stop": 7649.5, "target": 7593.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7623.5, "S": 28.0, "type": "entry", "ts_ns": 1793646300039511495, "side": "short", "qty": 1, "price": 7621.25, "stop": 7649.5, "target": 7593.5}
+{"type": "exit", "ts_ns": 1793648295183592047, "side": "short", "qty": 1, "entry_ts_ns": 1793646300039511495, "entry_price": 7621.25, "exit_ts_ns": 1793648295183592047, "exit_price": 7593.5, "reason": "target", "commission": 1.5, "pnl": 137.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1793735700011449685, "side": "short", "swing": 7599.0, "S": 33.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1793735700011449685, "side": "short", "limit": null, "stop": 7624.25, "target": 7556.75}
+{"strategy": "flip", "swing": 7599.0, "S": 33.75, "type": "signal", "ts_ns": 1793735700011449685, "price": 7590.5, "side": "short", "stop": 7624.25, "target": 7556.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794250200301488831, "side": "long", "swing": 7576.0, "S": 41.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794250200301488831, "side": "long", "limit": null, "stop": 7537.25, "target": 7619.75}
+{"strategy": "flip", "swing": 7576.0, "S": 41.25, "type": "signal", "ts_ns": 1794250200301488831, "price": 7578.5, "side": "long", "stop": 7537.25, "target": 7619.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794253200032801629, "side": "long", "swing": 7580.0, "S": 28.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794253200032801629, "side": "long", "limit": null, "stop": 7561.5, "target": 7618.5}
+{"strategy": "flip", "swing": 7580.0, "S": 28.5, "type": "signal", "ts_ns": 1794253200032801629, "price": 7590.0, "side": "long", "stop": 7561.5, "target": 7618.5, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7580.0, "S": 28.5, "type": "entry", "ts_ns": 1794253200032801629, "side": "long", "qty": 1, "price": 7590.25, "stop": 7561.5, "target": 7618.5}
+{"type": "exit", "ts_ns": 1794257700008233877, "side": "long", "qty": 1, "entry_ts_ns": 1794253200032801629, "entry_price": 7590.25, "exit_ts_ns": 1794257700008233877, "exit_price": 7578.0, "reason": "flatten", "commission": 1.5, "pnl": -62.75}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794336900015818711, "side": "long", "swing": 7522.25, "S": 30.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794336900015818711, "side": "long", "limit": null, "stop": 7492.5, "target": 7554.0}
+{"strategy": "flip", "swing": 7522.25, "S": 30.75, "type": "signal", "ts_ns": 1794336900015818711, "price": 7523.25, "side": "long", "stop": 7492.5, "target": 7554.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794340200045680991, "side": "long", "swing": 7535.25, "S": 47.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794340200045680991, "side": "long", "limit": null, "stop": 7492.5, "target": 7586.5}
+{"strategy": "flip", "swing": 7535.25, "S": 47.0, "type": "signal", "ts_ns": 1794340200045680991, "price": 7539.5, "side": "long", "stop": 7492.5, "target": 7586.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794509400095440307, "side": "short", "swing": 7641.75, "S": 27.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794509400095440307, "side": "short", "limit": null, "stop": 7663.75, "target": 7608.75}
+{"strategy": "flip", "swing": 7641.75, "S": 27.5, "type": "signal", "ts_ns": 1794509400095440307, "price": 7636.25, "side": "short", "stop": 7663.75, "target": 7608.75, "qty": 1, "taken": true, "reason": null}
+{"strategy": "flip", "swing": 7641.75, "S": 27.5, "type": "entry", "ts_ns": 1794509400095440307, "side": "short", "qty": 1, "price": 7636.0, "stop": 7663.75, "target": 7608.75}
+{"type": "exit", "ts_ns": 1794516900003137899, "side": "short", "qty": 1, "entry_ts_ns": 1794509400095440307, "entry_price": 7636.0, "exit_ts_ns": 1794516900003137899, "exit_price": 7612.25, "reason": "flatten", "commission": 1.5, "pnl": 117.25}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794858300004513099, "side": "short", "swing": 7426.5, "S": 89.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794858300004513099, "side": "short", "limit": null, "stop": 7514.75, "target": 7335.75}
+{"strategy": "flip", "swing": 7426.5, "S": 89.5, "type": "signal", "ts_ns": 1794858300004513099, "price": 7425.25, "side": "short", "stop": 7514.75, "target": 7335.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1794941700185096723, "side": "short", "swing": 7346.5, "S": 38.25}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1794941700185096723, "side": "short", "limit": null, "stop": 7384.25, "target": 7307.75}
+{"strategy": "flip", "swing": 7346.5, "S": 38.25, "type": "signal", "ts_ns": 1794941700185096723, "price": 7346.0, "side": "short", "stop": 7384.25, "target": 7307.75, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1795118400014102673, "side": "short", "swing": 7220.25, "S": 37.5}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1795118400014102673, "side": "short", "limit": null, "stop": 7254.5, "target": 7179.5}
+{"strategy": "flip", "swing": 7220.25, "S": 37.5, "type": "signal", "ts_ns": 1795118400014102673, "price": 7217.0, "side": "short", "stop": 7254.5, "target": 7179.5, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1795202100055088941, "side": "short", "swing": 7021.5, "S": 207.0}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1795202100055088941, "side": "short", "limit": null, "stop": 7217.25, "target": 6803.25}
+{"strategy": "flip", "swing": 7021.5, "S": 207.0, "type": "signal", "ts_ns": 1795202100055088941, "price": 7010.25, "side": "short", "stop": 7217.25, "target": 6803.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1795465500011522013, "side": "long", "swing": 7276.75, "S": 50.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1795465500011522013, "side": "long", "limit": null, "stop": 7226.5, "target": 7328.0}
+{"strategy": "flip", "swing": 7276.75, "S": 50.75, "type": "signal", "ts_ns": 1795465500011522013, "price": 7277.25, "side": "long", "stop": 7226.5, "target": 7328.0, "qty": 0, "taken": false, "reason": "risk_too_wide"}
+{"type": "phase", "phase": 1, "name": "trigger", "ts_ns": 1795550100021702957, "side": "short", "swing": 7200.0, "S": 42.75}
+{"type": "phase", "phase": 2, "name": "entry", "ts_ns": 1795550100021702957, "side": "short", "limit": null, "stop": 7238.75, "target": 7153.25}
+{"strategy": "flip", "swing": 7200.0, "S": 42.75, "type": "signal", "ts_ns": 1795550100021702957, "price": 7196.0, "side": "short", "stop": 7238.75, "target": 7153.25, "qty": 0, "taken": false, "reason": "risk_too_wide"}

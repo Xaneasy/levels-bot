@@ -1,0 +1,20 @@
+251 days (6 weekdays without a file); window train: 150 days
+0 done, 18 to run on 10 workers
+1/18 done, 521s elapsed, last v5_robust_f1515__tp2.5_f95
+2/18 done, 522s elapsed, last v5_robust_f1515__tp3.0_fb3.5
+3/18 done, 523s elapsed, last v5_robust_f1515__tp3.5_f95
+4/18 done, 524s elapsed, last v5_robust_f1515__tp3.0_f95
+5/18 done, 534s elapsed, last v5_blend_f1515__tp3.0_f95
+6/18 done, 536s elapsed, last v5_blend_f1515__tp2.0_hi4.0
+7/18 done, 537s elapsed, last v5_blend_f1515__tp3.0_fb3.5
+8/18 done, 538s elapsed, last v5_blend_f1515__tp2.0_f85
+9/18 done, 539s elapsed, last v5_blend_f1515__tp2.5_f95
+10/18 done, 539s elapsed, last v5_blend_f1515__tp3.5_f95
+11/18 done, 1,031s elapsed, last v5_robust_f1515__tp2.0_f85
+12/18 done, 1,033s elapsed, last v5_focus_f1515__tp3.0_f95
+13/18 done, 1,033s elapsed, last v5_robust_f1515__tp2.0_hi4.0
+14/18 done, 1,034s elapsed, last v5_focus_f1515__tp2.5_f95
+15/18 done, 1,039s elapsed, last v5_focus_f1515__tp3.0_fb3.5
+16/18 done, 1,042s elapsed, last v5_focus_f1515__tp3.5_f95
+17/18 done, 1,042s elapsed, last v5_focus_f1515__tp2.0_f85
+18/18 done, 1,042s elapsed, last v5_focus_f1515__tp2.0_hi4.0

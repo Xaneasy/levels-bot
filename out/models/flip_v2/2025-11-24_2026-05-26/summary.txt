@@ -1,0 +1,15 @@
+
+=== flip_v2: 108 trades | net $433 | win 52% | PF 1.10 | avg win $87 | avg loss $-86
+exits: {'target': 44, 'flatten': 35, 'stop': 29} | median minutes in trade 60 | stopped within 5 min 2
+risk median 80t, target median 78t (reward:risk 0.97)
+entry: clean (<=4t heat) 8/108 -> win 100% ; not clean win 48%; median heat 40t
+MFE median 43t, MAE median 36t; max favourable by close median 64t
+after stops (29): back to entry within 60m 6, reached target later 7
+with day move: 86 trades win 55% $690 | against: 22 win 41% $-257
+by side: long 60 $382, short 48 $51
+by hour: 09h 38 win 63% $948, 10h 25 win 44% $-670, 13h 12 win 42% $-190, 14h 23 win 48% $262, 15h 10 win 50% $83
+by month: 2025-11 3 $134, 2025-12 25 $-402, 2026-01 23 $258, 2026-02 16 $575, 2026-03 4 $3, 2026-04 19 $-160, 2026-05 18 $27
+entry: a better price came within 30 min on 108/108 trades, median 26t better
+exit: best available before stop median 48t; we kept median 7t; on winners we captured median 60% of the best move
+biggest win $137; net without it $296
+seed_missing days: 0

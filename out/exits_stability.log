@@ -1,0 +1,14 @@
+251 days (6 weekdays without a file); window all: 251 days
+0 done, 12 to run on 10 workers
+1/12 done, 929s elapsed, last v4_robust__tp3.0_f95
+2/12 done, 929s elapsed, last v4_focus__tp3.0_f95
+3/12 done, 931s elapsed, last v4_robust__tp2.75_fb3.75
+4/12 done, 931s elapsed, last v4_robust__v3_exits
+5/12 done, 934s elapsed, last v4_robust__tp2.0_hi4.0
+6/12 done, 934s elapsed, last v4_focus__v3_exits
+7/12 done, 946s elapsed, last v4_blend__v3_exits
+8/12 done, 947s elapsed, last v4_blend__tp3.0_f95
+9/12 done, 948s elapsed, last v4_blend__tp2.0_hi4.0
+10/12 done, 952s elapsed, last v4_blend__tp2.75_fb3.75
+11/12 done, 1,347s elapsed, last v4_focus__tp2.75_fb3.75
+12/12 done, 1,348s elapsed, last v4_focus__tp2.0_hi4.0

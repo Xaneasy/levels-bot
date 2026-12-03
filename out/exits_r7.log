@@ -1,0 +1,32 @@
+251 days (6 weekdays without a file); window train: 150 days
+0 done, 30 to run on 10 workers
+1/30 done, 552s elapsed, last v4_blend__tp2.75_fb3.75_late1330
+2/30 done, 552s elapsed, last v4_blend__tp3.0_f95_late1500
+3/30 done, 553s elapsed, last v4_blend__tp2.75_fb3.75_late1430
+4/30 done, 554s elapsed, last v4_blend__tp2.75_fb3.75_late1530
+5/30 done, 555s elapsed, last v4_blend__tp2.75_fb3.75
+6/30 done, 555s elapsed, last v4_blend__tp2.75_fb3.75_late1500
+7/30 done, 556s elapsed, last v4_blend__tp3.0_f95_late1330
+8/30 done, 556s elapsed, last v4_blend__tp3.0_f95
+9/30 done, 556s elapsed, last v4_blend__tp3.0_f95_late1430
+10/30 done, 556s elapsed, last v4_blend__tp3.0_f95_late1530
+11/30 done, 1,118s elapsed, last v4_robust__tp3.0_f95
+12/30 done, 1,119s elapsed, last v4_robust__tp3.0_f95_late1330
+13/30 done, 1,121s elapsed, last v4_robust__tp3.0_f95_late1430
+14/30 done, 1,123s elapsed, last v4_robust__tp3.0_f95_late1500
+15/30 done, 1,125s elapsed, last v4_robust__tp2.75_fb3.75_late1330
+16/30 done, 1,125s elapsed, last v4_robust__tp2.75_fb3.75
+17/30 done, 1,127s elapsed, last v4_robust__tp2.75_fb3.75_late1430
+18/30 done, 1,127s elapsed, last v4_robust__tp2.75_fb3.75_late1500
+19/30 done, 1,128s elapsed, last v4_robust__tp3.0_f95_late1530
+20/30 done, 1,129s elapsed, last v4_robust__tp2.75_fb3.75_late1530
+21/30 done, 1,677s elapsed, last v4_focus__tp3.0_f95
+22/30 done, 1,679s elapsed, last v4_focus__tp3.0_f95_late1330
+23/30 done, 1,683s elapsed, last v4_focus__tp3.0_f95_late1430
+24/30 done, 1,685s elapsed, last v4_focus__tp3.0_f95_late1500
+25/30 done, 1,687s elapsed, last v4_focus__tp3.0_f95_late1530
+26/30 done, 1,687s elapsed, last v4_focus__tp2.75_fb3.75
+27/30 done, 1,688s elapsed, last v4_focus__tp2.75_fb3.75_late1330
+28/30 done, 1,689s elapsed, last v4_focus__tp2.75_fb3.75_late1430
+29/30 done, 1,689s elapsed, last v4_focus__tp2.75_fb3.75_late1500
+30/30 done, 1,689s elapsed, last v4_focus__tp2.75_fb3.75_late1530

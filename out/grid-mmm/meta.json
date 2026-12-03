@@ -1,0 +1,12 @@
+{
+ "split": "2026-09-27",
+ "days": [
+  "2026-05-27",
+  "2026-09-25"
+ ],
+ "pass_rules": {
+  "min_trades": 30,
+  "min_expectancy": 0.0,
+  "min_profit_factor": 1.3
+ }
+}
