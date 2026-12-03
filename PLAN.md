@@ -3,7 +3,7 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: none — M24 done; user to pick: adopt guard? forward-test guard_run8?
+Current milestone: none — main models v8_guard + v8_guard_run8 (compounding 5%); next: December forward test
 Branch: feat/v5-sizing
 Last updated: 2026-12-03
 
@@ -221,3 +221,4 @@ Last updated: 2026-12-03
 - 2026-12-03 v6_fused (models/v6_fused.toml: mean of v5 factor weights; c_min 0.40 picked on train via grids/v6_cmin.toml): all 63 tr +$3,055 PF2.49 DD282; TRAIN 36 +$1,897 PF2.59; HELD 27 +$1,158 PF2.35 DD268 (blend held +$1,914 PF2.27 DD347; robust +$1,024; focus +$461). Smoother than blend, not more profitable; v5 untouched
 - 2026-12-03 Blend deep dive (out/analysis/blend_deep, scripts/blend_deep.py): top 10 trades = 98% of net; median day range = 3.3 stops so 6.7R days are ~2/96; 30/31 stops hit at the original stop; TP 6R/8R ≈ +6R vs actual on 1m approx (in-sample lead, not tested in engine)
 - 2026-12-03 M24 (out/analysis/v7_REPORT.md): 12 one-change variants vs v5_blend. guard (4-25 pt stops) = same net, PF 2.19, adopt candidate; guard_run8 best held (+$2,636 PF 2.99) but train -$547 vs control; tight zone stops fail (25% win, 64/85 stops wicked out); deeper limits miss runners; 5m stops not tighter
+- 2026-12-03 User adopted v7_guard + v7_guard_run8 as main; compounding added (risk.risk_pct, daily cap scales with day-start balance) → v8_guard / v8_guard_run8 (5%). All 251 days from $3,000: v8_guard $10,222 (+241%) DD $923 (15.7%) PF 2.10; v8_guard_run8 $11,304 (+277%) DD $784 (15.8%) PF 2.37; fixed-risk v7: $6,728 / $7,015. Audit (now compounding-aware) clean

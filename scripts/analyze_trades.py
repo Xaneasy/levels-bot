@@ -137,7 +137,7 @@ def stop_slippage_exceeded(m, t):
 
 @per_trade
 def loss_over_cap(m, t):
-    cap = m.cfg.risk.max_loss_per_trade
+    cap = round(_risk_budget(m, t), 2)
     if t["pnl"] < -cap - 0.01:
         gap = t["ex"] and t["ex"]["reason"] == "stop" and (_eff_stop(t) - t["ex"]["exit_price"]) * (1 if t["side"] == "long" else -1) > m.cfg.slippage_ticks * 0.25 + EPS
         return f"pnl {t['pnl']} < -{cap} (exit {t['exit']}{', gapped through stop' if gap else ''})"
@@ -213,9 +213,26 @@ def _day_pnl(m, t):
     return sum(p for u in m.trades if u["date"] == t["date"] and u is not t for ts, p in m.legs(u) if ts <= tn)
 
 
+def _balance(m, t, day_start=False):
+    """Account balance the engine saw: at the trigger, or at the start of the trade's day (compounding sizes off it)."""
+    tn = t["trig_ns"] or t["entry_ns"]
+    done = (lambda u, ts: u["date"] < t["date"]) if day_start else (lambda u, ts: ts <= tn)
+    return m.cfg.account.start_balance + sum(p for u in m.trades if u is not t for ts, p in m.legs(u) if done(u, ts))
+
+
+def _risk_budget(m, t):
+    r = m.cfg.risk
+    return r.risk_pct * _balance(m, t) if r.risk_pct else r.max_loss_per_trade
+
+
+def _day_cap(m, t):
+    r = m.cfg.risk
+    return r.max_daily_loss * (_balance(m, t, day_start=True) / m.cfg.account.start_balance if r.risk_pct else 1)
+
+
 @per_trade
 def after_daily_loss_limit(m, t):
-    p, cap = _day_pnl(m, t), m.cfg.risk.max_daily_loss
+    p, cap = _day_pnl(m, t), _day_cap(m, t)
     if p <= -cap:
         return f"day pnl ${p:.2f} <= -{cap} at trigger"
 
@@ -270,8 +287,8 @@ def qty_not_risk_sized(m, t):
     px = t["pe"]["limit"] if t["pe"]["limit"] is not None else t["ent"]["price"]
     per = (abs(px - t["ent"]["stop"]) + 2 * c.slippage_ticks * i.tick_size) * i.point_value + 2 * i.commission_per_side
     mult = t["ent"].get("size_mult", 1.0)
-    want = risk.max_loss_per_trade * (mult if c.strategy.v3_hi_mode == "risk" else 1.0)
-    allowed = min(want, risk.max_daily_loss + _day_pnl(m, t))
+    want = _risk_budget(m, t) * (mult if c.strategy.v3_hi_mode == "risk" else 1.0)
+    allowed = min(want, _day_cap(m, t) + _day_pnl(m, t), _balance(m, t))
     q = int(allowed // per + EPS) if allowed > 0 else 0
     if c.strategy.v3_hi_mode == "qty" and mult > 1:
         q = int(q * mult + 1e-9)  # ponytail: ignores the daily-loss cap on the scaled qty

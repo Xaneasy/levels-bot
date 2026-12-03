@@ -1,0 +1,17 @@
+
+=== v8_guard_run8__own: 80 trades | net $8,304 | win 50% | PF 2.37 | avg win $360 | avg loss $-152
+exits: {'flatten': 48, 'stop': 31, 'target': 1} | median minutes in trade 78 | stopped within 5 min 1
+risk median 69t, target median 552t (reward:risk 8.00)
+entry: clean (<=4t heat) 3/80 -> win 100% ; not clean win 48%; median heat 36t
+MFE median 63t, MAE median 30t; max favourable by close median 85t
+after stops (31): back to entry within 60m 16, reached target later 1
+with day move: 72 trades win 54% $8,385 | against: 8 win 12% $-81
+by side: long 44 $4,908, short 36 $3,396
+by hour: 09h 28 win 46% $4,771, 10h 27 win 59% $2,742, 11h 2 win 0% $-349, 13h 3 win 33% $172, 14h 19 win 47% $958, 15h 1 win 100% $11
+by month: 2025-11 2 $287, 2025-12 7 $-51, 2026-01 9 $278, 2026-02 3 $1,176, 2026-03 4 $42, 2026-04 6 $-485, 2026-05 10 $151, 2026-06 3 $680, 2026-07 8 $-463, 2026-08 7 $1,010, 2026-09 8 $1,567, 2026-10 11 $3,326, 2026-11 2 $786
+entry: a better price came within 30 min on 80/80 trades, median 22t better
+exit: best available before stop median 70t; we kept median 2t; on winners we captured median 65% of the best move
+biggest win $1,802; net without it $6,502
+seed_missing days: 0
+v3 verdict: PASS (never blown: True, expectancy $103.80 > 0: True, PF 2.37 >= 1.3: True)
+v3 triggers: 402, passed the C gate 229 (trades taken: see above)
