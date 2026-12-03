@@ -3,9 +3,9 @@
 ## Status
 Mode: interactive
 Phase: build
-Current milestone: M21 — §15 exit ladder rounds (unattended while user away; keep iterating until user stops)
-Branch: feat/strategy-v3
-Last updated: 2026-12-02
+Current milestone: M22 — v5 adopted + confidence-scaled size test
+Branch: feat/v5-sizing
+Last updated: 2026-12-03
 
 ## Scope (v2: ICT Market Maker Model + key-level 30m close; v1 scope and history in PLAN-archive.md)
 - Idea: Replace the failed v1 entry (level + delta influx) with the trader's ICT method, written up in `STRATEGY.md` (source: the trader's "Key Trading Points.md"). First setup: the intraday Market Maker Model: a range forms, one side is swept, a displacement flips structure (MSS) and leaves an FVG/OB, enter on the retest at its 50% (CE), target the other side of the range or the recent 4H high/low. Only in the direction of the doc's 5-point daily bias. Same plumbing, grid and holdout rules as v1. Re-scope 2026-12-01: add the trader's key-level 30m-close setup alongside MMM (STRATEGY.md §4b); order flow = aggressor buy:sell ratio from our trades; RTH-only, $0 new data.
@@ -100,7 +100,7 @@ Last updated: 2026-12-02
 - [x] T20.2 §13b: 5 model types × 150 weights (750), top 75 (lead, quick build). Deferred to after the run: per-weight robustness section in report, trade context files (built from finalists' journals + 1m cache, no rerun) — files: sweep_weights.py, __init__.py, scripts/overnight_weights.sh, tests
 - [x] T20.1 per-factor weights + sweep command + overnight script — files: v3.py, config.py, config.default.toml, src/levels_bot/sweep_weights.py (new), __init__.py, scripts/overnight_weights.sh, tests
 
-### M21: §15 exit ladder — done when: user stops the loop; each round logged below — [in progress]
+### M21: §15 exit ladder — done when: user stops the loop; each round logged below — [done: v5 + flatten 15:15 adopted 2026-12-03]
 - [x] T21.1 ladder + exit sweep built b9bfb42; reviewed clean (no Critical/High), Mediums fixed e53a430 (611 tests). Market-entry lock measured from planned price (not fill): no effect on v4 (retest limit fills at limit)
 - [x] Round 1: grids/exits_r1.toml (29 combos × 3 models, train) → out/exits/r1. v3 exits (BE@1R + 15m swing trail) best on blend +$1296 PF1.64 and focus +$1153 PF2.23; ladder half@50% + swing5 best on robust +$724 PF1.70 (v3 +$642). Early partials (f .25-.5) and level trail lose; lock 0 at ≤50% of TP locks ~half of trades at entry. c50 == tiers (third level rarely reached)
 - [x] Round 2 (train): half partial at f .75 beats v3 exits on all 3 models. Best: blend tp1.0_f75_level_b4 +$1531 PF1.75 (v3 1296); robust tp2.0_f75_swing5 +$888 (v3 642); focus tp2.0_f75_swing15 +$1472 PF2.55 (v3 1153). Shared tp2.0_f75_swing15: 1406/883/1472. tp_min_r 1.5 oddly worst (noise warning). f .5→.8 scaling worse than flat .75
@@ -133,6 +133,11 @@ Last updated: 2026-12-02
 - Exit search converged (2026-12-03). Open decisions for the user: adopt v5 (tp3.0_f95); flatten 15:15 vs 15:55 (§5); risk size stays $150
 - Focus threshold retest under tp3.0_f95 (train; temporary copies of v4_focus with only v3_c_min changed, removed after: test_model_files_present pins the list): 0.55 → 40 tr +$1603 PF1.98, 0.50 → 55 tr +$1470 PF1.62, vs 0.60 29 tr +$2128 PF3.24. Keep 0.60
 - Trade study (train, tp2.0_f90 --keep → out/exits/best_keep): flatten@15:55 is the profit engine (blend 32 tr +$1724, robust +$745, focus +$1251); targets hit 9/5/4. Flattened trades peak ~0.95R median and give back ~0.5R; median target 3R (mostly fallback, no level ≥2R). Stops rarely saw +1R first (4/21 blend) → old BE@1R only cut slow trend days
+
+### M22: v5 adopted + C-scaled size test — done when: v5 flatten 15:15; strategy option sizes up when C >= v3_c_hi (modes: risk = max loss x mult, qty = qty x mult); exits grid can sweep it; tests; held-out run vs flat $150 reported — [in progress]
+- [x] T22.1 models/v5_*.toml flatten = "15:15"
+- [ ] T22.2 v3_c_hi / v3_hi_mult / v3_hi_mode in config + v3.py + COMBO_KEYS; tests — files: src/levels_bot/{config,v3,engine,exit_sweep}.py, tests
+- [ ] T22.3 cutoffs (train top third, ≤07-06): blend 0.443, robust 0.426, focus 0.800; held trades above: 9/5/5 (thin); held run (risk vs qty, x2) vs flat; report
 
 ## Checkpoints
 - M20 build: c960ccc — reviewed: (next commit) (clean; Mediums: offline uv, report verdict); 18-day end-to-end smoke OK
@@ -200,3 +205,4 @@ Last updated: 2026-12-02
 - 2026-12-02 M19 v3 year run (seen, exploratory, out/models/v3_*): htf 17 tr PF 1.84 +$486 PASS (small); retest 51 PF 1.18 +$359; premarket 73 PF 1.10 +$282; base 70 PF 1.08 +$214; strict 0 (C max 0.499, so the C>=0.50 target never used). All 5 expectancy > 0. ~37% of gate passes skipped risk_too_wide at $150; ~40% of trades flattened 15:55
 - 2026-12-02 User: weight sweep instead (§13): 150 weight sets, rank on first 60%, top 10% to held-out 40% + all months
 - 2026-12-02 Sweep train done (750). Top-10% analysis: h3 overnight + l3 flow help in all types; h1 bias, k2, k3 hurt; retest best. Final stage stopped by user (7 held-out rows unopened). v4 (§14) held-out: blend PASS 44 tr +$851 PF 1.52; robust 24 tr +$101 PF 1.10; focus 18 tr -$353 PF 0.59
+- 2026-12-03 M21 done: user adopted v5 (tp3.0_f95) + flatten 15:15 (models/v5_*.toml). Risk: user asked to size by C; v5 thirds by C (all days, seen): blend/robust top third ~2x avg R, focus not → test on held-out (M22)
